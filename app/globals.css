@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sauge: #4f6b57;
+  --color-terracotta: #c9744f;
+  --color-creme: #faf6ef;
+  --color-brun: #2e2622;
+  --font-titre: var(--font-playfair), Georgia, serif;
+  --font-texte: var(--font-opensans), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-creme);
+  color: var(--color-brun);
+  font-family: var(--font-texte);
+}
