@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { regimes, gGenes, besoins, recettes } from "../donnees";
-import type { Regime } from "../donnees";
+import { regimes, gGenes, besoins, recettes } from "../app/donnees";
+import type { Regime } from "../app/donnees";
 
 type Reponses = { regime?: string; gene?: string; besoin?: string };
 
