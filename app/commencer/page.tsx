@@ -83,9 +83,12 @@ export default function Commencer() {
           </ul>
         </section>
 
-        <button disabled className="mt-8 block w-full rounded-full bg-terracotta/50 px-6 py-4 text-lg font-semibold text-white">
-          L’accès complet arrive bientôt
-        </button>
+               <a
+          href={`/offre?regime=${rep.regime}`}
+          className="mt-8 block rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white"
+        >
+          Voir l’accès complet
+        </a>
         <button
           onClick={() => {
             setRep({});
