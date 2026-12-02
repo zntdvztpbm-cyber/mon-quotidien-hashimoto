@@ -24,6 +24,12 @@ export async function clientSupabase() {
   });
 }
 
+export function clientSansSession() {
+  return createClient(variable("NEXT_PUBLIC_SUPABASE_URL"), variable("NEXT_PUBLIC_SUPABASE_ANON_KEY"), {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false },
+  });
+}
+
 export function clientAdmin() {
   return createClient(variable("NEXT_PUBLIC_SUPABASE_URL"), variable("SUPABASE_SERVICE_ROLE_KEY"));
 }
