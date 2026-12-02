@@ -26,8 +26,7 @@ export async function demanderConnexion(_avant: Etat, donnees: FormData): Promis
       options: { shouldCreateUser: true, emailRedirectTo: `${origine}/auth/callback` },
     });
     if (error) {
-      return { etape: "email", email, message: "L’envoi n’a pas fonctionné. Réessaie dans quelques minutes." };
-    }
+            return { etape: "email", email, message: "L’envoi n’a pas fonctionné : " + error.message };    }
   }
 
   return {
