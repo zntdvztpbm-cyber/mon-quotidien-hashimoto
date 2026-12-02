@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { clientAdmin, clientSupabase } from "@/lib/supabase";
+import { clientAdmin, clientSansSession, clientSupabase } from "@/lib/supabase";
 
 export type Etat = { etape: "email" | "code"; email: string; message: string };
 
@@ -20,13 +20,14 @@ export async function demanderConnexion(_avant: Etat, donnees: FormData): Promis
   if (data?.statut === "actif") {
     const enTetes = await headers();
     const origine = `https://${enTetes.get("host")}`;
-    const supabase = await clientSupabase();
+    const supabase = clientSansSession();
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { shouldCreateUser: true, emailRedirectTo: `${origine}/auth/callback` },
+      options: { shouldCreateUser: true, emailRedirectTo: `${origine}/auth/retour` },
     });
     if (error) {
-            return { etape: "email", email, message: "L’envoi n’a pas fonctionné : " + error.message };    }
+      return { etape: "email", email, message: "L’envoi n’a pas fonctionné : " + error.message };
+    }
   }
 
   return {
