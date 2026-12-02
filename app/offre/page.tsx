@@ -1,7 +1,7 @@
 import { regimes } from "../app/donnees";
 
 const LIEN_PAIEMENT = "https://buy.stripe.com/test_7sY3cxeGFbjX31K4bS7g400";
-const EMAIL_CONTACT = "occhipintilou.lo@gmail.com";
+const EMAIL_CONTACT = "occhipintilou.lo@icloud.com";
 
 const inclus = [
   "Les recettes de ton régime, avec l’astuce d’absorption de chacune",
