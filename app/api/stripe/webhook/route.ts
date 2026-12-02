@@ -46,7 +46,7 @@ export async function POST(req: Request) {
         { onConflict: "email" }
       );
       if (error) {
-        return new Response("Erreur d'enregistrement", { status: 500 });
+                return new Response("Erreur d'enregistrement : " + error.message, { status: 500 });
       }
     }
   }
