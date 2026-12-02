@@ -2,12 +2,15 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
-const URL_SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const CLE_PUBLIQUE = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+function variable(nom: string): string {
+  const valeur = process.env[nom];
+  if (!valeur) throw new Error("Variable manquante : " + nom);
+  return valeur;
+}
 
 export async function clientSupabase() {
   const stock = await cookies();
-  return createServerClient(URL_SUPABASE, CLE_PUBLIQUE, {
+  return createServerClient(variable("NEXT_PUBLIC_SUPABASE_URL"), variable("NEXT_PUBLIC_SUPABASE_ANON_KEY"), {
     cookies: {
       getAll() {
         return stock.getAll();
@@ -22,5 +25,5 @@ export async function clientSupabase() {
 }
 
 export function clientAdmin() {
-  return createClient(URL_SUPABASE, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+  return createClient(variable("NEXT_PUBLIC_SUPABASE_URL"), variable("SUPABASE_SERVICE_ROLE_KEY"));
 }
