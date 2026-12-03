@@ -1149,13 +1149,21 @@ export const cartes: Carte[] = [
     texte: "Plusieurs facteurs jouent : la génétique, les hormones, le tabac, parfois une infection. Aucun n'est un manque de volonté ni une faute. Ce que tu peux faire maintenant, c'est te soigner, bouger, bien manger et t'entourer, à ton rythme.",
   },
   {
+    id: "pr-c11", maladies: ["polyarthrite"], theme: "comprendre", titre: "Pourquoi traiter tôt et bien",
+    texte: "Une polyarthrite insuffisamment contrôlée peut abîmer les articulations, provoquer des déformations, une perte de mobilité et de force musculaire, fragiliser les os et augmenter le risque pour le cœur, les poumons ou les yeux. La bonne nouvelle : un traitement de fond adapté et un suivi régulier permettent de limiter ces risques. C'est la raison pour laquelle on ne laisse pas une douleur « s'installer ».",
+  },
+  {
+    id: "pr-c12", maladies: ["polyarthrite"], theme: "comprendre", titre: "Idées reçues sur la polyarthrite",
+    texte: "« C'est une maladie de personnes âgées » : faux, elle peut apparaître chez de jeunes adultes. « Pas de gonflement, donc pas d'inflammation » : faux, l'activité de la maladie s'évalue médicalement. « Il faut arrêter le sport » : faux, une activité adaptée est bénéfique. « Le régime sans gluten la soigne » : non, rien ne le prouve. « Les oméga-3 remplacent les médicaments » : faux. « Elle ne touche que les articulations » : faux, d'autres organes peuvent être concernés.",
+  },
+  {
     id: "pr-a1", maladies: ["polyarthrite"], theme: "assiette", titre: "L'alimentation méditerranéenne : la piste la mieux soutenue",
     texte: "Aucun régime ne soigne la polyarthrite, mais l'alimentation de type méditerranéen est celle que recommandent les sociétés de rhumatologie : légumes, fruits, légumineuses, céréales complètes, poissons gras, huile d'olive, noix, peu de viande rouge, de charcuteries et de produits sucrés. Les preuves sont limitées, mais elle semble aider la douleur et la raideur du matin, et elle protège aussi ton cœur.",
     essaye: "Cette semaine, remplace une fois la viande rouge par du poisson ou des légumineuses.",
   },
   {
     id: "pr-a2", maladies: ["polyarthrite"], theme: "assiette", titre: "Des poissons gras deux fois par semaine",
-    texte: "Sardines, maquereau, saumon, hareng, truite : riches en oméga-3, ils font partie d'une alimentation qui protège les articulations et le cœur. Les petites boîtes de sardines ou de maquereaux sont pratiques et économiques. Pour les compléments d'oméga-3, voir la carte dédiée : on commence par l'assiette.",
+    texte: "Sardines, maquereau, saumon, hareng, truite : riches en oméga-3, ils font partie d'une alimentation qui protège les articulations et le cœur. Les petites boîtes de sardines ou de maquereaux sont pratiques et économiques. Côté végétal, le lin moulu, le chia, les noix et l'huile de colza apportent un autre oméga-3 (l'ALA). Pour les compléments d'oméga-3 en capsules, voir la carte dédiée : on commence par l'assiette.",
   },
   {
     id: "pr-a3", maladies: ["polyarthrite"], theme: "assiette", titre: "De la couleur dans l'assiette",
@@ -1197,7 +1205,7 @@ export const cartes: Carte[] = [
   },
   {
     id: "pr-f4", maladies: ["polyarthrite"], theme: "fatigue", titre: "Douleur et sommeil : la routine du matin et du soir",
-    texte: "Le soir, évite les écrans, garde une chambre fraîche et une position confortable (un oreiller entre les genoux peut aider). Le matin, une douche ou un bain chaud et quelques mouvements doux des mains et des poignets avant de te lever peuvent assouplir la raideur. Si la douleur te réveille souvent, parles-en à ton médecin : ton traitement peut être adapté.",
+    texte: "Les douleurs peuvent te réveiller, surtout en fin de nuit. Le soir, évite les écrans, garde une chambre fraîche et adapte ta position de sommeil : un kinésithérapeute ou un ergothérapeute peut te conseiller des positions et des supports adaptés. Prépare tes affaires la veille pour limiter les efforts au réveil. Le matin, prends ton temps : une chaleur douce (douche ou bain chaud) et quelques mouvements doux des mains et des poignets, comme ton kinésithérapeute te les a montrés, peuvent assouplir la raideur. Évite la chaleur sur une articulation en pleine poussée. Ce sont des conseils de confort, pas un traitement. Si la douleur te réveille souvent, ou s'aggrave, parles-en à ton rhumatologue : ton traitement peut être adapté.",
   },
   {
     id: "pr-f5", maladies: ["polyarthrite"], theme: "fatigue", titre: "Moral, anxiété, dépression",
@@ -1205,7 +1213,7 @@ export const cartes: Carte[] = [
   },
   {
     id: "pr-f6", maladies: ["polyarthrite"], theme: "fatigue", titre: "Ne reste pas isolée",
-    texte: "Se sentir comprise aide à tenir dans la durée. Les associations de patients (par exemple France Polyarthrite) proposent de l'information, des groupes de parole et des activités. Ton entourage a aussi besoin de comprendre : dis-lui simplement que ta fatigue et ta douleur sont réelles, même quand ça ne se voit pas.",
+    texte: "Se sentir comprise aide à tenir dans la durée. Deux associations de patients peuvent t'aider : l'AFPric (Association Française des Polyarthritiques et des Rhumatismes Inflammatoires Chroniques) et l'ANDAR (Association Nationale de Défense contre l'Arthrite Rhumatoïde). Elles proposent de l'information, des ressources et du soutien. Ton entourage a aussi besoin de comprendre : dis-lui simplement que ta fatigue et ta douleur sont réelles, même quand ça ne se voit pas.",
   },
   {
     id: "pr-o1", maladies: ["polyarthrite"], theme: "organisation", titre: "Ménager tes articulations au quotidien",
@@ -1227,6 +1235,10 @@ export const cartes: Carte[] = [
   {
     id: "pr-o5", maladies: ["polyarthrite"], theme: "organisation", titre: "Une équipe autour de toi",
     texte: "La polyarthrite se soigne à plusieurs : ton rhumatologue, ton médecin généraliste, un kinésithérapeute, un ergothérapeute, une infirmière, un psychologue, un diététicien. N'hésite pas à demander à voir ceux qui te manquent. Prépare tes rendez-vous avec ton carnet et 2 ou 3 questions.",
+  },
+  {
+    id: "pr-o6", maladies: ["polyarthrite"], theme: "organisation", titre: "Ta checklist du jour",
+    texte: "Un repère simple pour chaque jour : prendre ton traitement comme prescrit, boire assez d'eau, manger varié, préserver ton sommeil, adapter ton activité à ton état, éviter le tabac, éviter l'automédication et les compléments non vérifiés, écouter les signaux de ton corps, et demander de l'aide quand la douleur devient difficile à gérer. Pas besoin de tout cocher : l'essentiel, c'est la régularité.",
   },
   {
     id: "pr-g1", maladies: ["polyarthrite"], theme: "gluten-lait", titre: "Gluten : seulement si tu es cœliaque",
@@ -1254,7 +1266,7 @@ export const cartes: Carte[] = [
   },
   {
     id: "pr-m3", maladies: ["polyarthrite"], theme: "micro", titre: "Oméga-3 : l'assiette d'abord",
-    texte: "Les oméga-3 des poissons gras font partie d'une alimentation protectrice. Les capsules sont le seul complément dont l'usage peut être discuté dans les rhumatismes inflammatoires, mais à forte dose elles augmentent le risque de saignement. Prends-les seulement sur avis de ton médecin, surtout si tu prends des anticoagulants ou des anti-inflammatoires.",
+    texte: "Les oméga-3 des poissons gras font partie d'une alimentation protectrice. Les capsules sont le seul complément dont l'usage peut être discuté dans les rhumatismes inflammatoires, mais à forte dose elles peuvent influencer la coagulation du sang. Vérifie les doses d'EPA et de DHA, et prends-les seulement sur avis de ton médecin ou de ton pharmacien, surtout si tu prends des anticoagulants ou des médicaments qui agissent sur la coagulation. Elles ne remplacent jamais ton traitement de fond.",
   },
   {
     id: "pr-m4", maladies: ["polyarthrite"], theme: "micro", titre: "Compléments « anti-arthrite » : prudence",
@@ -1282,7 +1294,7 @@ export const cartes: Carte[] = [
   },
   {
     id: "pr-an6", maladies: ["polyarthrite"], theme: "analyses", titre: "Grossesse et polyarthrite : prépare-la",
-    texte: "Une grossesse est possible, mais elle se prépare avec ton rhumatologue : certains traitements (comme le méthotrexate ou le léflunomide) sont dangereux pour le bébé, imposent une contraception efficace et un arrêt avant la conception, et les anti-inflammatoires sont contre-indiqués après le 5e mois. D'autres peuvent être poursuivis. N'arrête jamais ta contraception ni ton traitement sans en avoir parlé.",
+    texte: "Une grossesse est possible, mais elle se prépare avec ton rhumatologue : certains traitements (comme le méthotrexate ou le léflunomide) sont dangereux pour le bébé, imposent une contraception efficace et un arrêt avant la conception, et les anti-inflammatoires sont contre-indiqués après le 5e mois. Le léflunomide peut même nécessiter une procédure pour éliminer le médicament avant la conception. D'autres peuvent être poursuivis : l'hydroxychloroquine est le plus souvent compatible, la sulfasalazine peut être utilisée avec de l'acide folique, et certains anti-TNF peuvent être discutés. Chaque traitement se vérifie au cas par cas. N'arrête jamais ta contraception ni ton traitement sans en avoir parlé.",
   },
   {
     id: "pr-an7", maladies: ["polyarthrite"], theme: "analyses", titre: "Ne change jamais ton traitement seule",
@@ -1298,7 +1310,7 @@ export const cartes: Carte[] = [
   },
   {
     id: "pr-p2", maladies: ["polyarthrite"], theme: "pese", titre: "L'alcool et le méthotrexate",
-    texte: "L'alcool et le méthotrexate fatiguent tous les deux le foie. Une consommation importante est une contre-indication, et même une consommation modérée est à discuter avec ton médecin. Demande-lui quelle quantité, éventuellement aucune, est adaptée à ton cas, et ne dépasse jamais ce qu'il te recommande.",
+    texte: "L'alcool et le méthotrexate fatiguent tous les deux le foie, et leur association augmente le risque de toxicité pour le foie. La notice française du méthotrexate recommande d'éviter l'alcool pendant le traitement : il n'existe pas de quantité garantie sans risque. Parle de ta consommation à ton rhumatologue, fais tes prises de sang de contrôle et respecte ses consignes.",
   },
   {
     id: "pr-p3", maladies: ["polyarthrite"], theme: "pese", titre: "Le poids : sans culpabilité",
