@@ -75,7 +75,13 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
       </div>
 
       <h2 className="mt-12 font-titre text-xl font-semibold text-sauge">Ton journal de bord</h2>
-      <p className="mt-2 leading-relaxed">Il arrive très bientôt.</p>
+      <p className="mt-2 leading-relaxed">Note ta journée en 30 secondes et repère ce qui te fait du bien.</p>
+      <a
+        href="/journal"
+        className="mt-4 block rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white"
+      >
+        Ouvrir mon journal
+      </a>
 
       <form action={deconnecter} className="mt-12">
         <button type="submit" className="text-sauge underline">
