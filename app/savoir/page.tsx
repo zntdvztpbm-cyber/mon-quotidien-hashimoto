@@ -1,10 +1,21 @@
 import { abonneConnecte } from "@/lib/acces";
+import { clientAdmin } from "@/lib/supabase";
 import { cartes, themes } from "./donnees";
 
 export const metadata = { title: "Le savais-tu ? – Alliée" };
 
 export default async function Savoir() {
-  await abonneConnecte();
+  const { email } = await abonneConnecte();
+
+  const { data: profil } = await clientAdmin()
+    .from("abonnes")
+    .select("pathologies")
+    .eq("email", email.toLowerCase())
+    .maybeSingle();
+  const pathologies: string[] = profil?.pathologies?.length ? profil.pathologies : ["hashimoto"];
+
+  const visibles = cartes.filter((c) => c.maladies.includes("*") || c.maladies.some((m) => pathologies.includes(m)));
+  const themesVisibles = themes.filter((t) => visibles.some((c) => c.theme === t.id));
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
@@ -18,7 +29,7 @@ export default async function Savoir() {
       </p>
 
       <nav aria-label="Thèmes" className="mt-6 flex flex-wrap gap-2">
-        {themes.map((t) => (
+        {themesVisibles.map((t) => (
           <a
             key={t.id}
             href={`#${t.id}`}
@@ -29,13 +40,13 @@ export default async function Savoir() {
         ))}
       </nav>
 
-      {themes.map((t) => (
+      {themesVisibles.map((t) => (
         <section key={t.id} id={t.id} className="mt-12 scroll-mt-6">
           <h2 className="font-titre text-2xl font-semibold text-sauge">{t.titre}</h2>
           <p className="mt-1 text-sm text-brun/70">{t.intro}</p>
 
           <div className="mt-4 space-y-3">
-            {cartes
+            {visibles
               .filter((c) => c.theme === t.id)
               .map((c) => (
                 <details key={c.id} className="rounded-2xl border border-sauge/30 bg-white px-5 py-4">
