@@ -11,6 +11,7 @@ export type Carte = {
 export const maladies = [
   { id: "hashimoto", label: "Hashimoto (hypothyroïdie)", disponible: true },
   { id: "basedow", label: "Basedow (hyperthyroïdie)", disponible: true },
+  { id: "coeliaque", label: "Maladie cœliaque", disponible: true },
 ] as const;
 
 export const themes = [
@@ -62,7 +63,7 @@ export const cartes: Carte[] = [
     essaye: "Commence par ajouter un seul légume vert à ton repas de ce soir.",
   },
   {
-    id: "a3", maladies: ["*"], theme: "assiette", titre: "Remplacer sans supprimer",
+    id: "a3", maladies: ["hashimoto", "basedow"], theme: "assiette", titre: "Remplacer sans supprimer",
     texte: "Plutôt que de tout supprimer, remplace : crème fraîche par de la crème de coco ou de soja, fromage blanc par un yaourt au lait de coco ou au soja, beurre par de l'huile d'olive. Et pour la farine blanche, essaie des farines plus riches en fibres : sarrasin, seigle, épeautre.",
   },
   {
@@ -189,14 +190,14 @@ export const cartes: Carte[] = [
   // ——— Gluten et produits laitiers
   {
     id: "g1", maladies: ["hashimoto"], theme: "gluten-lait", titre: "Gluten et Hashimoto : ce qu'on sait",
-    texte: "La maladie cœliaque (une vraie allergie auto-immune au gluten) est plus fréquente chez les personnes qui ont une maladie auto-immune de la thyroïde. En dehors de ce cas, on ne peut pas dire que supprimer le gluten aide tout le monde : certaines personnes se sentent mieux, d'autres ne voient aucun changement. C'est une piste à tester, pas une règle.",
+    texte: "La maladie cœliaque (une vraie réaction auto-immune au gluten) est plus fréquente chez les personnes qui ont Hashimoto. Une piste de recherche pourrait expliquer le lien : certaines protéines du gluten (la gliadine) ressemblent, par leur structure, à des protéines de notre propre corps, notamment une enzyme présente dans l'intestin et aussi dans la thyroïde. On parle de mimétisme moléculaire : les anticorps fabriqués contre le gluten pourraient alors, par inadvertance, s'attaquer aussi à la thyroïde. Cette explication reste une hypothèse, appuyée par des preuves indirectes, et elle ne concerne sans doute pas tout le monde. Côté pratique, les études sur le régime sans gluten sont peu nombreuses et petites, avec des résultats contradictoires sur les anticorps et sans effet démontré sur les hormones. Le sans gluten est donc une piste à tester, pas une règle. Si tu l'essaies, dis-le à ton médecin : la dose de ton traitement pourrait avoir besoin d'être ajustée.",
   },
   {
-    id: "g2", maladies: ["*"], theme: "gluten-lait", titre: "Cœliaque : le test avant de supprimer",
+    id: "g2", maladies: ["hashimoto", "basedow"], theme: "gluten-lait", titre: "Cœliaque : le test avant de supprimer",
     texte: "Si tu as des troubles digestifs persistants, parles-en à ton médecin avant de supprimer le gluten. Le dépistage de la maladie cœliaque doit se faire tant que tu en manges encore : sans gluten, le résultat peut être faussé.",
   },
   {
-    id: "g3", maladies: ["*"], theme: "gluten-lait", titre: "Tester le sans gluten, calmement",
+    id: "g3", maladies: ["hashimoto", "basedow"], theme: "gluten-lait", titre: "Tester le sans gluten, calmement",
     texte: "Si tu veux essayer, fais-le de façon simple : retire le gluten pendant quelques semaines, note ton énergie, ta digestion et ton sommeil dans ton journal, puis réintroduis-le et compare. Sans gluten ne veut pas dire sans plaisir : riz, sarrasin, millet, quinoa, pomme de terre, patate douce, châtaigne, légumineuses. Et attention aux produits « sans gluten » industriels, souvent très transformés.",
     essaye: "Note ton énergie à 14 h et ta digestion du soir pendant tout le test.",
   },
@@ -219,12 +220,12 @@ export const cartes: Carte[] = [
     texte: "Ton intestin héberge des milliers de milliards de bactéries (le microbiote) et une grande partie de tes cellules immunitaires. Il communique aussi avec ton cerveau par le nerf vague. C'est pour ça qu'il joue sur la digestion, mais aussi sur l'immunité, l'humeur et l'énergie.",
   },
   {
-    id: "i2", maladies: ["*"], theme: "intestin", titre: "Nourrir ton microbiote",
+    id: "i2", maladies: ["hashimoto", "basedow"], theme: "intestin", titre: "Nourrir ton microbiote",
     texte: "Tes bactéries se nourrissent de fibres. Plus ton alimentation est variée en végétaux (légumes, fruits, légumineuses, céréales complètes, noix, graines, herbes), plus ton microbiote est diversifié. Augmente doucement les fibres : trop vite, elles peuvent causer des ballonnements.",
     essaye: "Ajoute une nouvelle sorte de végétal à ta semaine : une légumineuse, un légume ou une graine.",
   },
   {
-    id: "i3", maladies: ["*"], theme: "intestin", titre: "Les aliments fermentés",
+    id: "i3", maladies: ["hashimoto", "basedow"], theme: "intestin", titre: "Les aliments fermentés",
     texte: "Yaourt nature, kéfir, choucroute crue, kimchi, miso : ils apportent des ferments vivants qui peuvent soutenir ton microbiote. Commence par de petites quantités pour voir comment tu les tolères.",
   },
   {
@@ -250,7 +251,7 @@ export const cartes: Carte[] = [
     texte: "Une carence en vitamine D est fréquente, surtout en hiver et chez les personnes avec une maladie auto-immune. Elle peut peser sur la fatigue et les os. Tu en trouves dans les poissons gras, les œufs et un peu au soleil. Pour savoir si tu en manques, il faut une prise de sang : parles-en à ton médecin plutôt que de te supplémenter seule.",
   },
   {
-    id: "m3", maladies: ["*"], theme: "micro", titre: "Le magnésium",
+    id: "m3", maladies: ["hashimoto", "basedow"], theme: "micro", titre: "Le magnésium",
     texte: "Il intervient dans l'énergie, les muscles et le sommeil. Tu en trouves dans les amandes, graines de courge, légumineuses, céréales complètes, chocolat noir, légumes verts. En complément, certaines formes ou doses peuvent causer des troubles digestifs : demande conseil avant d'en prendre.",
   },
   {
@@ -468,5 +469,166 @@ export const cartes: Carte[] = [
   {
     id: "b-an5", maladies: ["basedow"], theme: "analyses", titre: "Urgence : la crise thyrotoxique",
     texte: "C'est une complication rare mais potentiellement mortelle d'une hyperthyroïdie sévère. Signes possibles : forte fièvre, cœur extrêmement rapide, agitation intense ou confusion, vomissements ou diarrhée importants, déshydratation, troubles de la conscience. Si ces signes apparaissent, appelle immédiatement le 15 ou le 112. N'attends pas que tous les symptômes soient réunis.",
+  },
+
+  // ——— Cartes maladie cœliaque
+  {
+    id: "k-c1", maladies: ["coeliaque"], theme: "comprendre", titre: "Qu'est-ce que la maladie cœliaque ?",
+    texte: "C'est une maladie auto-immune chronique de l'intestin grêle. Chez les personnes prédisposées génétiquement, le gluten (présent dans le blé, l'orge et le seigle) déclenche des anticorps qui abîment la paroi de l'intestin : les villosités, qui absorbent les nutriments, s'aplatissent. Elle touche environ 1 % de la population et peut apparaître à tout âge. En France, seule une petite partie des cas (10 à 20 %) est diagnostiquée.",
+  },
+  {
+    id: "k-c2", maladies: ["coeliaque"], theme: "comprendre", titre: "Des symptômes très variés",
+    texte: "Côté digestif : diarrhée, ballonnements, douleurs au ventre, parfois constipation, perte de poids. Côté non digestif : fatigue, anémie, aphtes à répétition, crampes, douleurs osseuses, fourmillements, troubles de la fertilité, éruption cutanée qui démange. Chez beaucoup d'adultes, il n'y a aucun symptôme digestif : la maladie peut passer longtemps inaperçue.",
+  },
+  {
+    id: "k-c3", maladies: ["coeliaque"], theme: "comprendre", titre: "Ni une mode, ni une simple intolérance",
+    texte: "La maladie cœliaque est une vraie maladie auto-immune : elle n'a rien à voir avec une préférence alimentaire. Elle est différente de la sensibilité au gluten non cœliaque et de l'allergie au blé. Même de toutes petites quantités de gluten peuvent abîmer ton intestin, même si tu ne ressens rien.",
+  },
+  {
+    id: "k-c4", maladies: ["coeliaque"], theme: "comprendre", titre: "Le diagnostic : ne supprime pas le gluten avant",
+    texte: "Le diagnostic repose d'abord sur une prise de sang (anticorps anti-transglutaminase), puis, chez l'adulte, en général sur des biopsies de l'intestin. Ces examens doivent être faits tant que tu manges du gluten : sinon, ils peuvent paraître normaux à tort. La HAS recommande de ne pas commencer un régime sans gluten sans confirmation par un spécialiste. Si tu penses être concernée, parles-en d'abord à ton médecin.",
+  },
+  {
+    id: "k-c5", maladies: ["coeliaque"], theme: "comprendre", titre: "Une maladie qui s'associe à d'autres",
+    texte: "La maladie cœliaque est plus fréquente chez les personnes qui ont un diabète de type 1 ou une maladie auto-immune de la thyroïde. Les parents proches (parents, frères et sœurs, enfants) sont aussi plus souvent concernés : un dépistage peut leur être proposé, même sans symptômes. Parles-en à ta famille et à ton médecin.",
+  },
+  {
+    id: "k-c6", maladies: ["coeliaque"], theme: "comprendre", titre: "La peau aussi peut être touchée",
+    texte: "Environ 7 % des personnes cœliaques ont une dermatite herpétiforme : une éruption qui démange beaucoup, avec de minuscules vésicules, souvent sur les coudes, les genoux ou les fesses. Elle est liée au gluten. Si tu as ce type d'éruption, parles-en à ton médecin ou à un dermatologue.",
+  },
+  {
+    id: "k-c7", maladies: ["coeliaque"], theme: "comprendre", titre: "Le seul traitement : un régime sans gluten, à vie",
+    texte: "Il n'existe pas de médicament : le traitement, c'est le régime sans gluten, strict et pour toute la vie. Les symptômes s'améliorent en quelques jours ou semaines, et la paroi de l'intestin se répare en général en un an environ. Un régime bien suivi réduit les risques de complications à long terme (carences, ostéoporose, lymphome de l'intestin).",
+  },
+  {
+    id: "k-c8", maladies: ["coeliaque"], theme: "comprendre", titre: "Et si les symptômes persistent ?",
+    texte: "La cause la plus fréquente est un gluten qui s'est glissé dans ton alimentation, sans que tu le saches (produit transformé, contamination en cuisine). Ton médecin peut le repérer avec un dosage des anticorps. Si tout est respecté et que les symptômes continuent, il y a des explications et des examens à voir avec ton gastro-entérologue : n'attends pas.",
+  },
+  {
+    id: "k-a1", maladies: ["coeliaque"], theme: "assiette", titre: "Les aliments naturellement sans gluten",
+    texte: "Viandes, poissons, œufs, légumes, fruits, légumineuses, pommes de terre, patate douce, riz, maïs, quinoa, millet, châtaigne, oléagineux et laitages nature sont naturellement sans gluten. Plus tu cuisines des aliments bruts, moins tu as de risques cachés.",
+    essaye: "Compose ton assiette de ce soir avec uniquement des aliments bruts.",
+  },
+  {
+    id: "k-a2", maladies: ["coeliaque"], theme: "assiette", titre: "Ce qu'il faut éviter",
+    texte: "Le blé (et ses variétés : épeautre, kamut, blé dur), l'orge, le seigle et le triticale, ainsi que tous leurs dérivés : farine, semoule, boulgour, couscous, pâtes, pain, biscuits, malt. Lis toujours la liste des ingrédients : les céréales à gluten doivent y être indiquées.",
+  },
+  {
+    id: "k-a3", maladies: ["coeliaque"], theme: "assiette", titre: "Le gluten caché",
+    texte: "Il se glisse dans des produits où on ne l'attend pas : sauce soja, bouillons-cubes, soupes et sauces industrielles, certaines charcuteries, saucisses et viandes hachées, glaces, plats préparés. Vérifie l'étiquette à chaque achat : les recettes changent.",
+  },
+  {
+    id: "k-a4", maladies: ["coeliaque"], theme: "assiette", titre: "« Sans gluten » et l'épi barré",
+    texte: "La mention « sans gluten » signifie moins de 20 mg de gluten par kilo de produit fini. Le logo de l'épi barré garantit ce seuil, avec des analyses et des audits. Ce sont les repères les plus sûrs en magasin.",
+  },
+  {
+    id: "k-a5", maladies: ["coeliaque"], theme: "assiette", titre: "L'avoine : seulement avec l'accord de ton médecin",
+    texte: "L'avoine est tolérée par la plupart des personnes cœliaques, sous suivi médical. Mais elle est très souvent contaminée par du blé ou de l'orge pendant la culture ou la fabrication. Choisis uniquement de l'avoine étiquetée « sans gluten », et demande l'avis de ton médecin avant d'en introduire. Le sarrasin est lui aussi parfois contaminé à la récolte : prends-le étiqueté sans gluten.",
+  },
+  {
+    id: "k-a6", maladies: ["coeliaque"], theme: "assiette", titre: "Les produits « sans gluten » du commerce",
+    texte: "Les pains, biscuits et pâtes sans gluten rendent la vie plus facile, mais ils sont souvent plus transformés, plus chers et parfois moins riches en fibres que les aliments bruts. Garde-les pour le confort, et appuie ton quotidien sur les aliments naturellement sans gluten.",
+  },
+  {
+    id: "k-a7", maladies: ["coeliaque"], theme: "assiette", titre: "Des farines et des féculents sans gluten",
+    texte: "Pour cuisiner à la place de la farine de blé : farines de riz, de maïs, de millet, de quinoa, de pois chiche, de châtaigne, ou de sarrasin étiqueté sans gluten. Pour les féculents : riz, quinoa, millet, pommes de terre, patate douce, pâtes de riz, de maïs ou de légumineuses étiquetées sans gluten.",
+  },
+  {
+    id: "k-n1", maladies: ["coeliaque"], theme: "nutriments", titre: "Les carences fréquentes",
+    texte: "Quand l'intestin est abîmé, il absorbe moins bien certains nutriments. Les carences les plus fréquentes sont le fer, les folates, la vitamine B12, la vitamine D, le calcium et le zinc. Une prise de sang permet de les repérer. C'est ton médecin qui décide d'un éventuel complément : la cicatrisation de l'intestin suffit souvent à améliorer les choses.",
+  },
+  {
+    id: "k-n2", maladies: ["coeliaque"], theme: "nutriments", titre: "Tes os : calcium et vitamine D",
+    texte: "L'ostéoporose et la fragilité des os sont fréquentes dans la maladie cœliaque quand elle n'a pas été traitée. Veille à tes apports en calcium (laitages si tu les tolères, sardines avec leurs arêtes, tofu au sel de calcium, chou kale, brocoli, sésame, amandes, eaux minérales riches en calcium) et en vitamine D (poissons gras, œufs, un peu de soleil). Demande à ton médecin si un bilan osseux est utile pour toi.",
+  },
+  {
+    id: "k-f1", maladies: ["coeliaque"], theme: "fatigue", titre: "La fatigue : d'où vient-elle ?",
+    texte: "La fatigue de la maladie cœliaque vient souvent de l'anémie, des carences ou de l'inflammation de l'intestin. Elle s'améliore en général avec le régime. Si elle persiste, parles-en à ton médecin : un gluten caché ou une carence peut en être la cause.",
+  },
+  {
+    id: "k-f2", maladies: ["coeliaque"], theme: "fatigue", titre: "La vigilance permanente fatigue aussi",
+    texte: "Lire chaque étiquette, vérifier chaque repas, penser à tout : c'est une charge mentale réelle. Reconnais cet effort. Des gestes simples allègent : préparer à l'avance (batch cooking), avoir quelques recettes sûres que tu connais par cœur, garder des collations sans gluten sur toi.",
+    essaye: "Prépare 3 repas sans gluten à l'avance cette semaine.",
+  },
+  {
+    id: "k-f3", maladies: ["coeliaque"], theme: "fatigue", titre: "Restaurant, amis, famille",
+    texte: "Manger dehors demande de l'organisation : prévenir à la réservation, expliquer que c'est une maladie et pas un choix, privilégier les plats simples (viande ou poisson grillé, légumes, riz) et demander comment ils sont préparés. Chez des proches, propose d'apporter un plat. Il existe des restaurants formés par l'association AFDIAG. Beaucoup de personnes cœliaques sortent moins qu'elles ne le voudraient : tu n'es pas seule.",
+  },
+  {
+    id: "k-f4", maladies: ["coeliaque"], theme: "fatigue", titre: "La peur de l'erreur",
+    texte: "Avoir peur de manger du gluten par accident est très courant, surtout au début. Cette inquiétude s'apaise avec les habitudes et l'expérience. Si elle devient envahissante, parles-en à ton médecin, à un diététicien ou à l'association AFDIAG, qui accompagne les personnes cœliaques.",
+  },
+  {
+    id: "k-o1", maladies: ["coeliaque"], theme: "organisation", titre: "Éviter la contamination à la maison",
+    texte: "Si tu partages ta cuisine avec des personnes qui mangent du gluten, quelques réflexes protègent ton intestin : ustensiles, planches, passoire et grille-pain à toi, ne jamais réutiliser une huile de friture ou une eau de cuisson de pâtes, pots de beurre et de pâte à tartiner séparés (ou utilisés avec un couteau propre), plan de travail nettoyé avant de cuisiner.",
+  },
+  {
+    id: "k-o2", maladies: ["coeliaque"], theme: "organisation", titre: "Faire les courses sans stress",
+    texte: "Lis la composition à chaque achat, même pour un produit habituel : les recettes changent. Privilégie les aliments bruts, qui n'ont pas besoin d'étiquette. Garde une liste de tes produits sûrs, et ne te fie pas à un « peut contenir des traces » sans y réfléchir : parles-en à ton médecin ou à ton diététicien si tu as un doute.",
+  },
+  {
+    id: "k-o3", maladies: ["coeliaque"], theme: "organisation", titre: "Associations et remboursement",
+    texte: "L'association AFDIAG accompagne les personnes cœliaques (information, groupes de soutien, formation des restaurateurs). Une prise en charge partielle des produits sans gluten (pains, pâtes, biscuits, farines) existe en France, sur justificatifs : renseigne-toi auprès de ton médecin et de ta caisse d'assurance maladie.",
+  },
+  {
+    id: "k-o4", maladies: ["coeliaque"], theme: "organisation", titre: "Préparer ton suivi médical",
+    texte: "Note avant ton rendez-vous : tes symptômes, ce que tu manges, les situations où tu as pu manger du gluten sans le vouloir, tes résultats d'analyses, et tes questions. Ton journal de bord t'aide à repérer ce qui pose problème.",
+    essaye: "Écris tes 3 questions prioritaires avant le prochain rendez-vous.",
+  },
+  {
+    id: "k-g1", maladies: ["coeliaque"], theme: "gluten-lait", titre: "Après le diagnostic : zéro gluten, pour toujours",
+    texte: "Pour une personne cœliaque, il ne s'agit pas de « limiter » le gluten ni de le tester : il faut l'éviter complètement et durablement. Réintroduire du gluten abîme à nouveau l'intestin, même si tu te sens bien. Les écarts occasionnels ne sont pas anodins : en cas de gluten avalé par erreur, ne culpabilise pas, reprends simplement ton régime.",
+  },
+  {
+    id: "k-g2", maladies: ["coeliaque"], theme: "gluten-lait", titre: "Les laitages : parfois mal tolérés au début",
+    texte: "Quand la paroi de l'intestin est abîmée, elle fabrique moins bien l'enzyme qui digère le lactose : une intolérance au lactose peut apparaître et s'atténuer ensuite, quand l'intestin cicatrise. Les yaourts et les fromages à pâte dure sont souvent mieux supportés que le lait. Parles-en à ton médecin ou à un diététicien avant de supprimer les laitages, car ils sont utiles pour le calcium.",
+  },
+  {
+    id: "k-g3", maladies: ["coeliaque"], theme: "gluten-lait", titre: "Cœliaque, sensibilité au gluten, allergie au blé",
+    texte: "Trois situations différentes. La maladie cœliaque est auto-immune et abîme l'intestin. La sensibilité au gluten non cœliaque donne des symptômes sans lésion ni anticorps. L'allergie au blé est une réaction allergique, parfois grave. Seul ton médecin peut faire la différence : c'est pour ça qu'il ne faut pas supprimer le gluten avant les examens.",
+  },
+  {
+    id: "k-i1", maladies: ["coeliaque"], theme: "intestin", titre: "Ton intestin se répare",
+    texte: "Quand le gluten est supprimé, la paroi de l'intestin retrouve peu à peu son fonctionnement normal : en général en un an environ. Sois patiente avec toi-même : l'énergie, la digestion et les analyses s'améliorent progressivement.",
+  },
+  {
+    id: "k-i2", maladies: ["coeliaque"], theme: "intestin", titre: "Des fibres, sans gluten",
+    texte: "Tes bactéries intestinales se nourrissent de fibres. Sans gluten, tu en trouves dans les légumes, les fruits, les légumineuses, les graines, le quinoa, le riz complet, le millet et le sarrasin étiqueté sans gluten. Augmente les fibres doucement : trop vite, elles peuvent causer des ballonnements.",
+  },
+  {
+    id: "k-i3", maladies: ["coeliaque"], theme: "intestin", titre: "Les aliments fermentés",
+    texte: "Yaourt nature, kéfir, choucroute crue, kimchi : ils apportent des ferments vivants. Commence par de petites quantités. Pour le miso et la sauce soja, vérifie toujours qu'ils sont étiquetés sans gluten : ils contiennent souvent de l'orge ou du blé.",
+  },
+  {
+    id: "k-m1", maladies: ["coeliaque"], theme: "micro", titre: "Compléments et médicaments : vérifie le gluten",
+    texte: "Certains médicaments et compléments contiennent des excipients à base de blé (amidon, par exemple). Demande à ton pharmacien de vérifier ceux que tu prends. Ne commence aucun complément (fer, vitamine D, B12, folates, zinc…) sans avis médical : il faut d'abord savoir ce qui te manque vraiment.",
+  },
+  {
+    id: "k-m2", maladies: ["coeliaque"], theme: "micro", titre: "Magnésium et zinc, sans gluten",
+    texte: "Le magnésium se trouve dans les graines de courge, les amandes, les légumineuses, les légumes verts et le chocolat noir. Le zinc dans les graines de courge, les légumineuses, les œufs, la viande et les fruits de mer. Une carence en zinc est fréquente quand la maladie n'est pas traitée.",
+  },
+  {
+    id: "k-an1", maladies: ["coeliaque"], theme: "analyses", titre: "Les analyses de suivi",
+    texte: "Ton médecin ou ton gastro-entérologue peut doser régulièrement les anticorps anti-transglutaminase : c'est un bon moyen de vérifier que ton régime est bien respecté. Il peut aussi contrôler d'éventuelles carences (fer, ferritine, folates, vitamine B12, vitamine D, calcium). C'est lui qui décide des examens utiles pour toi.",
+  },
+  {
+    id: "k-an2", maladies: ["coeliaque"], theme: "analyses", titre: "Les complications : les connaître pour les éviter",
+    texte: "Quand la maladie n'est pas traitée, elle peut causer une anémie, une ostéoporose, des problèmes de fertilité et, rarement, des complications digestives graves (dont un lymphome de l'intestin). Le meilleur moyen de les prévenir est de suivre ton régime strictement. Consulte rapidement en cas de perte de poids inexpliquée, de diarrhée persistante, de douleurs fortes ou de sang dans les selles.",
+  },
+  {
+    id: "k-an3", maladies: ["coeliaque"], theme: "analyses", titre: "Grossesse et fertilité",
+    texte: "Une maladie cœliaque non traitée peut être associée à des difficultés pour tomber enceinte ou à des fausses couches. Le régime sans gluten améliore ces risques. Si tu as un projet de grossesse, parles-en à ton médecin pour faire le point sur ton suivi et sur d'éventuelles carences.",
+  },
+  {
+    id: "k-an4", maladies: ["coeliaque"], theme: "analyses", titre: "Dépister ta famille",
+    texte: "La maladie cœliaque est héréditaire. Si tu es diagnostiquée, tes parents, tes frères et sœurs et tes enfants peuvent se faire dépister par une simple prise de sang, même sans symptômes. Il ne faut surtout pas qu'ils suppriment le gluten avant le test.",
+  },
+  {
+    id: "k-p1", maladies: ["coeliaque"], theme: "pese", titre: "Les boissons et l'alcool",
+    texte: "La bière classique contient du gluten (orge, blé) : il existe des bières sans gluten. Le vin et le cidre sont naturellement sans gluten. Pour les autres alcools, les mélanges, les cocktails et les boissons aromatisées, vérifie l'étiquette. Comme pour tout le monde, l'alcool est à modérer.",
+  },
+  {
+    id: "k-p2", maladies: ["coeliaque"], theme: "pese", titre: "Quand le moral pèse",
+    texte: "Vivre avec un régime strict, la peur des accidents, la fatigue et parfois le sentiment d'être à part peuvent peser sur le moral. La dépression est plus fréquente chez les personnes cœliaques, d'où l'importance d'en parler à ton médecin. Si tu as des idées noires, appelle le 3114 (numéro national de prévention du suicide, gratuit, 24 h sur 24).",
   },
 ];
