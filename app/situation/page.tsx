@@ -62,17 +62,24 @@ export default async function Situation({
               .filter((m) => m.groupe === g.id && actuelles.includes(m.id))
               .map((m) => m.court ?? m.label);
             return (
-              <a
-                key={g.id}
-                href={`/situation/${g.id}`}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg"
-              >
-                <span>
-                  {g.label}
-                  {choisis.length > 0 && <span className="text-sauge"> : {choisis.join(" et ")}</span>}
-                </span>
-                <span aria-hidden="true">→</span>
-              </a>
+              <div key={g.id} className="rounded-2xl border border-sauge/40 bg-white px-5 py-4">
+                <label className="flex cursor-pointer items-center gap-4 text-lg">
+                  <input
+                    type="checkbox"
+                    name="groupe"
+                    value={g.id}
+                    defaultChecked={choisis.length > 0}
+                    className="h-6 w-6 accent-[var(--color-sauge)]"
+                  />
+                  <span>
+                    {g.label}
+                    {choisis.length > 0 && <span className="text-sauge"> : {choisis.join(" et ")}</span>}
+                  </span>
+                </label>
+                <a href={`/situation/${g.id}`} className="mt-3 block pl-10 text-base text-sauge underline">
+                  {choisis.length > 0 ? "Changer le type" : "Choisir le type"} →
+                </a>
+              </div>
             );
           })}
         </div>
