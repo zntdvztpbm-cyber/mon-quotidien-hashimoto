@@ -1,0 +1,176 @@
+export type Carte = {
+  id: string;
+  theme: string;
+  titre: string;
+  texte: string;
+  essaye?: string;
+};
+
+export const themes = [
+  { id: "comprendre", titre: "Comprendre ta maladie", intro: "Pour remplacer la confusion par de la connaissance." },
+  { id: "assiette", titre: "Ton assiette", intro: "Des choix simples, sans privation, pour soutenir ton énergie." },
+  { id: "nutriments", titre: "Les bonnes associations", intro: "Bien associer les aliments aide ton corps à mieux profiter de ce que tu manges." },
+  { id: "fatigue", titre: "Fatigue, stress et mental", intro: "Prendre soin de ton énergie et de ton équilibre." },
+  { id: "organisation", titre: "T'organiser sans t'épuiser", intro: "Des routines douces pour protéger ton énergie." },
+] as const;
+
+export const cartes: Carte[] = [
+  // ——— Comprendre ta maladie
+  {
+    id: "c1", theme: "comprendre", titre: "Qu'est-ce que Hashimoto ?",
+    texte: "La thyroïde est une glande en forme de papillon, en bas de ta gorge. Hashimoto est une maladie auto-immune : ton système immunitaire, qui te protège d'habitude des bactéries et des virus, se dérègle et prend ta thyroïde pour un intrus. L'inflammation qui en résulte diminue sa capacité à produire les hormones dont ton corps a besoin.",
+  },
+  {
+    id: "c2", theme: "comprendre", titre: "Pourquoi les symptômes sont si variés",
+    texte: "La thyroïde est le chef d'orchestre de ton métabolisme : quand elle est sous pression, tout ralentit. D'où des symptômes souvent diffus : fatigue profonde, brouillard mental, métabolisme au ralenti, troubles digestifs, sensibilité au stress.",
+    essaye: "Repère celui qui pèse le plus sur ton quotidien en ce moment : c'est là que tu porteras ton attention en premier.",
+  },
+  {
+    id: "c3", theme: "comprendre", titre: "Tu n'es pas paresseuse",
+    texte: "Hashimoto ne se voit pas. Si tu es épuisée, ce n'est pas un manque de volonté : ton corps dépense beaucoup d'énergie à lutter silencieusement contre l'inflammation. Le brouillard mental, c'est un corps qui manque de carburant pour fonctionner à plein régime.",
+  },
+  {
+    id: "c4", theme: "comprendre", titre: "Chacune vit la maladie à sa façon",
+    texte: "Niveau d'anticorps, mode de vie, stress, alimentation… tout influence la manière dont la maladie se manifeste. Certaines personnes sont surtout touchées côté digestion et humeur, d'autres côté articulations. Il n'existe pas de solution unique, mais il existe des pistes qui aident beaucoup.",
+  },
+  {
+    id: "c5", theme: "comprendre", titre: "Le carnet de bord, ton meilleur allié",
+    texte: "Noter tes symptômes t'aide à voir à quels moments tu es la plus épuisée, et à en parler plus sereinement à ton médecin. Au bout de quelques semaines, des liens apparaissent : par exemple un repas lourd et tardif le soir, et un matin dans le brouillard.",
+    essaye: "Pendant une semaine, note seulement deux choses : l'heure du coucher et ton énergie à 14 h.",
+  },
+
+  // ——— Ton assiette
+  {
+    id: "a1", theme: "assiette", titre: "L'approche anti-inflammatoire, simplement",
+    texte: "Ce n'est pas un régime extrême ni un remède miracle. C'est soutenir ton corps en limitant ce qui augmente l'inflammation (produits très transformés, trop de sucre, trop de gras) et en cuisinant plus de produits simples et naturels. Trois piliers : la simplicité, la qualité, le fait maison. Pas besoin d'être parfaite : être régulière suffit.",
+  },
+  {
+    id: "a2", theme: "assiette", titre: "Un légume vert à chaque assiette",
+    texte: "Haricots verts, brocoli, courgette, épinards… selon la saison. Les fibres des légumes aident la digestion, réduisent les ballonnements et prolongent la satiété.",
+    essaye: "Commence par ajouter un seul légume vert à ton repas de ce soir.",
+  },
+  {
+    id: "a3", theme: "assiette", titre: "Remplacer sans supprimer",
+    texte: "Plutôt que de tout supprimer, remplace : crème fraîche par de la crème de coco ou de soja, fromage blanc par un yaourt au lait de coco ou au soja, beurre par de l'huile d'olive. Et pour la farine blanche, essaie des farines plus riches en fibres : sarrasin, seigle, épeautre.",
+  },
+  {
+    id: "a4", theme: "assiette", titre: "Manger dans un ordre précis",
+    texte: "Commence par les légumes ou crudités, puis les protéines, et termine par les féculents, fruits ou chocolat. Les fibres ralentissent l'absorption des sucres et aident à éviter les pics de glycémie, responsables des coups de barre en journée. Si tu mélanges protéines et féculents, ce n'est pas grave : l'essentiel est de commencer par les fibres.",
+  },
+  {
+    id: "a5", theme: "assiette", titre: "Les super-aliments à glisser dans tes plats",
+    texte: "Edamame, graines de lin moulues, de chia, de chanvre, de courge, de sésame : ils apportent protéines végétales, oméga-3 et 6, fibres, magnésium, calcium, zinc, fer et antioxydants. Une petite cuillère dans tes préparations suffit.",
+  },
+  {
+    id: "a6", theme: "assiette", titre: "Épices et aromates : tes alliés",
+    texte: "Cannelle : aide à réguler la glycémie. Curcuma : action anti-inflammatoire. Gingembre : anti-inflammatoire et digestif. Persil : riche en vitamine C, il aide à absorber le fer. Romarin : riche en antioxydants. Ail : bon pour le système cardiovasculaire et immunitaire.",
+  },
+  {
+    id: "a7", theme: "assiette", titre: "Légumineuses et petits poissons gras",
+    texte: "Lentilles, pois chiches, haricots rouges : riches en fibres, en fer et en protéines, et plus faciles à digérer. Les sardines apportent sélénium, vitamine D, fer et oméga-3, là où le bœuf n'apporte surtout que du fer.",
+  },
+  {
+    id: "a8", theme: "assiette", titre: "Le fromage : lesquels choisir ?",
+    texte: "Les fromages affinés (parmesan, emmental, comté, cheddar affiné) contiennent beaucoup moins de lactose, car l'affinage le transforme : ils sont plus digestes en petites quantités. Les fromages industriels (type fromage fondu ou préparations fromagères) sont à éviter. Certains fromages influencent l'énergie ou la digestion de façon très personnelle : observe ton corps.",
+  },
+  {
+    id: "a9", theme: "assiette", titre: "Sucre : y aller doucement",
+    texte: "Arrête progressivement de sucrer ton thé : le palais s'habitue vite. Si tu dois sucrer une préparation, choisis une petite quantité de miel, sucre de coco, sirop d'érable ou dattes. Attention : même « naturels », ces sucres restent à consommer en petite quantité, comme les noix, amandes ou l'huile d'olive.",
+  },
+  {
+    id: "a10", theme: "assiette", titre: "Lire une étiquette en 5 secondes",
+    texte: "Plus la liste d'ingrédients est longue, plus il y a de chances que l'aliment contienne des perturbateurs endocriniens. Fais toi-même tes collations (barres de céréales, granola, biscuits) plutôt que d'acheter des produits industriels.",
+  },
+  {
+    id: "a11", theme: "assiette", titre: "Tester un aliment, calmement",
+    texte: "Plutôt que de tout supprimer d'un coup, isole un groupe d'aliments (par exemple les produits laitiers) pendant 10 jours et observe tes symptômes digestifs ou articulaires. Puis réintroduis-le doucement. Si tu préfères, choisis UN seul aliment quotidien qui te pèse et limite-le 7 jours en notant ton énergie.",
+  },
+
+  // ——— Les bonnes associations
+  {
+    id: "n1", theme: "nutriments", titre: "Fer + vitamine C",
+    texte: "La vitamine C aide ton corps à absorber le fer. Quelques idées : lentilles et poivrons rouges, poulet et brocoli, ou un kiwi en dessert.",
+  },
+  {
+    id: "n2", theme: "nutriments", titre: "Calcium + vitamine D",
+    texte: "La vitamine D aide à fixer le calcium. Par exemple : un plat à base de saumon avec un yaourt en dessert.",
+  },
+  {
+    id: "n3", theme: "nutriments", titre: "Magnésium + vitamine D",
+    texte: "Ces deux-là fonctionnent bien ensemble. Par exemple : du saumon avec quelques amandes concassées, ou des œufs avec des graines de courge parsemées.",
+  },
+  {
+    id: "n4", theme: "nutriments", titre: "Ce qui bloque le fer",
+    texte: "Le calcium, le matcha, le thé, le café et l'excès de son de blé peuvent freiner l'absorption du fer. Évite de les prendre en même temps que tes repas riches en fer.",
+  },
+  {
+    id: "n5", theme: "nutriments", titre: "L'assiette qui fait tout toute seule",
+    texte: "1 protéine (source de fer), des légumes colorés (vitamines et minéraux), 1 féculent (énergie), et une cuillère à soupe de bonne graisse (oméga-3 et 6, nécessaires à l'absorption des vitamines A, D, E et K). Tu associes naturellement les nutriments sans y penser.",
+  },
+  {
+    id: "n6", theme: "nutriments", titre: "Si les symptômes persistent",
+    texte: "Les carences en fer et en vitamine D sont fréquentes avec une hypothyroïdie. Si tes symptômes persistent malgré ton traitement, demande à ton médecin de vérifier ton fer et ta vitamine D.",
+  },
+
+  // ——— Fatigue, stress et mental
+  {
+    id: "f1", theme: "fatigue", titre: "Une fatigue qui n'a rien d'ordinaire",
+    texte: "Ce n'est pas la fatigue d'une mauvaise nuit : c'est un épuisement profond, lié à l'inflammation et aux variations hormonales. Il ne s'agit pas de lutter contre ton corps, mais de collaborer avec lui.",
+  },
+  {
+    id: "f2", theme: "fatigue", titre: "La technique de la batterie",
+    texte: "Ton énergie est une ressource précieuse qu'il faut budgétiser. Chaque matin, note ton énergie de 1 à 10. À 4, ne prévois pas une journée de tâches complexes : adapte tes attentes à la réalité du jour, pas à tes envies.",
+    essaye: "Demain matin, donne une note à ta batterie avant de planifier ta journée.",
+  },
+  {
+    id: "f3", theme: "fatigue", titre: "Le tout ou rien est épuisant",
+    texte: "Forcer les jours « avec » entraîne un contrecoup le lendemain, et finalement plus de jours « sans ». La progression n'est jamais linéaire : certains jours seront plus lourds, ce n'est pas un échec.",
+  },
+  {
+    id: "f4", theme: "fatigue", titre: "Le sommeil n'est pas négociable",
+    texte: "C'est ton principal outil de réparation : se coucher une heure trop tard peut peser sur ta clarté mentale du lendemain. Éteins les écrans au moins 30 minutes avant de dormir (idéalement 1 h 30) et profite-en pour poser tes pensées sur papier.",
+  },
+  {
+    id: "f5", theme: "fatigue", titre: "Bouger doucement",
+    texte: "S'immobiliser totalement n'aide pas. Marche, yoga, Pilates, natation : le mouvement doux soutient ton métabolisme sans mettre ton corps en état de stress. 15 minutes de marche stimulent la circulation et la digestion, et peuvent améliorer ton humeur. Les jours de fatigue, remplace la séance intense par du doux.",
+  },
+  {
+    id: "f6", theme: "fatigue", titre: "Respirer 3 minutes",
+    texte: "Dès que le brouillard mental s'installe, ne force pas. Ferme les yeux, éloigne ton téléphone, inspire sur 5 secondes, expire sur 5 secondes, pendant 3 minutes. C'est simple et ça aide à apaiser le stress et à éclaircir les idées.",
+  },
+  {
+    id: "f7", theme: "fatigue", titre: "Accepter les jours sans",
+    texte: "Il y aura toujours des jours plus difficiles. La culpabilité ne fait que prolonger la récupération. Ralentis, occupe-toi de petites choses à ton rythme, et dis simplement à ton entourage : « Aujourd'hui je suis particulièrement fatiguée, j'ai besoin d'un peu de calme. »",
+  },
+
+  // ——— T'organiser sans t'épuiser
+  {
+    id: "o1", theme: "organisation", titre: "L'énergie plutôt que le temps",
+    texte: "Toutes les heures ne se valent pas. Repère ta meilleure fenêtre (souvent le matin) pour les tâches qui demandent concentration ou effort, et garde l'après-midi pour les tâches légères.",
+    essaye: "Chaque matin, liste 3 tâches indispensables. Le reste est du bonus.",
+  },
+  {
+    id: "o2", theme: "organisation", titre: "Le meal prep simplifié",
+    texte: "Ne cherche pas à cuisiner pour toute la semaine. Choisis deux protéines, deux féculents et trois légumes, cuis en grande quantité et utilise-les pour les trois jours suivants. Tu gagnes du temps et de l'énergie mentale.",
+  },
+  {
+    id: "o3", theme: "organisation", titre: "La règle des trois ingrédients",
+    texte: "Ce soir, tu es épuisée ? Une protéine rapide (œuf, sardines), deux poignées de légumes (frais ou surgelés) et un peu de bon gras (huile d'olive ou d'avocat). Nourrissant et prêt en 10 minutes.",
+  },
+  {
+    id: "o4", theme: "organisation", titre: "Écoute ta faim",
+    texte: "Apprends à distinguer la vraie faim de la fatigue ou de l'ennui. Parfois un verre d'eau ou une tisane suffit à calmer une envie de sucre que ton cerveau interprète à tort.",
+  },
+  {
+    id: "o5", theme: "organisation", titre: "Une routine en 3 temps",
+    texte: "Le matin : quelques grandes inspirations ventrales et un grand verre d'eau tempérée avant le café. En journée : une pause de déconnexion dès que le brouillard s'installe. Le soir : écrans éteints, préparation de la tenue ou du petit déjeuner du lendemain.",
+  },
+  {
+    id: "o6", theme: "organisation", titre: "Apprendre à dire non",
+    texte: "Chaque engagement trop lourd puise dans une énergie que tu n'as pas. Il ne s'agit pas de t'isoler, mais de choisir : une sortie qui te fait du bien passe avant une corvée qui peut attendre. Tu n'as pas à te justifier outre mesure : « J'ai besoin de me reposer aujourd'hui pour être en forme pour la suite » suffit.",
+  },
+  {
+    id: "o7", theme: "organisation", titre: "Préparer tes rendez-vous médicaux",
+    texte: "Tiens un carnet avec tes symptômes, tes analyses et tes questions : il t'aidera à mieux communiquer avec ton médecin et à suivre ton évolution.",
+  },
+];
