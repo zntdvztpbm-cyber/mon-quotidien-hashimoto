@@ -3,7 +3,7 @@ import { abonneConnecte } from "@/lib/acces";
 import { accepterJournal } from "./actions";
 import FormulaireJournal from "./formulaire";
 
-const EMAIL_CONTACT = "REMPLACE-PAR-TON-EMAIL";
+const EMAIL_CONTACT = "occhipintilou.lo@gmail.com";
 
 function chaine(valeur: unknown): string {
   return valeur === null || valeur === undefined ? "" : String(valeur);
