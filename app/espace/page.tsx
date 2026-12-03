@@ -65,14 +65,11 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
       )}
 
       <h2 className="mt-12 font-titre text-xl font-semibold text-sauge">Le savais-tu ?</h2>
-            <a
-        href="/savoir"
-        className="mt-4 block rounded-full border border-sauge px-6 py-4 text-center text-lg font-semibold text-sauge"
-      >
-        Voir toutes les cartes
-      </a>
-
-      <h2 className="mt-12 font-titre text-xl font-semibold text-sauge">Ton journal de bord</h2>
+      <div className="mt-3 divide-y divide-sauge/30 border-y border-sauge/30">
+        {gGenes.map((g) => (
+          <details key={g.id} className="py-4">
+            <summary className="cursor-pointer text-lg font-semibold">{g.label}</summary>
+            <p className="mt-2 leading-relaxed">{g.carte}</p>
           </details>
         ))}
       </div>
@@ -82,13 +79,8 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
       >
         Voir toutes les cartes
       </a>
-      
-      <a
-        href="/savoir"
-        className="mt-4 block rounded-full border border-sauge px-6 py-4 text-center text-lg font-semibold text-sauge"
-      >
-        Voir toutes les cartes
-      </a>
+
+      <h2 className="mt-12 font-titre text-xl font-semibold text-sauge">Ton journal de bord</h2>
       <p className="mt-2 leading-relaxed">Note ta journée en 30 secondes et repère ce qui te fait du bien.</p>
       <a
         href="/journal"
