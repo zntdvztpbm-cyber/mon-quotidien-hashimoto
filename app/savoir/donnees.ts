@@ -10,6 +10,7 @@ export type Carte = {
 
 export const maladies = [
   { id: "hashimoto", label: "Hashimoto (hypothyroïdie)", disponible: true },
+  { id: "basedow", label: "Basedow (hyperthyroïdie)", disponible: true },
 ] as const;
 
 export const themes = [
@@ -104,7 +105,7 @@ export const cartes: Carte[] = [
   },
   {
     id: "n2", maladies: ["*"], theme: "nutriments", titre: "Calcium + vitamine D",
-    texte: "La vitamine D aide à fixer le calcium. Par exemple : un plat à base de saumon avec un yaourt en dessert.",
+    texte: "La vitamine D aide ton corps à fixer le calcium. Par exemple : un plat à base de saumon avec un yaourt en dessert. Sans laitages, associe-la à d'autres sources de calcium : sardines avec leurs arêtes, tofu au sel de calcium, chou kale ou brocoli.",
   },
   {
     id: "n3", maladies: ["*"], theme: "nutriments", titre: "Magnésium + vitamine D",
@@ -119,13 +120,13 @@ export const cartes: Carte[] = [
     texte: "1 protéine (source de fer), des légumes colorés (vitamines et minéraux), 1 féculent (énergie), et une cuillère à soupe de bonne graisse (oméga-3 et 6, nécessaires à l'absorption des vitamines A, D, E et K). Tu associes naturellement les nutriments sans y penser.",
   },
   {
-    id: "n6", maladies: ["*"], theme: "nutriments", titre: "Si les symptômes persistent",
+    id: "n6", maladies: ["hashimoto"], theme: "nutriments", titre: "Si les symptômes persistent",
     texte: "Les carences en fer et en vitamine D sont fréquentes avec une hypothyroïdie. Si tes symptômes persistent malgré ton traitement, demande à ton médecin de vérifier ton fer et ta vitamine D.",
   },
 
   // ——— Fatigue, stress et mental
   {
-    id: "f1", maladies: ["*"], theme: "fatigue", titre: "Une fatigue qui n'a rien d'ordinaire",
+    id: "f1", maladies: ["hashimoto"], theme: "fatigue", titre: "Une fatigue qui n'a rien d'ordinaire",
     texte: "Ce n'est pas la fatigue d'une mauvaise nuit : c'est un épuisement profond, lié à l'inflammation et aux variations hormonales. Il ne s'agit pas de lutter contre ton corps, mais de collaborer avec lui.",
   },
   {
@@ -142,7 +143,7 @@ export const cartes: Carte[] = [
     texte: "C'est ton principal outil de réparation : se coucher une heure trop tard peut peser sur ta clarté mentale du lendemain. Éteins les écrans au moins 30 minutes avant de dormir (idéalement 1 h 30) et profite-en pour poser tes pensées sur papier.",
   },
   {
-    id: "f5", maladies: ["*"], theme: "fatigue", titre: "Bouger doucement",
+    id: "f5", maladies: ["hashimoto"], theme: "fatigue", titre: "Bouger doucement",
     texte: "S'immobiliser totalement n'aide pas. Marche, yoga, Pilates, natation : le mouvement doux soutient ton métabolisme sans mettre ton corps en état de stress. 15 minutes de marche stimulent la circulation et la digestion, et peuvent améliorer ton humeur. Les jours de fatigue, remplace la séance intense par du doux.",
   },
   {
@@ -209,7 +210,7 @@ export const cartes: Carte[] = [
   },
   {
     id: "g6", maladies: ["*"], theme: "gluten-lait", titre: "Sans laitages, où trouver le calcium ?",
-    texte: "Si tu réduis les laitages, pense aux sources végétales : chou kale, brocoli, graines de sésame et purée de sésame, amandes, tofu au sulfate de calcium, sardines avec les arêtes, eaux minérales riches en calcium. Si tu choisis une boisson végétale, une version enrichie en calcium peut être utile. Au moindre doute, demande conseil à ton médecin ou diététicien.",
+    texte: "Sans laitages, tes apports en calcium se construisent ailleurs. Les meilleures sources : les sardines en conserve avec leurs arêtes, le tofu préparé au sel de calcium (vérifie l'étiquette : sulfate de calcium ou E 516), le chou kale, le chou chinois et le brocoli, bien absorbés. En complément : sésame, amandes, figues séchées, légumineuses, et les eaux minérales riches en calcium (plus de 300 mg par litre). Les boissons végétales enrichies en calcium peuvent aussi aider. Attention : les épinards et les blettes contiennent du calcium, mais ton corps l'absorbe très mal. Un adulte a besoin d'environ 950 mg de calcium par jour : sans laitages, c'est plus difficile à atteindre, n'hésite pas à en parler à ton médecin ou à un diététicien.",
   },
 
   // ——— Ton intestin
@@ -308,5 +309,164 @@ export const cartes: Carte[] = [
   {
     id: "p5", maladies: ["hashimoto"], theme: "pese", titre: "Quand c'est l'anxiété ou le moral qui pèsent",
     texte: "Hashimoto peut jouer sur l'humeur : stress, anxiété, irritabilité, moral en baisse. Une thyroïde qui n'est pas bien équilibrée peut y contribuer, d'où l'intérêt d'en parler à ton médecin. Ça ne remplace pas l'aide d'un professionnel. Si tu as des idées noires, appelle le 3114 (numéro national de prévention du suicide, gratuit, 24 h sur 24).",
+  },
+
+  // ——— Cartes Basedow (hyperthyroïdie)
+  {
+    id: "b-c1", maladies: ["basedow"], theme: "comprendre", titre: "Qu'est-ce que la maladie de Basedow ?",
+    texte: "C'est une maladie auto-immune : ton système immunitaire fabrique des anticorps qui stimulent ta thyroïde en permanence. Elle produit alors trop d'hormones thyroïdiennes : c'est l'hyperthyroïdie. Basedow en est la cause la plus fréquente (environ 3 cas sur 4), et l'hyperthyroïdie touche environ 8 fois plus de femmes que d'hommes.",
+  },
+  {
+    id: "b-c2", maladies: ["basedow"], theme: "comprendre", titre: "Pourquoi tout s'accélère",
+    texte: "Les hormones thyroïdiennes règlent le rythme de ton corps. En excès, tout accélère : cœur qui bat vite (palpitations), chaleur et sueurs, tremblements, nervosité, difficultés à dormir, selles plus fréquentes, perte de poids malgré un bon appétit, fatigue. Les règles peuvent être modifiées.",
+    essaye: "Repère les 2 ou 3 symptômes qui te gênent le plus : ce sont ceux à suivre dans ton journal.",
+  },
+  {
+    id: "b-c3", maladies: ["basedow"], theme: "comprendre", titre: "Ce n'est pas « dans ta tête »",
+    texte: "La nervosité, l'anxiété, l'irritabilité et les nuits agitées peuvent venir directement de l'excès d'hormones. Ce n'est ni un manque de caractère ni de la fragilité. Ces signes s'apaisent en général quand ton taux d'hormones se normalise avec le traitement.",
+  },
+  {
+    id: "b-c4", maladies: ["basedow"], theme: "comprendre", titre: "Chacune vit Basedow à sa façon",
+    texte: "Certaines personnes ont surtout le cœur et la nervosité, d'autres la perte de poids ou la fatigue. La thyroïde peut aussi grossir (un goitre). Et parfois les yeux et la peau sont touchés. L'intensité varie d'une personne à l'autre et d'une période à l'autre.",
+  },
+  {
+    id: "b-c5", maladies: ["basedow"], theme: "comprendre", titre: "Tes yeux : une particularité de Basedow",
+    texte: "Basedow peut toucher les tissus autour des yeux (orbitopathie, ou ophtalmopathie thyroïdienne). C'est une manifestation auto-immune, pas seulement la conséquence de l'excès d'hormones. Signes possibles : yeux secs, sensation de sable, rougeurs, paupières gonflées, sensibilité à la lumière, douleur ou pression derrière les yeux, yeux qui paraissent plus proéminents, vision double ou floue. Elle peut apparaître avant, pendant ou après le diagnostic, et persister même quand tes hormones sont revenues à la normale. Le tabac est un facteur aggravant important. Signale tout changement de vision à ton médecin et demande un avis ophtalmologique dès qu'il y a des symptômes aux yeux. Une baisse de vision, un changement dans la perception des couleurs ou une douleur oculaire importante demandent une évaluation en urgence.",
+  },
+  {
+    id: "b-c6", maladies: ["basedow"], theme: "comprendre", titre: "Le tabac : un vrai levier",
+    texte: "Arrêter de fumer est recommandé à toutes les personnes atteintes de Basedow, avec ou sans atteinte des yeux, car le tabac aggrave l'atteinte oculaire. Ton médecin peut t'orienter vers une consultation de tabacologie. C'est un des gestes les plus utiles.",
+  },
+  {
+    id: "b-c7", maladies: ["basedow"], theme: "comprendre", titre: "Le traitement, en bref",
+    texte: "On commence en général par des médicaments antithyroïdiens, qui freinent la production d'hormones, souvent pendant 12 à 18 mois. Des bêtabloquants peuvent soulager les palpitations et les tremblements. Si la maladie revient ou persiste, ton médecin peut discuter d'autres options (iode radioactif ou chirurgie), qui entraînent souvent ensuite un traitement hormonal à vie. La décision se prend avec ton médecin.",
+  },
+  {
+    id: "b-c8", maladies: ["basedow"], theme: "comprendre", titre: "Rémission et suivi",
+    texte: "Après le traitement par médicaments, une partie des personnes entre en rémission. Pour décider d'arrêter, ton médecin regarde ta TSH et le taux de tes anticorps. Même en rémission, un suivi reste utile, car la maladie peut revenir.",
+  },
+  {
+    id: "b-a1", maladies: ["basedow"], theme: "assiette", titre: "Ton corps a besoin de plus d'énergie",
+    texte: "Quand la thyroïde s'emballe, ton métabolisme tourne plus vite : tu peux perdre du poids même en mangeant bien. Ne te prive pas : mange suffisamment, à heures régulières, avec des repas complets et des collations nourrissantes.",
+  },
+  {
+    id: "b-a2", maladies: ["basedow"], theme: "assiette", titre: "Des protéines et de bonnes collations",
+    texte: "Pour protéger tes muscles, mets une source de protéines à chaque repas (œufs, poisson, volaille, légumineuses, tofu, yaourt). Entre les repas, pense aux collations : yaourt nature, fruits, poignée d'oléagineux, houmous avec des crudités.",
+    essaye: "Prépare à l'avance une collation par jour, pour ne pas sauter de prise.",
+  },
+  {
+    id: "b-a3", maladies: ["basedow"], theme: "assiette", titre: "Boire, surtout avec la chaleur",
+    texte: "Les sueurs et les selles plus fréquentes font perdre de l'eau. Bois régulièrement dans la journée : eau, tisanes sans stimulants, soupes. Garde une bouteille à portée de main.",
+  },
+  {
+    id: "b-a4", maladies: ["basedow"], theme: "assiette", titre: "Crucifères et soja : pas de raison de les craindre",
+    texte: "Brocoli, chou, chou-fleur, soja : dans une alimentation normale, rien ne justifie de les éviter. Ils apportent des fibres et des vitamines utiles. Ce qui compte pour ton cas, ce sont plutôt l'iode et la caféine (voir les cartes dédiées).",
+  },
+  {
+    id: "b-n1", maladies: ["basedow"], theme: "nutriments", titre: "Tes os : calcium, vitamine D et activité adaptée",
+    texte: "Une hyperthyroïdie qui dure peut diminuer la densité osseuse et augmenter le risque d'ostéoporose, car l'os se renouvelle trop vite. Assure tes apports en calcium : laitages si tu les tolères, sardines avec leurs arêtes, tofu au sel de calcium, chou kale, chou chinois, brocoli, sésame, amandes, eaux minérales riches en calcium. Pour la vitamine D, pense aux poissons gras, aux œufs et à un peu de soleil. Ton médecin peut doser ta vitamine D et te dire si une supplémentation est utile. Quand il t'y autorise, une activité physique progressive aide aussi à protéger tes os.",
+  },
+  {
+    id: "b-n2", maladies: ["basedow"], theme: "nutriments", titre: "Le sélénium : pas pour tout le monde",
+    texte: "Le sélénium est parfois étudié dans l'atteinte légère des yeux de Basedow. Cela ne veut pas dire que toutes les personnes qui ont Basedow doivent en prendre : son intérêt dépend du contexte et de ton état nutritionnel, et un excès peut être toxique. Côté alimentation, tu en trouves dans le poisson, les œufs et les noix du Brésil (1 ou 2 par jour au maximum, elles sont très riches). Pas de complément sans avis médical.",
+  },
+  {
+    id: "b-n3", maladies: ["basedow"], theme: "nutriments", titre: "Si tes symptômes persistent",
+    texte: "Si malgré ton traitement tu as encore des palpitations, une perte de poids, une nervosité ou une grande fatigue, dis-le à ton médecin. Il pourra contrôler ta TSH, ta T4 libre et tes anticorps, et ajuster la dose. Il peut aussi vérifier d'éventuelles carences (vitamine D, fer).",
+  },
+  {
+    id: "b-f1", maladies: ["basedow"], theme: "fatigue", titre: "Épuisée mais agitée",
+    texte: "C'est un paradoxe fréquent avec Basedow : tu es fatiguée, mais ton corps tourne à plein régime et ne te laisse pas te reposer. Ton corps dépense beaucoup d'énergie en continu. Ce n'est pas de la paresse : ralentir est un vrai besoin.",
+  },
+  {
+    id: "b-f2", maladies: ["basedow"], theme: "fatigue", titre: "Un sommeil perturbé",
+    texte: "L'insomnie et les réveils nocturnes sont fréquents. Aide-toi avec un coucher régulier, une chambre plutôt fraîche, pas de café ni de thé en fin de journée, et pas d'écran dans l'heure qui précède le coucher. Si le sommeil reste très mauvais, parles-en à ton médecin.",
+  },
+  {
+    id: "b-f3", maladies: ["basedow"], theme: "fatigue", titre: "Le sport : oui, mais adapté",
+    texte: "Tu peux continuer à bouger, mais le niveau doit suivre l'état de ta maladie. Quand Basedow est active et que les hormones sont très élevées, ton cœur et tes muscles sont déjà très sollicités. Sois prudente avec le HIIT, les séances très cardio, les charges lourdes, les entraînements très intenses et toute activité qui provoque des palpitations ou des malaises. En attendant, privilégie la marche tranquille, les étirements, le yoga doux. Une fois l'équilibre hormonal retrouvé et avec l'accord de ton médecin, tu pourras reprendre progressivement, pour retrouver de la force musculaire, protéger tes os, soutenir ton cœur, regagner de l'endurance et ton bien-être mental. Arrête-toi et consulte en cas de palpitations fortes, d'essoufflement inhabituel ou de douleur dans la poitrine.",
+  },
+  {
+    id: "b-f4", maladies: ["basedow"], theme: "fatigue", titre: "Anxiété et irritabilité",
+    texte: "L'excès d'hormones peut te rendre anxieuse, impatiente ou à fleur de peau. Quelques gestes aident : respirer lentement 3 minutes, marcher au calme, limiter les stimulants, et prévenir ton entourage que ce n'est pas contre eux. Ça s'améliore souvent à mesure que le traitement agit.",
+    essaye: "Essaie la respiration 5 secondes en inspirant, 5 secondes en expirant, pendant 3 minutes.",
+  },
+  {
+    id: "b-f5", maladies: ["basedow"], theme: "fatigue", titre: "Chaleur et sueurs",
+    texte: "Beaucoup de personnes avec Basedow supportent mal la chaleur. Habille-toi en couches faciles à retirer, garde une chambre fraîche la nuit, évite les boissons très chaudes et les plats très épicés si ça te dérange. Pense à bien t'hydrater.",
+  },
+  {
+    id: "b-o1", maladies: ["basedow"], theme: "organisation", titre: "Préparer ton rendez-vous Basedow",
+    texte: "Note avant d'y aller : tes symptômes du moment (palpitations, sommeil, poids, chaleur, yeux), tes traitements, et tes questions. Par exemple : où en est mon taux d'hormones ? Combien de temps va durer mon traitement ? Que surveiller côté yeux ? Ton journal de bord t'aide à répondre précisément.",
+    essaye: "Écris 3 questions à poser au prochain rendez-vous.",
+  },
+  {
+    id: "b-o2", maladies: ["basedow"], theme: "organisation", titre: "Reconnaître une rechute",
+    texte: "Si tes symptômes reviennent (cœur qui s'emballe, perte de poids, nervosité, chaleur, insomnie), n'attends pas ton prochain rendez-vous : contacte ton médecin. Une rechute se rattrape mieux quand elle est repérée tôt.",
+  },
+  {
+    id: "b-g1", maladies: ["basedow"], theme: "gluten-lait", titre: "Basedow et maladie cœliaque",
+    texte: "La maladie cœliaque (une réaction auto-immune au gluten) semble plus fréquente chez les personnes qui ont une maladie auto-immune de la thyroïde. Si tu as des troubles digestifs persistants, parles-en à ton médecin avant de supprimer le gluten : le dépistage doit se faire tant que tu en manges encore. En dehors de la maladie cœliaque, il n'est pas prouvé que supprimer le gluten soigne Basedow.",
+  },
+  {
+    id: "b-g2", maladies: ["basedow"], theme: "gluten-lait", titre: "Les laitages, alliés de tes os",
+    texte: "Si tu les digères bien, les laitages (yaourt, fromage, lait) sont une bonne source de calcium, utile pour tes os. Les fromages à pâte dure en apportent beaucoup sous un petit volume. Si tu ne les tolères pas, d'autres aliments prennent le relais : sardines avec leurs arêtes, tofu au sel de calcium, chou kale, chou chinois, brocoli, sésame, amandes, eaux minérales riches en calcium, boissons végétales enrichies. Les épinards et les blettes, eux, ne sont pas de bonnes sources : l'absorption de leur calcium est très faible.",
+  },
+  {
+    id: "b-i1", maladies: ["basedow"], theme: "intestin", titre: "Transit accéléré : que faire ?",
+    texte: "L'hyperthyroïdie peut accélérer le transit et provoquer des selles plus fréquentes ou molles. Bois assez d'eau, mange des repas réguliers et des fibres douces (légumes cuits, fruits mûrs, flocons d'avoine ou de riz). Si ça dure ou si tu perds beaucoup de poids, parles-en à ton médecin.",
+  },
+  {
+    id: "b-m1", maladies: ["basedow"], theme: "micro", titre: "Ton traitement antithyroïdien : les signaux d'alerte",
+    texte: "Les antithyroïdiens sont très utiles mais demandent de la vigilance. Contacte ton médecin sans attendre, le jour même, en cas de fièvre, de mal de gorge ou de signe d'infection : il fera une prise de sang en urgence et te dira s'il faut arrêter. Fais de même si ta peau ou tes yeux jaunissent, si tes urines sont foncées, tes selles décolorées, ou en cas d'éruption cutanée, de douleurs articulaires ou abdominales. Ne modifie jamais ta dose seule.",
+  },
+  {
+    id: "b-m2", maladies: ["basedow"], theme: "micro", titre: "L'iode : éviter les excès",
+    texte: "L'iode est indispensable à ta thyroïde, mais un apport excessif peut aggraver certaines hyperthyroïdies. Inutile de supprimer arbitrairement tous les aliments qui en contiennent : le but est d'éviter les excès et les produits non encadrés. À éviter sans avis médical : les compléments à base d'algues, le kelp, les produits concentrés en iode et les compléments présentés comme « boosters thyroïdiens ». Pour le sel et les aliments riches en iode (algues séchées, certains poissons et fruits de mer), demande à ton médecin ou à un diététicien ce qui te convient dans ta situation.",
+  },
+  {
+    id: "b-m3", maladies: ["basedow", "hashimoto"], theme: "micro", titre: "Biotine et analyses : attention",
+    texte: "La biotine (vitamine B8, présente dans beaucoup de compléments pour les cheveux et les ongles) peut fausser certains dosages hormonaux et donner des résultats trompeurs. Si tu en prends, dis-le à ton médecin et demande au laboratoire combien de temps avant la prise de sang il faut l'arrêter.",
+  },
+  {
+    id: "b-an1", maladies: ["basedow"], theme: "analyses", titre: "Les analyses à connaître",
+    texte: "Avec Basedow, ton médecin suit surtout la TSH (souvent basse quand la thyroïde est trop active), les hormones thyroïdiennes libres (T4 et T3) et les anticorps anti-récepteur de la TSH. Ce sont eux qui disent comment la maladie évolue et guident le traitement. C'est ton médecin qui décide des examens utiles pour toi.",
+  },
+  {
+    id: "b-an2", maladies: ["basedow"], theme: "analyses", titre: "Ne modifie jamais ton traitement seule",
+    texte: "Ne change pas la dose et n'arrête pas tes médicaments sans l'avis de ton médecin, même si tu te sens beaucoup mieux : un arrêt trop tôt peut provoquer une rechute. L'alimentation et le mode de vie accompagnent ton traitement, ils ne le remplacent pas.",
+  },
+  {
+    id: "b-an3", maladies: ["basedow"], theme: "analyses", titre: "Grossesse, fertilité et Basedow",
+    texte: "Une maladie de Basedow mal contrôlée peut avoir des conséquences sur la fertilité, la grossesse et le bébé. Une grossesse reste possible, mais elle se prépare avec ton endocrinologue et l'équipe qui suivra ta grossesse : viser un équilibre hormonal avant la conception, anticiper d'éventuels changements de traitement, surveiller les anticorps (TRAb), qui peuvent passer chez le bébé, et prévoir un suivi régulier. Certains antithyroïdiens demandent des précautions au début de la grossesse, et le médicament peut être changé selon la période : ne les arrête jamais seule. La maladie peut aussi évoluer après l'accouchement. Parles-en à ton médecin avant d'arrêter ta contraception. Après un traitement à l'iode radioactif, une grossesse est à différer d'au moins 6 mois.",
+  },
+  {
+    id: "b-an4", maladies: ["basedow"], theme: "analyses", titre: "Examens avec produit iodé",
+    texte: "Certains examens (scanner avec injection, par exemple) utilisent un produit de contraste iodé, qui peut déséquilibrer une thyroïde. Avant un examen de ce type, préviens le médecin et le radiologue que tu as Basedow, et demande l'avis de ton endocrinologue.",
+  },
+  {
+    id: "b-p1", maladies: ["basedow"], theme: "pese", titre: "Caféine et stimulants : à éviter",
+    texte: "Café, thé, maté, cola, boissons énergisantes, chocolat, et compléments à base de guarana : la caféine accélère encore le cœur et accentue la nervosité et l'insomnie. Passe aux versions décaféinées et déthéinées, aux tisanes (demande avis pour certaines plantes), et garde le chocolat pour de petites quantités.",
+    essaye: "Pendant une semaine, remplace ton café ou ton thé de l'après-midi par une tisane.",
+  },
+  {
+    id: "b-p2", maladies: ["basedow"], theme: "pese", titre: "L'alcool : à modérer",
+    texte: "L'alcool peut accentuer les palpitations, perturber le sommeil et fatiguer le foie, qui est déjà sollicité par certains traitements. Si tu en consommes, fais-le rarement et en petite quantité.",
+  },
+  {
+    id: "b-p3", maladies: ["basedow"], theme: "pese", titre: "Quand le moral pèse",
+    texte: "Basedow peut jouer sur l'humeur : anxiété, irritabilité, tristesse. L'excès d'hormones y contribue, d'où l'intérêt d'en parler à ton médecin. Ça ne remplace pas l'aide d'un professionnel. Si tu as des idées noires, appelle le 3114 (numéro national de prévention du suicide, gratuit, 24 h sur 24).",
+  },
+  {
+    id: "b-a5", maladies: ["basedow"], theme: "assiette", titre: "Basedow et prise de poids",
+    texte: "Pendant l'hyperthyroïdie, le métabolisme est accéléré et on peut perdre beaucoup de poids. Quand le traitement fonctionne et que les hormones se normalisent, le métabolisme ralentit et le poids peut remonter, parfois nettement, surtout si l'appétit revient à la normale. Ce n'est pas un échec du traitement. Évite le régime restrictif, garde des repas réguliers, couvre tes besoins en protéines, surveille ton poids sans en faire une obsession, et réadapte tes portions à mesure que tes hormones s'équilibrent. Si la prise de poids est importante, fais le point avec un professionnel de santé.",
+  },
+  {
+    id: "b-m4", maladies: ["basedow"], theme: "micro", titre: "Plantes et compléments : prudence",
+    texte: "« Naturel » ne veut pas dire sans danger, ni compatible avec ton traitement. Sois particulièrement prudente avec l'ashwagandha, les produits « soutien de la thyroïde », les compléments riches en iode, les algues concentrées, les formules qui stimulent le métabolisme et les produits minceur thermogéniques. Demande toujours l'avis de ton médecin ou de ton pharmacien avant d'en prendre.",
+  },
+  {
+    id: "b-an5", maladies: ["basedow"], theme: "analyses", titre: "Urgence : la crise thyrotoxique",
+    texte: "C'est une complication rare mais potentiellement mortelle d'une hyperthyroïdie sévère. Signes possibles : forte fièvre, cœur extrêmement rapide, agitation intense ou confusion, vomissements ou diarrhée importants, déshydratation, troubles de la conscience. Si ces signes apparaissent, appelle immédiatement le 15 ou le 112. N'attends pas que tous les symptômes soient réunis.",
   },
 ];
