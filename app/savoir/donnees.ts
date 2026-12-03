@@ -22,6 +22,7 @@ export const maladies: Maladie[] = [
   { id: "basedow", label: "Basedow (hyperthyroïdie)", disponible: true },
   { id: "coeliaque", label: "Maladie cœliaque", disponible: true },
   { id: "sopk", label: "SOPK (syndrome des ovaires polykystiques)", disponible: true },
+  { id: "polyarthrite", label: "Polyarthrite rhumatoïde", disponible: true },
   { id: "diabete1", label: "Diabète de type 1", court: "type 1", groupe: "diabete", disponible: true },
   { id: "diabete2", label: "Diabète de type 2", court: "type 2", groupe: "diabete", disponible: true },
 ];
@@ -1105,5 +1106,210 @@ export const cartes: Carte[] = [
   {
     id: "t2-p2", maladies: ["diabete2"], theme: "pese", titre: "Les régimes restrictifs : pas pour tout le monde",
     texte: "Les régimes très restrictifs peuvent faire perdre du muscle et de l'énergie, en particulier si tu es âgée ou fragile. Dans ce cas, la HAS les déconseille. Maintenir ses muscles par l'activité et des protéines à chaque repas est précieux. Fais-toi accompagner pour que ton assiette reste suffisante.",
+  },
+  {
+    id: "pr-c1", maladies: ["polyarthrite"], theme: "comprendre", titre: "Qu'est-ce que la polyarthrite rhumatoïde ?",
+    texte: "C'est un rhumatisme inflammatoire chronique, et une maladie auto-immune : ton système immunitaire attaque par erreur la fine membrane qui tapisse tes articulations (la synovium). Elle s'enflamme, gonfle, fait mal, puis peut abîmer le cartilage et l'os si on ne la traite pas. C'est le rhumatisme inflammatoire le plus fréquent : plus de 300 000 personnes en France, environ 4 fois plus de femmes que d'hommes, le plus souvent entre 40 et 60 ans, mais à tout âge.",
+  },
+  {
+    id: "pr-c2", maladies: ["polyarthrite"], theme: "comprendre", titre: "Les signes : surtout les mains, les poignets et les pieds",
+    texte: "Des articulations douloureuses, gonflées, chaudes, parfois rouges, souvent des deux côtés à la fois. Un signe très évocateur : la raideur du matin, qui dure souvent plus d'une demi-heure et s'atténue dans la journée. Il peut s'y ajouter de la fatigue, une petite fièvre et une perte d'appétit. Contrairement à la douleur mécanique, la douleur inflammatoire peut te réveiller la nuit et ne passe pas bien avec le repos.",
+    essaye: "Note, au réveil, combien de temps dure ta raideur : c'est un repère précieux pour ton rhumatologue.",
+  },
+  {
+    id: "pr-c3", maladies: ["polyarthrite"], theme: "comprendre", titre: "Elle ne touche pas que les articulations",
+    texte: "La polyarthrite est une maladie de tout le corps : l'inflammation peut aussi toucher le cœur et les vaisseaux, les poumons, les yeux et la bouche (sécheresse), la peau (petits nodules) et le sang (anémie). Les os peuvent aussi se fragiliser (ostéoporose). C'est pour cela que ton suivi regarde plus loin que tes articulations, et que traiter l'inflammation protège ton corps entier.",
+  },
+  {
+    id: "pr-c4", maladies: ["polyarthrite"], theme: "comprendre", titre: "Le diagnostic",
+    texte: "Il n'y a pas un seul examen : le rhumatologue s'appuie sur tes symptômes, sur l'examen de tes articulations, sur des prises de sang (facteur rhumatoïde, anticorps anti-CCP, marqueurs d'inflammation comme la CRP et la VS) et sur des images (radiographies, échographie, parfois IRM). On peut avoir une polyarthrite avec des anticorps négatifs : un résultat « normal » n'exclut pas la maladie.",
+  },
+  {
+    id: "pr-c5", maladies: ["polyarthrite"], theme: "comprendre", titre: "Des poussées et des périodes plus calmes",
+    texte: "La maladie évolue souvent par poussées, avec des périodes plus calmes. L'objectif actuel des traitements est la rémission : peu ou plus de douleur, plus de gonflement, et une prise de sang calme. On y arrive de plus en plus souvent quand le traitement est adapté tôt et ajusté régulièrement. Une poussée n'est pas un échec : c'est le signal pour en parler à ton rhumatologue.",
+  },
+  {
+    id: "pr-c6", maladies: ["polyarthrite"], theme: "comprendre", titre: "Le traitement de fond : tôt et dans la durée",
+    texte: "Plus le traitement de fond démarre tôt, mieux on protège tes articulations. Le médicament le plus utilisé en premier est le méthotrexate ; d'autres existent (léflunomide, sulfasalazine, hydroxychloroquine), et des traitements plus ciblés (biothérapies, anti-JAK) peuvent être ajoutés si besoin. Ton rhumatologue ajuste le traitement jusqu'à ce que la maladie soit bien contrôlée. Il agit lentement, parfois en quelques semaines à quelques mois : n'arrête jamais un traitement de fond brutalement.",
+  },
+  {
+    id: "pr-c7", maladies: ["polyarthrite"], theme: "comprendre", titre: "Les traitements de crise",
+    texte: "Pour calmer vite une poussée, ton médecin peut te prescrire des anti-inflammatoires (AINS), des antalgiques ou une cure courte de corticoïdes. Ils soulagent, mais ne protègent pas les articulations à long terme : seul le traitement de fond le fait. Les corticoïdes sont idéalement utilisés à faible dose et sur une durée limitée.",
+  },
+  {
+    id: "pr-c8", maladies: ["polyarthrite"], theme: "comprendre", titre: "Chacune vit la polyarthrite à sa façon",
+    texte: "Certaines personnes ont une forme légère avec peu de gêne ; d'autres une forme plus active qui demande des traitements plus puissants. L'évolution varie beaucoup d'une personne à l'autre et d'une période à l'autre. Ne te compare pas à une amie, à un forum ou à un souvenir de grand-mère : les traitements d'aujourd'hui n'ont rien à voir avec ceux d'avant.",
+  },
+  {
+    id: "pr-c9", maladies: ["polyarthrite"], theme: "comprendre", titre: "Ce n'est pas de l'arthrose",
+    texte: "L'arthrose vient d'une usure mécanique du cartilage ; la polyarthrite est une inflammation auto-immune qui attaque l'articulation de l'intérieur. Elles ne se traitent pas de la même façon : la polyarthrite demande un traitement de fond. Si on t'a dit « c'est l'âge » alors que tu as une raideur matinale et des gonflements, insiste pour voir un rhumatologue.",
+  },
+  {
+    id: "pr-c10", maladies: ["polyarthrite"], theme: "comprendre", titre: "Ce n'est pas ta faute",
+    texte: "Plusieurs facteurs jouent : la génétique, les hormones, le tabac, parfois une infection. Aucun n'est un manque de volonté ni une faute. Ce que tu peux faire maintenant, c'est te soigner, bouger, bien manger et t'entourer, à ton rythme.",
+  },
+  {
+    id: "pr-a1", maladies: ["polyarthrite"], theme: "assiette", titre: "L'alimentation méditerranéenne : la piste la mieux soutenue",
+    texte: "Aucun régime ne soigne la polyarthrite, mais l'alimentation de type méditerranéen est celle que recommandent les sociétés de rhumatologie : légumes, fruits, légumineuses, céréales complètes, poissons gras, huile d'olive, noix, peu de viande rouge, de charcuteries et de produits sucrés. Les preuves sont limitées, mais elle semble aider la douleur et la raideur du matin, et elle protège aussi ton cœur.",
+    essaye: "Cette semaine, remplace une fois la viande rouge par du poisson ou des légumineuses.",
+  },
+  {
+    id: "pr-a2", maladies: ["polyarthrite"], theme: "assiette", titre: "Des poissons gras deux fois par semaine",
+    texte: "Sardines, maquereau, saumon, hareng, truite : riches en oméga-3, ils font partie d'une alimentation qui protège les articulations et le cœur. Les petites boîtes de sardines ou de maquereaux sont pratiques et économiques. Pour les compléments d'oméga-3, voir la carte dédiée : on commence par l'assiette.",
+  },
+  {
+    id: "pr-a3", maladies: ["polyarthrite"], theme: "assiette", titre: "De la couleur dans l'assiette",
+    texte: "Légumes verts, carottes, poivrons, tomates, fruits rouges, agrumes, légumineuses, céréales complètes, noix : plus ton assiette est variée et colorée, plus tu apportes de fibres, de vitamines et de composés protecteurs. Pas besoin de la perfection : un légume de plus par repas suffit pour commencer.",
+  },
+  {
+    id: "pr-a4", maladies: ["polyarthrite"], theme: "assiette", titre: "Moins d'ultra-transformés, de charcuterie et de viande rouge",
+    texte: "Plats préparés, biscuits, viennoiseries, charcuteries, boissons sucrées : ils apportent beaucoup de sel, de sucre et de graisses de mauvaise qualité, et peu de fibres. Ils n'ont rien d'interdit, mais mieux vaut qu'ils prennent moins de place. Plus la liste d'ingrédients est courte, mieux c'est. Limite aussi la viande rouge et la charcuterie.",
+  },
+  {
+    id: "pr-a5", maladies: ["polyarthrite"], theme: "assiette", titre: "Le sel : environ 5 g par jour",
+    texte: "Un excès de sel est lié à l'inflammation et à l'hypertension, déjà plus fréquente avec la polyarthrite, et il est aggravé par les corticoïdes. Vise environ 5 g de sel par jour : goûte avant de saler, utilise herbes, épices et citron, et réduis les plats préparés, charcuteries, fromages très salés et biscuits apéritifs.",
+  },
+  {
+    id: "pr-a6", maladies: ["polyarthrite"], theme: "assiette", titre: "Pas de régime d'exclusion sans raison",
+    texte: "Supprimer le gluten, le lait ou la viande n'est pas recommandé dans la polyarthrite, faute de preuves solides. Le sans gluten n'est utile qu'en cas de maladie cœliaque prouvée. Le jeûne strict (sans manger ni boire) est formellement déconseillé, et le jeûne intermittent n'est pas recommandé pour l'instant. Une assiette appauvrie fatigue et peut fragiliser tes muscles et tes os.",
+  },
+  {
+    id: "pr-a7", maladies: ["polyarthrite"], theme: "assiette", titre: "Garde de quoi nourrir tes muscles",
+    texte: "Avec la douleur, la fatigue et l'inflammation, il est facile de bouger moins et de perdre du muscle, ce qui fatigue encore plus. Mange des protéines à chaque repas (œufs, poisson, volaille, tofu, légumineuses, yaourt nature) et garde une activité douce régulière. Si ton appétit baisse ou si tu perds du poids sans le vouloir, parles-en à ton médecin.",
+  },
+  {
+    id: "pr-n1", maladies: ["polyarthrite"], theme: "nutriments", titre: "Calcium + vitamine D : le duo de tes os",
+    texte: "La polyarthrite et les corticoïdes peuvent fragiliser les os. La vitamine D aide ton corps à fixer le calcium. Pour le calcium : produits laitiers (yaourts, fromages affinés), sardines avec leurs arêtes, tofu au sel de calcium, chou kale, brocoli, amandes, sésame, eaux riches en calcium. Pour la vitamine D : poissons gras, œufs, un peu de soleil, et un complément seulement sur avis médical.",
+  },
+  {
+    id: "pr-f1", maladies: ["polyarthrite"], theme: "fatigue", titre: "Une fatigue qui a plusieurs causes",
+    texte: "La fatigue est l'un des symptômes les plus pénibles. Elle peut venir de l'inflammation elle-même, de la douleur, d'un mauvais sommeil, d'une anémie, du moral ou de certains traitements. Dis-le à ton rhumatologue : il peut chercher une cause traitable. Les ateliers d'éducation thérapeutique et une activité physique adaptée aident souvent.",
+    essaye: "Note ton énergie le matin et à 14 h pendant une semaine, et montre-le à ton médecin.",
+  },
+  {
+    id: "pr-f2", maladies: ["polyarthrite"], theme: "fatigue", titre: "Bouger ne fragilise pas tes articulations",
+    texte: "C'est une idée reçue : selon la HAS, l'activité physique protège tes articulations et tes os, réduit l'inflammation, la douleur et la fatigue, et renforce tes défenses. À l'inverse, la sédentarité peut aggraver les symptômes. Toutes les activités sont possibles, l'essentiel est qu'elles te plaisent : marche, vélo, natation, aquagym, yoga doux. Commence par augmenter doucement tes activités de tous les jours et limite le temps assise.",
+    essaye: "Marche 10 minutes aujourd'hui, à ton rythme.",
+  },
+  {
+    id: "pr-f3", maladies: ["polyarthrite"], theme: "fatigue", titre: "En poussée : repos relatif, pas repos total",
+    texte: "Quand une articulation est enflammée, elle a besoin d'un repos relatif : évite de la solliciter fort, mais ne la bloque pas des jours entiers, car elle se raidit. Bouge doucement et garde les autres articulations actives. Prévois de l'aide pour les tâches lourdes, préviens ton rhumatologue : une poussée mérite un ajustement de traitement.",
+  },
+  {
+    id: "pr-f4", maladies: ["polyarthrite"], theme: "fatigue", titre: "Douleur et sommeil : la routine du matin et du soir",
+    texte: "Le soir, évite les écrans, garde une chambre fraîche et une position confortable (un oreiller entre les genoux peut aider). Le matin, une douche ou un bain chaud et quelques mouvements doux des mains et des poignets avant de te lever peuvent assouplir la raideur. Si la douleur te réveille souvent, parles-en à ton médecin : ton traitement peut être adapté.",
+  },
+  {
+    id: "pr-f5", maladies: ["polyarthrite"], theme: "fatigue", titre: "Moral, anxiété, dépression",
+    texte: "Vivre avec une douleur chronique, une fatigue et un avenir incertain pèse sur le moral : la dépression et l'anxiété sont plus fréquentes avec les rhumatismes inflammatoires. Ce n'est pas une faiblesse. Parle-en à ton médecin, à ton rhumatologue ou à un psychologue : un soutien aide aussi à mieux supporter la douleur. Si tu as des idées noires, appelle le 3114 (gratuit, 24 h sur 24).",
+  },
+  {
+    id: "pr-f6", maladies: ["polyarthrite"], theme: "fatigue", titre: "Ne reste pas isolée",
+    texte: "Se sentir comprise aide à tenir dans la durée. Les associations de patients (par exemple France Polyarthrite) proposent de l'information, des groupes de parole et des activités. Ton entourage a aussi besoin de comprendre : dis-lui simplement que ta fatigue et ta douleur sont réelles, même quand ça ne se voit pas.",
+  },
+  {
+    id: "pr-o1", maladies: ["polyarthrite"], theme: "organisation", titre: "Ménager tes articulations au quotidien",
+    texte: "Quelques réflexes soulagent beaucoup : utilise les grosses articulations (porte un sac à l'épaule plutôt qu'à la main, ouvre une porte avec l'avant-bras), prends des objets à gros manche, des ouvre-bocaux, des robinets à levier, et alterne les positions. Un ergothérapeute peut te conseiller des aides adaptées à ta vie et à tes mains.",
+  },
+  {
+    id: "pr-o2", maladies: ["polyarthrite"], theme: "organisation", titre: "Cuisiner quand les mains font mal",
+    texte: "Légumes surgelés ou déjà coupés, couteau à manche adapté, robot ou mixeur pour les tâches pénibles, plats mijotés en grande quantité et congelés par portions : ce n'est pas de la triche, c'est ce qui te permet de continuer à bien manger. Les jours de poussée, une assiette simple (œuf, légumes surgelés, huile d'olive) vaut mieux qu'un repas sauté.",
+  },
+  {
+    id: "pr-o3", maladies: ["polyarthrite"], theme: "organisation", titre: "Planifier selon ta raideur",
+    texte: "Repère le moment de la journée où tu es le plus souple, souvent après la raideur du matin, et garde-le pour les tâches qui demandent le plus de mobilité. Garde les moments plus raides pour les activités légères. Alterne effort et pause avant d'être épuisée, plutôt qu'après.",
+  },
+  {
+    id: "pr-o4", maladies: ["polyarthrite"], theme: "organisation", titre: "Ton carnet de poussées",
+    texte: "Dans ton journal, note les jours de poussée, la durée de ta raideur du matin, les articulations touchées, ta douleur de 0 à 10, ta fatigue et ce que tu as pris comme médicament. Ces repères aident ton rhumatologue à juger si ton traitement fonctionne et à l'ajuster plus précisément qu'avec un simple « ça va mal ».",
+    essaye: "Ajoute dans ton journal ta douleur du jour de 0 à 10.",
+  },
+  {
+    id: "pr-o5", maladies: ["polyarthrite"], theme: "organisation", titre: "Une équipe autour de toi",
+    texte: "La polyarthrite se soigne à plusieurs : ton rhumatologue, ton médecin généraliste, un kinésithérapeute, un ergothérapeute, une infirmière, un psychologue, un diététicien. N'hésite pas à demander à voir ceux qui te manquent. Prépare tes rendez-vous avec ton carnet et 2 ou 3 questions.",
+  },
+  {
+    id: "pr-g1", maladies: ["polyarthrite"], theme: "gluten-lait", titre: "Gluten : seulement si tu es cœliaque",
+    texte: "Aucune recommandation ne conseille de supprimer le gluten pour la polyarthrite. Il n'est utile qu'en cas de maladie cœliaque prouvée. Si tu as des troubles digestifs persistants, parles-en à ton médecin avant de le supprimer : le test de la maladie cœliaque doit se faire tant que tu en manges encore.",
+  },
+  {
+    id: "pr-g2", maladies: ["polyarthrite"], theme: "gluten-lait", titre: "Produits laitiers : pas d'interdit, et utiles pour tes os",
+    texte: "Il n'est pas recommandé de supprimer le lait pour la polyarthrite, faute de preuves. Yaourts nature, fromages affinés et lait t'aident à couvrir tes besoins en calcium, importants pour tes os. Si tu les enlèves pour une raison de digestion, remplace-les par d'autres sources de calcium (sardines avec arêtes, tofu au sel de calcium, chou kale, amandes, eaux riches en calcium).",
+  },
+  {
+    id: "pr-i1", maladies: ["polyarthrite"], theme: "intestin", titre: "Intestin et articulations : une piste de recherche",
+    texte: "Des chercheurs étudient le rôle des bactéries de l'intestin (le microbiote) dans les maladies auto-immunes, dont la polyarthrite. C'est un sujet de recherche : on ne sait pas encore s'en servir pour soigner. Les probiotiques ne sont pas recommandés pour contrôler la maladie. Ce qui aide dans tous les cas : beaucoup de fibres et une alimentation variée et peu transformée.",
+  },
+  {
+    id: "pr-i2", maladies: ["polyarthrite"], theme: "intestin", titre: "Ventre et médicaments : n'endure pas en silence",
+    texte: "Le méthotrexate peut donner des nausées, des douleurs au ventre ou une baisse d'appétit, et les anti-inflammatoires (AINS) peuvent irriter l'estomac. Prends tes AINS au cours d'un repas et signale tes troubles à ton médecin : des solutions existent. Consulte vite en cas de douleur forte à l'estomac, de selles noires ou de vomissements de sang.",
+  },
+  {
+    id: "pr-m1", maladies: ["polyarthrite"], theme: "micro", titre: "La vitamine D et tes os",
+    texte: "La polyarthrite et les corticoïdes augmentent le risque d'ostéoporose. Un taux bas de vitamine D est fréquent, surtout en hiver. Seule une prise de sang dit si tu en manques : parles-en à ton médecin plutôt que de te supplémenter seule. Une supplémentation prescrite protège les os, même si elle ne traite pas la polyarthrite elle-même.",
+  },
+  {
+    id: "pr-m2", maladies: ["polyarthrite"], theme: "micro", titre: "Acide folique et méthotrexate",
+    texte: "Quand on prend du méthotrexate, les médecins prescrivent souvent de l'acide folique (vitamine B9) : cela réduit les nausées et les effets sur le foie, et aide à poursuivre le traitement. Prends-le exactement comme prescrit : ton médecin te dit quel jour et quelle dose. Ce n'est pas un complément « bien-être » à prendre au hasard.",
+  },
+  {
+    id: "pr-m3", maladies: ["polyarthrite"], theme: "micro", titre: "Oméga-3 : l'assiette d'abord",
+    texte: "Les oméga-3 des poissons gras font partie d'une alimentation protectrice. Les capsules sont le seul complément dont l'usage peut être discuté dans les rhumatismes inflammatoires, mais à forte dose elles augmentent le risque de saignement. Prends-les seulement sur avis de ton médecin, surtout si tu prends des anticoagulants ou des anti-inflammatoires.",
+  },
+  {
+    id: "pr-m4", maladies: ["polyarthrite"], theme: "micro", titre: "Compléments « anti-arthrite » : prudence",
+    texte: "Curcuma en gélules, harpagophytum, collagène, glucosamine, probiotiques, mélanges de plantes : les promesses dépassent souvent les preuves. Les vitamines et oligo-éléments ne sont pas recommandés pour contrôler la maladie. Certains produits peuvent interagir avec ton traitement ou abîmer le foie, surtout avec le méthotrexate. Montre toujours la composition à ton rhumatologue ou à ton pharmacien avant d'en prendre.",
+  },
+  {
+    id: "pr-an1", maladies: ["polyarthrite"], theme: "analyses", titre: "L'inflammation et ton score d'activité",
+    texte: "La CRP et la VS (prises de sang) mesurent l'inflammation. Ton rhumatologue les combine avec le nombre d'articulations douloureuses ou gonflées et ton ressenti pour calculer un score d'activité de la maladie (souvent le DAS28). Ce score l'aide à décider s'il faut ajuster ton traitement. La rémission correspond à un score très bas et une CRP normale.",
+  },
+  {
+    id: "pr-an2", maladies: ["polyarthrite"], theme: "analyses", titre: "La surveillance de ton traitement",
+    texte: "Sous méthotrexate et d'autres traitements de fond, des prises de sang régulières (globules, foie, reins) sont nécessaires pour vérifier qu'ils sont bien supportés. Ne saute pas ces contrôles, même si tu te sens bien. Garde les dates dans ton journal.",
+  },
+  {
+    id: "pr-an3", maladies: ["polyarthrite"], theme: "analyses", titre: "Tes os : faire le point",
+    texte: "Ton médecin peut te proposer une ostéodensitométrie (examen simple et indolore) si tu as des facteurs de risque d'ostéoporose, comme une ménopause, des corticoïdes prolongés ou une maladie active. Demande-lui si cela te concerne.",
+  },
+  {
+    id: "pr-an4", maladies: ["polyarthrite"], theme: "analyses", titre: "De la fièvre ? Ne l'ignore pas",
+    texte: "Beaucoup de traitements de la polyarthrite diminuent tes défenses contre les infections. Une fièvre, une toux qui traîne, une brûlure en urinant, une plaie qui s'infecte ou un zona méritent un appel rapide à ton médecin ou à ton rhumatologue. Demande-lui, à l'avance, la conduite à tenir en cas d'infection : faut-il suspendre ton traitement, et jusqu'à quand ?",
+  },
+  {
+    id: "pr-an5", maladies: ["polyarthrite"], theme: "analyses", titre: "Les vaccins",
+    texte: "La mise à jour de tes vaccins est recommandée, idéalement avant de démarrer certains traitements (notamment les biothérapies) : grippe, pneumocoque, Covid-19, et selon ton traitement le zona. Demande à ton rhumatologue ce qui est adapté à ta situation : certains vaccins vivants ne sont pas possibles sous traitement.",
+  },
+  {
+    id: "pr-an6", maladies: ["polyarthrite"], theme: "analyses", titre: "Grossesse et polyarthrite : prépare-la",
+    texte: "Une grossesse est possible, mais elle se prépare avec ton rhumatologue : certains traitements (comme le méthotrexate ou le léflunomide) sont dangereux pour le bébé, imposent une contraception efficace et un arrêt avant la conception, et les anti-inflammatoires sont contre-indiqués après le 5e mois. D'autres peuvent être poursuivis. N'arrête jamais ta contraception ni ton traitement sans en avoir parlé.",
+  },
+  {
+    id: "pr-an7", maladies: ["polyarthrite"], theme: "analyses", titre: "Ne change jamais ton traitement seule",
+    texte: "Ne modifie, ne réduis et n'arrête jamais un traitement de fond sans l'avis de ton rhumatologue, même si tu vas mieux : une rechute peut abîmer tes articulations. Le méthotrexate se prend une seule fois par semaine : une prise quotidienne par erreur est dangereuse. Avant tout nouveau médicament, antibiotique ou complément, précise que tu prends du méthotrexate.",
+  },
+  {
+    id: "pr-an8", maladies: ["polyarthrite"], theme: "analyses", titre: "Ton cœur compte aussi",
+    texte: "La polyarthrite augmente le risque de maladies du cœur et des vaisseaux. C'est pourquoi on surveille ta tension, ton cholestérol et ta glycémie, et on te conseille d'arrêter de fumer, de bouger et de manger méditerranéen. Ce n'est pas pour t'inquiéter : ces risques se réduisent par les mêmes gestes que ceux qui aident tes articulations.",
+  },
+  {
+    id: "pr-p1", maladies: ["polyarthrite"], theme: "pese", titre: "Le tabac",
+    texte: "Le tabac est un facteur de risque de polyarthrite et son arrêt est recommandé pour tous les patients. Il augmente aussi les risques pour le cœur et les poumons. Tu n'as pas à arrêter seule : Tabac info service (3989) et ton médecin peuvent t'accompagner.",
+  },
+  {
+    id: "pr-p2", maladies: ["polyarthrite"], theme: "pese", titre: "L'alcool et le méthotrexate",
+    texte: "L'alcool et le méthotrexate fatiguent tous les deux le foie. Une consommation importante est une contre-indication, et même une consommation modérée est à discuter avec ton médecin. Demande-lui quelle quantité, éventuellement aucune, est adaptée à ton cas, et ne dépasse jamais ce qu'il te recommande.",
+  },
+  {
+    id: "pr-p3", maladies: ["polyarthrite"], theme: "pese", titre: "Le poids : sans culpabilité",
+    texte: "Chaque kilo en plus pèse sur les articulations des hanches, des genoux et des pieds, et les corticoïdes peuvent faire prendre du poids. En cas de surpoids, une perte progressive est recommandée et peut soulager les articulations, idéalement avec un diététicien. Évite les régimes très stricts : ils fatiguent et fondent le muscle. Ce n'est pas un jugement, c'est une aide.",
+  },
+  {
+    id: "pr-p4", maladies: ["polyarthrite"], theme: "pese", titre: "Les corticoïdes : faim, sel et poids",
+    texte: "Les corticoïdes peuvent augmenter l'appétit, retenir l'eau, faire monter la glycémie et fragiliser les os. Pour limiter les effets : moins de sel, plus de protéines et de fibres, des produits riches en calcium, une activité douce régulière. Ne les arrête jamais brutalement : le corps a besoin de temps pour s'adapter, ton médecin décide de la baisse.",
+  },
+  {
+    id: "pr-p5", maladies: ["polyarthrite"], theme: "pese", titre: "« Guérir la polyarthrite par l'alimentation » : méfiance",
+    texte: "Aucun régime, aucun jus, aucune cure ne guérit la polyarthrite. Si une promesse te dit d'arrêter ton traitement ou de le remplacer par un régime, c'est un danger : l'inflammation continue d'abîmer tes articulations même quand la douleur est atténuée. L'alimentation est un complément précieux du traitement, jamais un remplaçant.",
   },
 ];
