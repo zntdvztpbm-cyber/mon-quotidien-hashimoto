@@ -6,12 +6,13 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfa
 const openSans = Open_Sans({ subsets: ["latin"], variable: "--font-opensans" });
 
 export const metadata: Metadata = {
-  title: "Mon quotidien avec Hashimoto",
+  title: "Alliée Santée – ton quotidien auto-immun en douceur",
   description:
-    "Des recettes adaptées à ton régime, un journal de bord et des explications simples pour mieux vivre avec Hashimoto.",
+    "Des recettes adaptées à ton régime, un journal de bord et des explications simples pour mieux vivre avec une maladie auto-immune, à commencer par Hashimoto.",
   openGraph: {
-    title: "Mon quotidien avec Hashimoto",
+    title: "Alliée – ton quotidien auto-immun en douceur",
     description: "Recettes adaptées à ton régime, journal de bord et explications simples.",
+    siteName: "Alliée",
     locale: "fr_FR",
     type: "website",
   },
