@@ -9,7 +9,28 @@ function chaine(valeur: unknown): string {
   return valeur === null || valeur === undefined ? "" : String(valeur);
 }
 
-export default async function Journal() {
+function jourValide(j: unknown): j is string {
+  if (typeof j !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(j)) return false;
+  const d = new Date(`${j}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === j;
+}
+
+function moisValide(m: unknown): m is string {
+  return typeof m === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(m);
+}
+
+function decalerMois(mois: string, delta: number): string {
+  const [a, m] = mois.split("-").map(Number);
+  return new Date(Date.UTC(a, m - 1 + delta, 1)).toISOString().slice(0, 7);
+}
+
+const JOURS_SEMAINE = ["L", "M", "M", "J", "V", "S", "D"];
+
+export default async function Journal({
+  searchParams,
+}: {
+  searchParams: Promise<{ jour?: string; mois?: string }>;
+}) {
   const { email, consentement } = await abonneConnecte();
 
   if (!consentement) {
@@ -42,65 +63,144 @@ export default async function Journal() {
     );
   }
 
+  const params = await searchParams;
   const aujourdhui = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
-  const { data } = await clientAdmin()
-    .from("journal")
-    .select("*")
-    .eq("email", email)
-    .order("jour", { ascending: false })
-    .limit(8);
+  const moisActuel = aujourdhui.slice(0, 7);
 
-  const lignes = (data ?? []) as Record<string, unknown>[];
-  const duJour = lignes.find((l) => chaine(l.jour) === aujourdhui);
-  const historique = lignes.filter((l) => chaine(l.jour) !== aujourdhui).slice(0, 7);
+  const jourChoisi = jourValide(params.jour) && params.jour <= aujourdhui ? params.jour : aujourdhui;
+  const mois = moisValide(params.mois) && params.mois <= moisActuel ? params.mois : jourChoisi.slice(0, 7);
+
+  const [annee, numMois] = mois.split("-").map(Number);
+  const nbJours = new Date(Date.UTC(annee, numMois, 0)).getUTCDate();
+  const decalage = (new Date(Date.UTC(annee, numMois - 1, 1)).getUTCDay() + 6) % 7;
+
+  const base = clientAdmin();
+  const [{ data: dansLeMois }, { data: duJour }] = await Promise.all([
+    base
+      .from("journal")
+      .select("jour")
+      .eq("email", email)
+      .gte("jour", `${mois}-01`)
+      .lte("jour", `${mois}-${String(nbJours).padStart(2, "0")}`),
+    base.from("journal").select("*").eq("email", email).eq("jour", jourChoisi).maybeSingle(),
+  ]);
+
+  const remplis = new Set((dansLeMois ?? []).map((l: Record<string, unknown>) => chaine(l.jour)));
+  const ligne = (duJour ?? null) as Record<string, unknown> | null;
 
   const valeurs = {
-    sommeil_heures: chaine(duJour?.sommeil_heures),
-    coucher: chaine(duJour?.coucher),
-    repas: chaine(duJour?.repas),
-    energie_matin: chaine(duJour?.energie_matin),
-    energie_apres_midi: chaine(duJour?.energie_apres_midi),
-    energie_soir: chaine(duJour?.energie_soir),
-    ressenti_apres_repas: chaine(duJour?.ressenti_apres_repas),
-    cause_supposee: chaine(duJour?.cause_supposee),
-    note_du_soir: chaine(duJour?.note_du_soir),
+    sommeil_heures: chaine(ligne?.sommeil_heures),
+    coucher: chaine(ligne?.coucher),
+    repas: chaine(ligne?.repas),
+    energie_matin: chaine(ligne?.energie_matin),
+    energie_apres_midi: chaine(ligne?.energie_apres_midi),
+    energie_soir: chaine(ligne?.energie_soir),
+    ressenti_apres_repas: chaine(ligne?.ressenti_apres_repas),
+    cause_supposee: chaine(ligne?.cause_supposee),
+    note_du_soir: chaine(ligne?.note_du_soir),
   };
+
+  const dateLongue = new Date(`${jourChoisi}T12:00:00Z`).toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const nomMois = new Date(Date.UTC(annee, numMois - 1, 1)).toLocaleDateString("fr-FR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const estAujourdhui = jourChoisi === aujourdhui;
+  const moisPrecedent = decalerMois(mois, -1);
+  const moisSuivant = decalerMois(mois, 1);
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
       <h1 className="font-titre text-3xl font-bold leading-tight">Ton journal de bord</h1>
-      <p className="mt-3 text-lg leading-relaxed">Aujourd’hui, en 30 secondes. Tu peux modifier ta journée jusqu’à minuit.</p>
 
-      <FormulaireJournal valeurs={valeurs} />
+      <section aria-label="Calendrier" className="mt-6 rounded-2xl border border-sauge/30 bg-white p-4">
+        <div className="flex items-center justify-between">
+          <a
+            href={`/journal?mois=${moisPrecedent}&jour=${jourChoisi}`}
+            aria-label="Mois précédent"
+            className="rounded-full px-4 py-2 text-xl text-sauge"
+          >
+            ←
+          </a>
+          <p className="font-semibold capitalize">{nomMois}</p>
+          {mois < moisActuel ? (
+            <a
+              href={`/journal?mois=${moisSuivant}&jour=${jourChoisi}`}
+              aria-label="Mois suivant"
+              className="rounded-full px-4 py-2 text-xl text-sauge"
+            >
+              →
+            </a>
+          ) : (
+            <span className="px-4 py-2 text-xl text-brun/20">→</span>
+          )}
+        </div>
 
-      {historique.length > 0 && (
-        <section className="mt-14">
-          <h2 className="font-titre text-xl font-semibold text-sauge">Tes derniers jours</h2>
-          <div className="mt-3 divide-y divide-sauge/30 border-y border-sauge/30">
-            {historique.map((l) => (
-              <details key={chaine(l.jour)} className="py-4">
-                <summary className="cursor-pointer text-lg font-semibold">
-                  {new Date(`${chaine(l.jour)}T12:00:00`).toLocaleDateString("fr-FR", {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                  })}
-                </summary>
-                <p className="mt-2 leading-relaxed">
-                  Sommeil : {chaine(l.sommeil_heures) || "–"} h. Énergie : {chaine(l.energie_matin) || "–"} le matin,{" "}
-                  {chaine(l.energie_apres_midi) || "–"} l’après-midi, {chaine(l.energie_soir) || "–"} le soir.
-                </p>
-                {chaine(l.repas) && <p className="mt-2 leading-relaxed">Repas : {chaine(l.repas)}</p>}
-                {chaine(l.ressenti_apres_repas) && (
-                  <p className="mt-2 leading-relaxed">Après les repas : {chaine(l.ressenti_apres_repas)}</p>
-                )}
-                {chaine(l.cause_supposee) && <p className="mt-2 leading-relaxed">Cause supposée : {chaine(l.cause_supposee)}</p>}
-                {chaine(l.note_du_soir) && <p className="mt-2 leading-relaxed">Note du soir : {chaine(l.note_du_soir)}</p>}
-              </details>
-            ))}
-          </div>
-        </section>
+        <div className="mt-2 grid grid-cols-7 gap-1 text-center text-sm">
+          {JOURS_SEMAINE.map((j, i) => (
+            <div key={i} className="py-1 font-semibold text-brun/60">
+              {j}
+            </div>
+          ))}
+          {Array.from({ length: decalage }).map((_, i) => (
+            <div key={`vide-${i}`} />
+          ))}
+          {Array.from({ length: nbJours }).map((_, i) => {
+            const n = i + 1;
+            const cle = `${mois}-${String(n).padStart(2, "0")}`;
+            const futur = cle > aujourdhui;
+            const choisi = cle === jourChoisi;
+            const rempli = remplis.has(cle);
+            const classes = `flex h-11 flex-col items-center justify-center rounded-full ${
+              choisi ? "bg-sauge text-white" : futur ? "text-brun/25" : "text-brun"
+            }`;
+            const contenu = (
+              <>
+                <span>{n}</span>
+                <span
+                  className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
+                    rempli ? (choisi ? "bg-white" : "bg-terracotta") : "bg-transparent"
+                  }`}
+                />
+              </>
+            );
+            return futur ? (
+              <div key={cle} className={classes}>
+                {contenu}
+              </div>
+            ) : (
+              <a key={cle} href={`/journal?mois=${mois}&jour=${cle}`} className={classes}>
+                {contenu}
+              </a>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-center text-sm text-brun/70">Un point = une journée déjà remplie.</p>
+      </section>
+
+      <h2 className="mt-10 font-titre text-2xl font-semibold capitalize text-sauge">{dateLongue}</h2>
+      <p className="mt-2 leading-relaxed">
+        {estAujourdhui
+          ? "Aujourd’hui, en 30 secondes."
+          : "Tu consultes ou complètes une journée passée."}{" "}
+        {ligne ? "Tu peux modifier ce que tu as noté." : "Rien de noté pour ce jour pour le moment."}
+      </p>
+      {!estAujourdhui && (
+        <p className="mt-2">
+          <a href="/journal" className="font-semibold text-terracotta underline">
+            Revenir à aujourd’hui
+          </a>
+        </p>
       )}
+
+      <FormulaireJournal key={jourChoisi} jour={jourChoisi} valeurs={valeurs} />
 
       <p className="mt-10">
         <a href="/espace" className="text-sauge underline">
