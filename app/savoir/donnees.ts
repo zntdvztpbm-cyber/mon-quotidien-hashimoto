@@ -12,6 +12,7 @@ export const maladies = [
   { id: "hashimoto", label: "Hashimoto (hypothyroïdie)", disponible: true },
   { id: "basedow", label: "Basedow (hyperthyroïdie)", disponible: true },
   { id: "coeliaque", label: "Maladie cœliaque", disponible: true },
+  { id: "sopk", label: "SOPK (syndrome des ovaires polykystiques)", disponible: true },
 ] as const;
 
 export const themes = [
@@ -22,7 +23,7 @@ export const themes = [
   { id: "organisation", titre: "T'organiser sans t'épuiser", intro: "Des routines douces pour protéger ton énergie." },
   { id: "gluten-lait", titre: "Gluten et produits laitiers", intro: "Les comprendre pour tester ce qui te convient, sans te priver à l'aveugle." },
   { id: "intestin", titre: "Ton intestin", intro: "Une grande partie de ton immunité s'y joue : voyons comment en prendre soin." },
-  { id: "micro", titre: "Vitamines et minéraux", intro: "Ceux qui comptent avec Hashimoto, et comment les trouver dans ton assiette." },
+  { id: "micro", titre: "Vitamines et minéraux", intro: "Ceux qui comptent pour ta santé, et comment les trouver dans ton assiette." },
   { id: "analyses", titre: "Analyses et suivi médical", intro: "Pour mieux comprendre tes résultats et préparer tes rendez-vous." },
   { id: "pese", titre: "Ce qui peut peser", intro: "Des repères simples, sans diaboliser aucun aliment." },
 ] as const;
@@ -95,7 +96,7 @@ export const cartes: Carte[] = [
     texte: "Plus la liste d'ingrédients est longue, plus il y a de chances que l'aliment contienne des perturbateurs endocriniens. Fais toi-même tes collations (barres de céréales, granola, biscuits) plutôt que d'acheter des produits industriels.",
   },
   {
-    id: "a11", maladies: ["*"], theme: "assiette", titre: "Tester un aliment, calmement",
+    id: "a11", maladies: ["hashimoto", "basedow", "coeliaque"], theme: "assiette", titre: "Tester un aliment, calmement",
     texte: "Plutôt que de tout supprimer d'un coup, isole un groupe d'aliments (par exemple les produits laitiers) pendant 10 jours et observe tes symptômes digestifs ou articulaires. Puis réintroduis-le doucement. Si tu préfères, choisis UN seul aliment quotidien qui te pèse et limite-le 7 jours en notant ton énergie.",
   },
 
@@ -171,7 +172,7 @@ export const cartes: Carte[] = [
     texte: "Ce soir, tu es épuisée ? Une protéine rapide (œuf, sardines), deux poignées de légumes (frais ou surgelés) et un peu de bon gras (huile d'olive ou d'avocat). Nourrissant et prêt en 10 minutes.",
   },
   {
-    id: "o4", maladies: ["*"], theme: "organisation", titre: "Écoute ta faim",
+    id: "o4", maladies: ["hashimoto", "basedow", "coeliaque"], theme: "organisation", titre: "Écoute ta faim",
     texte: "Apprends à distinguer la vraie faim de la fatigue ou de l'ennui. Parfois un verre d'eau ou une tisane suffit à calmer une envie de sucre que ton cerveau interprète à tort.",
   },
   {
@@ -207,7 +208,7 @@ export const cartes: Carte[] = [
   },
   {
     id: "g5", maladies: ["*"], theme: "gluten-lait", titre: "Tous les laitages ne contiennent pas autant de lactose",
-    texte: "Les fromages à pâte dure affinés (parmesan, comté, emmental) en contiennent très peu. Les yaourts sont souvent mieux tolérés que le lait, car leurs ferments digèrent une partie du lactose. Le lait, les fromages frais et les crèmes en contiennent davantage. Tu peux aussi trouver des produits sans lactose, ou des alternatives végétales.",
+    texte: "Les fromages à pâte dure affinés (parmesan, comté, emmental) en contiennent très peu. Les yaourts sont souvent mieux tolérés que le lait, car leurs ferments digèrent une partie du lactose. Le lait, les fromages frais et les crèmes en contiennent davantage. La mozzarella (de vache ou de bufflonne) fait exception : elle en contient très peu, alors que le lait de bufflonne en contient autant que le lait de vache. La mozzarella (y compris la mozzarella di bufala) en contient très peu, moins de 1 g pour 100 g, mais pas zéro. Attention : le lait de bufflonne lui-même contient du lactose, à peu près comme le lait de vache. Tu peux aussi trouver des produits sans lactose, ou des alternatives végétales.",
   },
   {
     id: "g6", maladies: ["*"], theme: "gluten-lait", titre: "Sans laitages, où trouver le calcium ?",
@@ -229,7 +230,7 @@ export const cartes: Carte[] = [
     texte: "Yaourt nature, kéfir, choucroute crue, kimchi, miso : ils apportent des ferments vivants qui peuvent soutenir ton microbiote. Commence par de petites quantités pour voir comment tu les tolères.",
   },
   {
-    id: "i4", maladies: ["*"], theme: "intestin", titre: "Perméabilité intestinale : une piste à garder en tête",
+    id: "i4", maladies: ["hashimoto", "basedow", "coeliaque"], theme: "intestin", titre: "Perméabilité intestinale : une piste à garder en tête",
     texte: "La paroi de ton intestin laisse passer les nutriments et bloque ce qui ne doit pas entrer. Des chercheurs étudient un lien possible entre une paroi plus perméable et certaines maladies auto-immunes. C'est un sujet de recherche encore en débat, et il n'existe pas de test fiable à faire soi-même. Ce qui aide dans tous les cas : une alimentation variée et peu transformée, un bon sommeil, la gestion du stress, et modérer l'alcool.",
   },
   {
@@ -247,7 +248,7 @@ export const cartes: Carte[] = [
     texte: "La lévothyroxine s'absorbe mieux à jeun. Le café, le calcium, le fer, certains compléments et le soja peuvent en réduire l'absorption. On conseille souvent de la prendre à jeun, avec de l'eau, puis d'attendre avant de manger ou de boire un café, et d'espacer de plusieurs heures les compléments de calcium ou de fer. Suis toujours les consignes de ton médecin ou de ton pharmacien, c'est eux qui connaissent ton traitement.",
   },
   {
-    id: "m2", maladies: ["*"], theme: "micro", titre: "La vitamine D",
+    id: "m2", maladies: ["hashimoto", "basedow", "coeliaque"], theme: "micro", titre: "La vitamine D",
     texte: "Une carence en vitamine D est fréquente, surtout en hiver et chez les personnes avec une maladie auto-immune. Elle peut peser sur la fatigue et les os. Tu en trouves dans les poissons gras, les œufs et un peu au soleil. Pour savoir si tu en manques, il faut une prise de sang : parles-en à ton médecin plutôt que de te supplémenter seule.",
   },
   {
@@ -630,5 +631,202 @@ export const cartes: Carte[] = [
   {
     id: "k-p2", maladies: ["coeliaque"], theme: "pese", titre: "Quand le moral pèse",
     texte: "Vivre avec un régime strict, la peur des accidents, la fatigue et parfois le sentiment d'être à part peuvent peser sur le moral. La dépression est plus fréquente chez les personnes cœliaques, d'où l'importance d'en parler à ton médecin. Si tu as des idées noires, appelle le 3114 (numéro national de prévention du suicide, gratuit, 24 h sur 24).",
+  },
+
+  {
+    id: "s-c1", maladies: ["sopk"], theme: "comprendre", titre: "Qu'est-ce que le SOPK ?",
+    texte: "Le SOPK (syndrome des ovaires polykystiques) est un trouble hormonal et métabolique très fréquent : environ 1 femme sur 10 en âge d'avoir des enfants. Les ovaires fabriquent un peu trop d'androgènes (des hormones que toutes les femmes ont, en petite quantité) et l'ovulation devient irrégulière ou absente. Le mot « polykystique » est trompeur : ce que l'on voit à l'échographie, ce sont de petits follicules immatures, pas de vrais kystes. Un nouveau nom a d'ailleurs été annoncé en mai 2026 : « syndrome ovarien métabolique polyendocrinien » (SOMP ou SMOP). Les deux noms vont coexister quelques années.",
+  },
+  {
+    id: "s-c2", maladies: ["sopk"], theme: "comprendre", titre: "Un trouble hormonal… et métabolique",
+    texte: "Chez beaucoup de femmes avec un SOPK, le corps répond moins bien à l'insuline, l'hormone qui fait entrer le sucre dans les cellules : c'est l'insulino-résistance. Le pancréas en fabrique alors davantage, et un excès d'insuline pousse les ovaires à produire encore plus d'androgènes. Cela peut aussi favoriser la prise de poids autour du ventre et la fatigue. L'insulino-résistance existe aussi chez des femmes minces : elle ne dépend pas seulement du poids.",
+  },
+  {
+    id: "s-c3", maladies: ["sopk"], theme: "comprendre", titre: "Les signes : ils varient beaucoup",
+    texte: "Les plus fréquents : des règles irrégulières, rares ou absentes ; des poils plus nombreux ou plus épais (menton, ventre, haut des cuisses) ; de l'acné ; une chute de cheveux sur le dessus de la tête ; une prise de poids au niveau du ventre ; de la fatigue ; des variations d'humeur ; des difficultés à tomber enceinte. Parfois des zones de peau plus foncées dans les plis (cou, aisselles). Aucune femme n'a tous ces signes : certaines n'en ont que deux ou trois.",
+    essaye: "Repère les 2 ou 3 signes qui te gênent le plus : ce sont ceux à suivre dans ton journal.",
+  },
+  {
+    id: "s-c4", maladies: ["sopk"], theme: "comprendre", titre: "Comment on pose le diagnostic",
+    texte: "Il n'y a pas un seul examen : le diagnostic se fait en général quand deux critères sur trois sont présents : des cycles irréguliers (ou pas d'ovulation) ; un excès d'androgènes (signes visibles comme poils ou acné, ou prise de sang) ; des ovaires d'aspect particulier à l'échographie, ou un taux élevé d'AMH. Le médecin doit aussi écarter d'autres causes qui ressemblent au SOPK, comme un trouble de la thyroïde. Avoir des ovaires « polykystiques » à l'échographie ne suffit pas, et on peut avoir un SOPK sans. Chez l'adolescente, le diagnostic est plus prudent, car les règles sont souvent irrégulières les premières années.",
+  },
+  {
+    id: "s-c5", maladies: ["sopk"], theme: "comprendre", titre: "Chacune vit le SOPK à sa façon",
+    texte: "Pour l'une, ce sera surtout l'absence de règles ; pour une autre, l'acné et les poils ; pour une autre encore, la fatigue et l'insulino-résistance. L'intensité varie d'une personne à l'autre et peut évoluer au fil des années. Ton SOPK n'est pas celui d'une amie ni celui d'un forum : compare-toi à toi-même, d'un mois à l'autre.",
+  },
+  {
+    id: "s-c6", maladies: ["sopk"], theme: "comprendre", titre: "Ce n'est pas ta faute",
+    texte: "Le SOPK n'est pas causé par un mauvais mode de vie ni par un manque de volonté. Il s'explique en grande partie par des facteurs hormonaux et génétiques. L'insulino-résistance rend la prise de poids plus facile et la perte de poids plus lente : ce n'est pas un manque d'efforts. Beaucoup de femmes subissent des remarques sur leur poids ou leur apparence. Tu as le droit d'être soignée avec respect, sans jugement.",
+  },
+  {
+    id: "s-c7", maladies: ["sopk"], theme: "comprendre", titre: "Les traitements, en bref",
+    texte: "Il n'existe pas de traitement qui « guérit » le SOPK : on traite ce qui te gêne et on protège ta santé à long terme. Selon ton cas, le médecin peut proposer : une pilule contraceptive combinée (pour régulariser les saignements, l'acné et les poils), un anti-androgène (toujours avec une contraception efficace), la metformine (qui agit sur l'insuline), ou une stimulation de l'ovulation si tu as un projet de bébé. L'hygiène de vie (alimentation, mouvement, sommeil) est un pilier, quel que soit le traitement. Les choix se font avec ton médecin, selon ta situation et ce qui compte pour toi.",
+    essaye: "Note dans ton journal ce que tu aimerais améliorer en premier : c'est ce dont tu parleras à ton médecin.",
+  },
+  {
+    id: "s-a1", maladies: ["sopk"], theme: "assiette", titre: "Pas de régime miracle",
+    texte: "Les recommandations internationales (2023) sont claires : aucun type de régime n'est meilleur qu'un autre pour le SOPK. Ce qui compte, c'est une alimentation équilibrée, variée, que tu peux tenir dans la durée et qui te ressemble. Les régimes très restrictifs ou déséquilibrés sont déconseillés. L'idée n'est pas de te priver, mais de t'appuyer sur des repères simples.",
+  },
+  {
+    id: "s-a2", maladies: ["sopk"], theme: "assiette", titre: "Fibres et aliments à index glycémique bas",
+    texte: "Légumineuses, céréales complètes (avoine, quinoa, riz complet, pain complet), légumes, fruits entiers : ces aliments font monter la glycémie plus doucement. C'est utile quand le corps répond moins bien à l'insuline. Remplace petit à petit une partie des féculents raffinés (pain blanc, pâtes blanches, biscuits) par leurs versions complètes, sans tout changer d'un coup.",
+    essaye: "Cette semaine, change un seul aliment raffiné par sa version complète.",
+  },
+  {
+    id: "s-a3", maladies: ["sopk"], theme: "assiette", titre: "Les bonnes graisses",
+    texte: "Huile d'olive ou de colza, noix, amandes, avocat, poissons gras (sardines, maquereau, saumon) : ces graisses soutiennent ta santé cardiovasculaire, qui compte avec le SOPK. À limiter sans les bannir : charcuteries, viennoiseries, fritures et excès de beurre ou de crème. C'est l'esprit de l'alimentation de type méditerranéen.",
+  },
+  {
+    id: "s-a4", maladies: ["sopk"], theme: "assiette", titre: "Des protéines à chaque repas",
+    texte: "Œufs, poisson, volaille, viande, tofu, légumineuses, yaourt nature : les protéines aident à te sentir rassasiée plus longtemps et à stabiliser l'énergie. Une portion à chaque repas, y compris au petit-déjeuner, suffit. Si tu ne manges pas de viande, combine légumineuses et céréales complètes.",
+  },
+  {
+    id: "s-a5", maladies: ["sopk"], theme: "assiette", titre: "Des repas réguliers",
+    texte: "Sauter des repas puis avoir une grosse fringale le soir est un piège fréquent : la glycémie fait des montagnes russes, et l'envie de sucre devient difficile à gérer. Vise des repas réguliers, avec un petit-déjeuner et un déjeuner bien constitués, et une collation si tu as faim entre les repas. Il n'y a pas d'heure parfaite : trouve un rythme qui fonctionne pour ta vie.",
+  },
+  {
+    id: "s-a6", maladies: ["sopk"], theme: "assiette", titre: "Les fruits ne sont pas tes ennemis",
+    texte: "On entend souvent qu'il faut éviter les fruits avec le SOPK : c'est faux. Un fruit entier apporte des fibres, des vitamines et de l'eau, et fait monter la glycémie bien plus doucement qu'un jus ou une confiture. Mieux vaut le fruit entier que le jus. Accompagne-le d'une poignée d'oléagineux ou d'un yaourt nature pour plus de satiété.",
+  },
+  {
+    id: "s-a7", maladies: ["sopk"], theme: "assiette", titre: "Sans compter les calories",
+    texte: "Compter chaque calorie, jeûner ou peser tous tes aliments n'est ni nécessaire ni recommandé : cela entretient souvent le stress, les fringales et la culpabilité. Appuie-toi plutôt sur des repères simples : des légumes à chaque repas, une source de protéines, des féculents complets, de bonnes graisses, et l'écoute de ta faim et de ta satiété.",
+  },
+  {
+    id: "s-n1", maladies: ["sopk"], theme: "nutriments", titre: "Ne laisse pas les glucides seuls",
+    texte: "Un féculent ou un sucre mangé seul fait monter la glycémie plus vite. Associé à des fibres, à des protéines ou à de bonnes graisses, il passe plus doucement. Par exemple : des tartines complètes avec un œuf plutôt que seules ; un riz avec des légumes et du poisson ; des fruits avec des amandes.",
+    essaye: "À ton prochain goûter, ajoute une protéine ou des oléagineux à ton fruit ou ton gâteau.",
+  },
+  {
+    id: "s-n2", maladies: ["sopk"], theme: "nutriments", titre: "Vitamine D + bonnes graisses",
+    texte: "La vitamine D se dissout dans les graisses : elle est mieux absorbée quand elle est prise au cours d'un repas qui en contient. C'est valable pour les aliments (poissons gras, œufs) et pour un éventuel complément prescrit par ton médecin : prends-le pendant un repas, pas à jeun.",
+  },
+  {
+    id: "s-n3", maladies: ["sopk"], theme: "nutriments", titre: "Le fruit, mieux accompagné",
+    texte: "Pomme et amandes, poire et yaourt nature, fruits rouges et noix : l'association d'un fruit avec des protéines ou de bonnes graisses ralentit encore l'absorption des sucres et tient plus longtemps l'appétit. Une collation simple, sans préparation.",
+  },
+  {
+    id: "s-f1", maladies: ["sopk"], theme: "fatigue", titre: "Une fatigue qui a des causes",
+    texte: "Avec le SOPK, la fatigue peut venir de plusieurs côtés : l'insulino-résistance, un sommeil de mauvaise qualité, une carence en fer ou en vitamine D, un trouble de la thyroïde, ou le moral. L'apnée du sommeil (pauses de la respiration pendant la nuit) est aussi plus fréquente avec le SOPK. Si tu ronfles beaucoup, que tu te réveilles fatiguée ou avec des maux de tête, parles-en à ton médecin : cela se traite.",
+    essaye: "Note ta fatigue du matin et celle de 14 h pendant une semaine, et montre-les à ton médecin.",
+  },
+  {
+    id: "s-f2", maladies: ["sopk"], theme: "fatigue", titre: "Moral, anxiété, dépression : ce n'est pas rien",
+    texte: "L'anxiété et la dépression sont plus fréquentes chez les femmes avec un SOPK. Ce n'est pas une faiblesse : les hormones, la fatigue, le regard porté sur le corps et les difficultés du parcours de soins pèsent réellement. Les recommandations conseillent d'ailleurs que le médecin y soit attentif. Un accompagnement psychologique peut vraiment aider. Si tu as des idées noires, appelle le 3114 (gratuit, 24 h sur 24).",
+  },
+  {
+    id: "s-f3", maladies: ["sopk"], theme: "fatigue", titre: "Poils, acné, cheveux : ça pèse, et ça se traite",
+    texte: "Les changements de peau, de poils et de cheveux touchent l'image de soi, et c'est normal de les vivre difficilement. Il existe des solutions : traitements médicaux (comme la pilule ou les anti-androgènes), soins dermatologiques, épilation durable. Ils demandent du temps : les effets sur les poils se voient en général après plusieurs mois. N'hésite pas à en parler à ton médecin ou à un dermatologue : vouloir t'en occuper est légitime.",
+  },
+  {
+    id: "s-f4", maladies: ["sopk"], theme: "fatigue", titre: "Bouger : un vrai médicament pour le SOPK",
+    texte: "L'activité physique améliore la façon dont ton corps utilise l'insuline, même sans perte de poids. Aucun sport n'est meilleur qu'un autre. Les recommandations visent au moins 150 minutes par semaine d'activité modérée (marche rapide, vélo, natation, danse), plus du renforcement musculaire deux fois par semaine. Tu peux le fractionner en séances de 10 minutes. Commence plus bas si tu es sédentaire : chaque minute compte.",
+    essaye: "Marche 10 minutes après un repas aujourd'hui.",
+  },
+  {
+    id: "s-f5", maladies: ["sopk"], theme: "fatigue", titre: "Fringales, perte de contrôle : tu n'es pas seule",
+    texte: "Les troubles du comportement alimentaire (crises de boulimie, restriction, culpabilité après avoir mangé) sont plus fréquents avec le SOPK, quel que soit le poids. Ils ne sont ni un manque de volonté ni une faute. Si tu te reconnais là-dedans, parles-en à ton médecin ou à un psychologue avant de te lancer dans un régime : un accompagnement adapté existe.",
+  },
+  {
+    id: "s-o1", maladies: ["sopk"], theme: "organisation", titre: "Suivre ton cycle dans ton journal",
+    texte: "Note la date de début de tes règles, leur durée et leur abondance, ainsi que ce que tu ressens. Avec un cycle irrégulier, ces repères sont précieux pour ton médecin : ils l'aident à comprendre ce qui se passe et à suivre l'effet d'un traitement. Un cycle plus long que 35 jours ou des règles absentes plusieurs mois méritent d'être signalés.",
+    essaye: "Ajoute dans ton journal le premier jour de tes prochaines règles.",
+  },
+  {
+    id: "s-o2", maladies: ["sopk"], theme: "organisation", titre: "Faire du mouvement une habitude",
+    texte: "Le plus dur est de s'y tenir. Accroche l'activité à un moment déjà là : une marche après le déjeuner, quelques étirements en rentrant, un trajet à pied ou à vélo. Marcher 10 à 15 minutes après un repas aide à mieux gérer la glycémie. Mieux vaut peu et souvent qu'une grosse séance qu'on abandonne au bout d'une semaine.",
+  },
+  {
+    id: "s-o3", maladies: ["sopk"], theme: "organisation", titre: "Un seul changement à la fois",
+    texte: "Changer toute son alimentation, son sport et son sommeil d'un coup est le meilleur moyen de tout abandonner. Choisis un seul petit objectif précis (par exemple : un légume à chaque repas), tiens-le deux ou trois semaines, puis ajoute le suivant. Suivre tes progrès dans ton journal t'aide à voir que ça avance, même doucement.",
+  },
+  {
+    id: "s-o4", maladies: ["sopk"], theme: "organisation", titre: "Anticiper la fringale de 16 h",
+    texte: "Plutôt que de lutter contre l'envie de sucre en fin d'après-midi, prépare une collation qui tient : yaourt nature et noix, pomme et amandes, houmous et bâtonnets de légumes, un œuf dur, du fromage et du pain complet. Si ton corps réclame de l'énergie, donne-lui de quoi tenir : ce n'est pas un échec.",
+  },
+  {
+    id: "s-g1", maladies: ["sopk"], theme: "gluten-lait", titre: "Gluten : pas de suppression à l'aveugle",
+    texte: "À ce jour, aucune recommandation internationale ne demande de supprimer le gluten en cas de SOPK. Si tu soupçonnes que le gluten te gêne, ne le supprime pas avant d'avoir fait tester une éventuelle maladie cœliaque : si tu l'arrêtes avant, les analyses peuvent devenir faussées. Si tu choisis de le tester, appuie-toi sur des aliments naturellement sans gluten (légumes, fruits, légumineuses, riz complet, quinoa, sarrasin) plutôt que sur des produits industriels « sans gluten », souvent plus sucrés et plus raffinés.",
+  },
+  {
+    id: "s-g2", maladies: ["sopk"], theme: "gluten-lait", titre: "Produits laitiers : pas d'interdit général",
+    texte: "On lit parfois qu'il faut supprimer le lait en cas de SOPK. Les recommandations internationales ne demandent pas de supprimer les produits laitiers. Certaines personnes remarquent que le lait aggrave leur acné ou leur digestion : si c'est ton cas, observe-le dans ton journal. Côté digestion, les yaourts et les fromages affinés (parmesan, comté, emmental) contiennent très peu de lactose. La mozzarella, de vache ou de bufflonne, en contient aussi très peu. Attention : le lait de bufflonne lui-même n'est pas sans lactose (il en contient autant, voire un peu plus que le lait de vache) ; c'est la fabrication du fromage qui élimine presque tout le lactose. Si tu enlèves les laitages, il faut garder des apports en calcium (environ 950 mg par jour pour un adulte). Bonnes sources : sardines en conserve avec leurs arêtes, tofu préparé au sel de calcium, chou kale, chou chinois, brocoli, amandes, sésame, figues séchées, légumineuses, eaux minérales riches en calcium (plus de 300 mg par litre), boissons végétales enrichies en calcium. Les épinards et les blettes en contiennent, mais ton corps l'absorbe mal.",
+  },
+  {
+    id: "s-g3", maladies: ["sopk"], theme: "gluten-lait", titre: "Tester un aliment avec méthode",
+    texte: "Si tu veux vérifier l'effet d'un aliment sur ton énergie, ta peau ou ta digestion : change une seule chose à la fois, pendant 2 à 4 semaines, note tes sensations dans ton journal, puis réintroduis-le. Évite de le faire si tu as déjà une relation compliquée avec l'alimentation. Dans tous les cas, mieux vaut te faire accompagner par un diététicien pour ne pas te retrouver avec une assiette appauvrie.",
+  },
+  {
+    id: "s-i1", maladies: ["sopk"], theme: "intestin", titre: "Intestin et hormones : une piste à l'étude",
+    texte: "Des études ont observé que les bactéries de l'intestin (le microbiote) seraient un peu différentes chez les femmes avec un SOPK. Les chercheurs explorent le rôle possible de l'intestin dans l'inflammation et l'insulino-résistance. C'est encore un sujet de recherche : on ne sait pas encore quoi en faire de façon précise. Ce qui aide dans tous les cas : une alimentation variée, riche en fibres et peu transformée.",
+  },
+  {
+    id: "s-i2", maladies: ["sopk"], theme: "intestin", titre: "Les fibres : monte doucement",
+    texte: "Les fibres aident ta glycémie, ta digestion et tes bactéries intestinales. On vise environ 25 à 30 g par jour : légumes, fruits entiers, légumineuses, céréales complètes, graines de lin ou de chia, noix. Augmente progressivement sur plusieurs semaines et bois assez d'eau, sinon tu risques ballonnements et inconfort.",
+  },
+  {
+    id: "s-m1", maladies: ["sopk"], theme: "micro", titre: "La vitamine D",
+    texte: "Un taux bas de vitamine D est fréquent chez les femmes avec un SOPK. Corriger une carence est utile pour tes os et ta forme, même si on ne sait pas encore si cela améliore le SOPK lui-même. Elle se trouve dans les poissons gras et les œufs, et se fabrique avec le soleil. Seule une prise de sang dit si tu en manques : parles-en à ton médecin plutôt que de te supplémenter seule.",
+  },
+  {
+    id: "s-m2", maladies: ["sopk"], theme: "micro", titre: "L'inositol : ce que disent les recommandations",
+    texte: "L'inositol est un complément très cité pour le SOPK. Selon les recommandations internationales de 2023, il peut être envisagé si tu le souhaites, avec peu de risques et un possible effet sur certains paramètres métaboliques. Mais les bénéfices sur l'ovulation, les poils ou le poids sont limités, et aucune forme ni dose précise ne peut être recommandée faute de preuves solides. Pour les poils et le ventre, la metformine est préférée. Parles-en à ton médecin avant de commencer.",
+  },
+  {
+    id: "s-m3", maladies: ["sopk"], theme: "micro", titre: "Le magnésium",
+    texte: "Ton corps en a besoin pour utiliser l'énergie et gérer le stress. On le trouve dans les amandes, les graines de courge, les légumineuses, les légumes verts, les céréales complètes et le chocolat noir. Mieux vaut le chercher d'abord dans l'assiette. Si tu envisages un complément, demande l'avis de ton médecin ou de ton pharmacien.",
+  },
+  {
+    id: "s-m4", maladies: ["sopk"], theme: "micro", titre: "Les folates si tu as un projet de bébé",
+    texte: "Si tu envisages une grossesse, la vitamine B9 (acide folique) est recommandée avant la conception et au début de la grossesse pour réduire le risque d'anomalies du tube neural. La dose peut être adaptée à ta situation (elle est plus élevée en cas de surpoids important). Parles-en à ton médecin dès que tu y penses : ne l'attends pas pour le test de grossesse.",
+  },
+  {
+    id: "s-m5", maladies: ["sopk"], theme: "micro", titre: "Compléments « spécial SOPK » : prudence",
+    texte: "Boîtes de « cure SOPK », mélanges de plantes, gélules de cannelle ou de berbérine : le marché en regorge et les promesses sont souvent plus fortes que les preuves. Certains produits peuvent ne pas convenir en cas de grossesse, de projet de bébé ou de traitement en cours. Montre toujours la composition à ton médecin ou à ton pharmacien avant d'en prendre.",
+  },
+  {
+    id: "s-an1", maladies: ["sopk"], theme: "analyses", titre: "Le bilan du diagnostic",
+    texte: "Il comprend en général une prise de sang (hormones comme la testostérone, la FSH, la LH, la prolactine, la thyroïde, parfois d'autres), une échographie pelvienne et/ou un dosage de l'AMH. La pilule peut modifier certains résultats : demande à ton médecin quand faire le bilan, et ne l'arrête jamais de toi-même pour le passer.",
+  },
+  {
+    id: "s-an2", maladies: ["sopk"], theme: "analyses", titre: "Le suivi pour ta santé à long terme",
+    texte: "Avec le SOPK, le risque de diabète de type 2, de cholestérol élevé ou de tension élevée est plus important, d'où l'intérêt d'un suivi régulier : glycémie, bilan lipidique, tension et tour de taille, tous les 1 à 3 ans selon tes facteurs de risque. Le but n'est pas de t'inquiéter : ces risques se préviennent, notamment avec l'alimentation et l'activité physique.",
+    essaye: "Note la date de ton dernier bilan sanguin et pose la question à ton prochain rendez-vous.",
+  },
+  {
+    id: "s-an3", maladies: ["sopk"], theme: "analyses", titre: "Des règles très espacées ou absentes",
+    texte: "Quand tu ovules rarement, la muqueuse de l'utérus peut s'épaissir sans être éliminée par des règles régulières. Avec le temps, cela augmente un peu le risque d'anomalies de cette muqueuse. Le risque reste faible, mais c'est pour cela que le médecin propose souvent de provoquer des saignements réguliers (pilule ou progestatif) quand les règles se font très rares. Parles-en si tu as moins de 4 règles par an ou des saignements inhabituels.",
+  },
+  {
+    id: "s-an4", maladies: ["sopk"], theme: "analyses", titre: "Un projet de bébé",
+    texte: "Le SOPK est une cause fréquente de difficultés à ovuler, mais beaucoup de femmes avec un SOPK ont des enfants, certaines spontanément, d'autres avec un petit coup de pouce médical (stimulation de l'ovulation). Si tu y penses, parles-en tôt à ton médecin : il fera le point, te parlera de la vitamine B9 et du suivi de grossesse (un peu plus de risque de diabète gestationnel et de tension). Aucune promesse n'est possible pour personne, mais il y a de vraies solutions.",
+  },
+  {
+    id: "s-an5", maladies: ["sopk"], theme: "analyses", titre: "La pilule et le SOPK",
+    texte: "La pilule ne guérit pas le SOPK : elle traite les signes (règles, acné, poils) tant que tu la prends. Quand tu l'arrêtes, ton cycle d'origine revient, souvent irrégulier : cela ne veut pas dire que ça a empiré. Si tu veux un bébé, ou si tu ne la supportes pas, parles-en à ton médecin pour envisager d'autres options.",
+  },
+  {
+    id: "s-an6", maladies: ["sopk"], theme: "analyses", titre: "Ne change jamais ton traitement seule",
+    texte: "Pilule, anti-androgène, metformine : n'arrête ni ne modifie jamais un traitement sans l'avis de ton médecin. Les anti-androgènes (comme la spironolactone) imposent une contraception efficace, car ils sont dangereux pour un bébé. La metformine donne parfois des troubles digestifs au début : on la prend pendant les repas et on augmente progressivement. Si un effet te gêne, dis-le : il existe presque toujours une alternative.",
+  },
+  {
+    id: "s-p1", maladies: ["sopk"], theme: "pese", titre: "Le poids : sans culpabilité",
+    texte: "Si tu es en surpoids, perdre 5 à 10 % de ton poids peut améliorer tes cycles, l'insuline et le moral. Mais si ton poids est dans la norme, perdre du poids n'apporte pas de bénéfice. Dans tous les cas, de bonnes habitudes (alimentation, mouvement, sommeil) font du bien même si la balance ne bouge pas. L'objectif n'est pas un chiffre, mais ta santé et ton énergie. Un accompagnement bienveillant, sans jugement, existe : tu y as droit.",
+  },
+  {
+    id: "s-p2", maladies: ["sopk"], theme: "pese", titre: "Régimes stricts, jeûnes, détox : à éviter",
+    texte: "Les restrictions sévères, les jeûnes, les cures détox et les régimes « miracle » donnent souvent un effet yoyo, des fringales et de la fatigue, et peuvent favoriser les troubles du comportement alimentaire. Ils ne sont pas recommandés avec le SOPK. Mieux vaut un changement doux et durable.",
+  },
+  {
+    id: "s-p3", maladies: ["sopk"], theme: "pese", titre: "Boissons sucrées et jus",
+    texte: "Sodas, sirops, jus de fruits, boissons énergisantes : le sucre arrive vite dans le sang, sans fibres pour le ralentir. Ce sont des pics de glycémie faciles à éviter. Privilégie l'eau, l'eau pétillante, les tisanes, le thé ou le café peu sucrés. Si tu bois un jus, prends-le au repas et en petite quantité.",
+  },
+  {
+    id: "s-p4", maladies: ["sopk"], theme: "pese", titre: "Le tabac",
+    texte: "Le tabac augmente les risques cardiovasculaires, déjà un peu plus élevés avec le SOPK, et il est déconseillé avec la pilule combinée, surtout avec l'âge. Arrêter est l'un des meilleurs gestes pour ta santé, et tu n'as pas à le faire seule : Tabac info service (3989) et ton médecin peuvent t'aider.",
+  },
+  {
+    id: "s-p5", maladies: ["sopk"], theme: "pese", titre: "Perturbateurs endocriniens : réduire sans paniquer",
+    texte: "Certaines substances présentes dans l'environnement (bisphénol A, phtalates) perturbent les hormones. Des études les associent au SOPK, mais les preuves restent limitées : inutile d'avoir peur, quelques gestes suffisent. Évite de chauffer des plats dans du plastique, préfère le verre ou l'inox, cuisine des produits simples, et choisis des cosmétiques avec des listes d'ingrédients courtes.",
   },
 ];
