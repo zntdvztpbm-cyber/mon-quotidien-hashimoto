@@ -73,7 +73,13 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
           </details>
         ))}
       </div>
-
+      <a
+        href="/savoir"
+        className="mt-4 block rounded-full border border-sauge px-6 py-4 text-center text-lg font-semibold text-sauge"
+      >
+        Voir toutes les cartes
+      </a>
+      
       <h2 className="mt-12 font-titre text-xl font-semibold text-sauge">Ton journal de bord</h2>
       <p className="mt-2 leading-relaxed">Note ta journée en 30 secondes et repère ce qui te fait du bien.</p>
       <a
