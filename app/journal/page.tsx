@@ -5,6 +5,24 @@ import FormulaireJournal from "./formulaire";
 
 const EMAIL_CONTACT = "occhipintilou.lo@gmail.com";
 
+const MOIS = [
+  "Janvier",
+  "Février",
+  "Mars",
+  "Avril",
+  "Mai",
+  "Juin",
+  "Juillet",
+  "Août",
+  "Septembre",
+  "Octobre",
+  "Novembre",
+  "Décembre",
+];
+const JOURS_SEMAINE = ["L", "M", "M", "J", "V", "S", "D"];
+const ANNEE_MIN = 2020;
+const ANNEE_MAX = 2100;
+
 function chaine(valeur: unknown): string {
   return valeur === null || valeur === undefined ? "" : String(valeur);
 }
@@ -15,21 +33,16 @@ function jourValide(j: unknown): j is string {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === j;
 }
 
-function moisValide(m: unknown): m is string {
-  return typeof m === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(m);
+function anneeValide(a: unknown): a is string {
+  if (typeof a !== "string" || !/^\d{4}$/.test(a)) return false;
+  const n = Number(a);
+  return n >= ANNEE_MIN && n <= ANNEE_MAX;
 }
-
-function decalerMois(mois: string, delta: number): string {
-  const [a, m] = mois.split("-").map(Number);
-  return new Date(Date.UTC(a, m - 1 + delta, 1)).toISOString().slice(0, 7);
-}
-
-const JOURS_SEMAINE = ["L", "M", "M", "J", "V", "S", "D"];
 
 export default async function Journal({
   searchParams,
 }: {
-  searchParams: Promise<{ jour?: string; mois?: string }>;
+  searchParams: Promise<{ jour?: string; annee?: string }>;
 }) {
   const { email, consentement } = await abonneConnecte();
 
@@ -65,27 +78,17 @@ export default async function Journal({
 
   const params = await searchParams;
   const aujourdhui = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
-  const moisActuel = aujourdhui.slice(0, 7);
 
   const jourChoisi = jourValide(params.jour) && params.jour <= aujourdhui ? params.jour : aujourdhui;
-  const mois = moisValide(params.mois) && params.mois <= moisActuel ? params.mois : jourChoisi.slice(0, 7);
-
-  const [annee, numMois] = mois.split("-").map(Number);
-  const nbJours = new Date(Date.UTC(annee, numMois, 0)).getUTCDate();
-  const decalage = (new Date(Date.UTC(annee, numMois - 1, 1)).getUTCDay() + 6) % 7;
+  const annee = anneeValide(params.annee) ? Number(params.annee) : Number(jourChoisi.slice(0, 4));
 
   const base = clientAdmin();
-  const [{ data: dansLeMois }, { data: duJour }] = await Promise.all([
-    base
-      .from("journal")
-      .select("jour")
-      .eq("email", email)
-      .gte("jour", `${mois}-01`)
-      .lte("jour", `${mois}-${String(nbJours).padStart(2, "0")}`),
+  const [{ data: dansLAnnee }, { data: duJour }] = await Promise.all([
+    base.from("journal").select("jour").eq("email", email).gte("jour", `${annee}-01-01`).lte("jour", `${annee}-12-31`),
     base.from("journal").select("*").eq("email", email).eq("jour", jourChoisi).maybeSingle(),
   ]);
 
-  const remplis = new Set((dansLeMois ?? []).map((l: Record<string, unknown>) => chaine(l.jour)));
+  const remplis = new Set((dansLAnnee ?? []).map((l: Record<string, unknown>) => chaine(l.jour)));
   const ligne = (duJour ?? null) as Record<string, unknown> | null;
 
   const valeurs = {
@@ -107,33 +110,30 @@ export default async function Journal({
     year: "numeric",
     timeZone: "UTC",
   });
-  const nomMois = new Date(Date.UTC(annee, numMois - 1, 1)).toLocaleDateString("fr-FR", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
   const estAujourdhui = jourChoisi === aujourdhui;
-  const moisPrecedent = decalerMois(mois, -1);
-  const moisSuivant = decalerMois(mois, 1);
 
   return (
-    <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
+    <main className="mx-auto max-w-3xl px-6 pb-16 pt-10">
       <h1 className="font-titre text-3xl font-bold leading-tight">Ton journal de bord</h1>
 
-      <section aria-label="Calendrier" className="mt-6 rounded-2xl border border-sauge/30 bg-white p-4">
+      <section aria-label="Calendrier de l’année" className="mt-6 rounded-2xl border border-sauge/30 bg-white p-4">
         <div className="flex items-center justify-between">
-          <a
-            href={`/journal?mois=${moisPrecedent}&jour=${jourChoisi}`}
-            aria-label="Mois précédent"
-            className="rounded-full px-4 py-2 text-xl text-sauge"
-          >
-            ←
-          </a>
-          <p className="font-semibold capitalize">{nomMois}</p>
-          {mois < moisActuel ? (
+          {annee > ANNEE_MIN ? (
             <a
-              href={`/journal?mois=${moisSuivant}&jour=${jourChoisi}`}
-              aria-label="Mois suivant"
+              href={`/journal?annee=${annee - 1}&jour=${jourChoisi}`}
+              aria-label="Année précédente"
+              className="rounded-full px-4 py-2 text-xl text-sauge"
+            >
+              ←
+            </a>
+          ) : (
+            <span className="px-4 py-2 text-xl text-brun/20">←</span>
+          )}
+          <p className="font-titre text-2xl font-semibold">{annee}</p>
+          {annee < ANNEE_MAX ? (
+            <a
+              href={`/journal?annee=${annee + 1}&jour=${jourChoisi}`}
+              aria-label="Année suivante"
               className="rounded-full px-4 py-2 text-xl text-sauge"
             >
               →
@@ -143,71 +143,96 @@ export default async function Journal({
           )}
         </div>
 
-        <div className="mt-2 grid grid-cols-7 gap-1 text-center text-sm">
-          {JOURS_SEMAINE.map((j, i) => (
-            <div key={i} className="py-1 font-semibold text-brun/60">
-              {j}
-            </div>
-          ))}
-          {Array.from({ length: decalage }).map((_, i) => (
-            <div key={`vide-${i}`} />
-          ))}
-          {Array.from({ length: nbJours }).map((_, i) => {
-            const n = i + 1;
-            const cle = `${mois}-${String(n).padStart(2, "0")}`;
-            const futur = cle > aujourdhui;
-            const choisi = cle === jourChoisi;
-            const rempli = remplis.has(cle);
-            const classes = `flex h-11 flex-col items-center justify-center rounded-full ${
-              choisi ? "bg-sauge text-white" : futur ? "text-brun/25" : "text-brun"
-            }`;
-            const contenu = (
-              <>
-                <span>{n}</span>
-                <span
-                  className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
-                    rempli ? (choisi ? "bg-white" : "bg-terracotta") : "bg-transparent"
-                  }`}
-                />
-              </>
-            );
-            return futur ? (
-              <div key={cle} className={classes}>
-                {contenu}
+        <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
+          {MOIS.map((nomMois, indexMois) => {
+            const nbJours = new Date(Date.UTC(annee, indexMois + 1, 0)).getUTCDate();
+            const decalage = (new Date(Date.UTC(annee, indexMois, 1)).getUTCDay() + 6) % 7;
+            return (
+              <div key={nomMois}>
+                <p className="mb-1 text-center font-semibold text-sauge">{nomMois}</p>
+                <div className="grid grid-cols-7 gap-0.5 text-center text-xs">
+                  {JOURS_SEMAINE.map((j, i) => (
+                    <div key={i} className="py-0.5 font-semibold text-brun/50">
+                      {j}
+                    </div>
+                  ))}
+                  {Array.from({ length: decalage }).map((_, i) => (
+                    <div key={`vide-${i}`} />
+                  ))}
+                  {Array.from({ length: nbJours }).map((_, i) => {
+                    const n = i + 1;
+                    const cle = `${annee}-${String(indexMois + 1).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
+                    const futur = cle > aujourdhui;
+                    const choisi = cle === jourChoisi;
+                    const rempli = remplis.has(cle);
+                    const estAuj = cle === aujourdhui;
+                    const apparence = choisi
+                      ? "bg-sauge font-semibold text-white"
+                      : rempli
+                        ? "bg-terracotta/90 font-semibold text-white"
+                        : futur
+                          ? "text-brun/25"
+                          : "text-brun";
+                    const classes = `flex h-8 items-center justify-center rounded-full ${apparence} ${
+                      estAuj && !choisi ? "ring-2 ring-sauge" : ""
+                    }`;
+                    return futur ? (
+                      <div key={cle} className={classes}>
+                        {n}
+                      </div>
+                    ) : (
+                      <a key={cle} href={`/journal?annee=${annee}&jour=${cle}#jour`} className={classes}>
+                        {n}
+                      </a>
+                    );
+                  })}
+                </div>
               </div>
-            ) : (
-              <a key={cle} href={`/journal?mois=${mois}&jour=${cle}`} className={classes}>
-                {contenu}
-              </a>
             );
           })}
         </div>
-        <p className="mt-3 text-center text-sm text-brun/70">Un point = une journée déjà remplie.</p>
+
+        <p className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-brun/70">
+          <span>
+            <span className="mr-1.5 inline-block h-3 w-3 rounded-full bg-terracotta/90 align-middle" />
+            journée remplie
+          </span>
+          <span>
+            <span className="mr-1.5 inline-block h-3 w-3 rounded-full bg-sauge align-middle" />
+            jour affiché
+          </span>
+          <span>
+            <span className="mr-1.5 inline-block h-3 w-3 rounded-full ring-2 ring-sauge align-middle" />
+            aujourd’hui
+          </span>
+        </p>
       </section>
 
-      <h2 className="mt-10 font-titre text-2xl font-semibold capitalize text-sauge">{dateLongue}</h2>
-      <p className="mt-2 leading-relaxed">
-        {estAujourdhui
-          ? "Aujourd’hui, en 30 secondes."
-          : "Tu consultes ou complètes une journée passée."}{" "}
-        {ligne ? "Tu peux modifier ce que tu as noté." : "Rien de noté pour ce jour pour le moment."}
-      </p>
-      {!estAujourdhui && (
-        <p className="mt-2">
-          <a href="/journal" className="font-semibold text-terracotta underline">
-            Revenir à aujourd’hui
+      <div className="mx-auto max-w-xl">
+        <h2 id="jour" className="mt-10 scroll-mt-6 font-titre text-2xl font-semibold capitalize text-sauge">
+          {dateLongue}
+        </h2>
+        <p className="mt-2 leading-relaxed">
+          {estAujourdhui ? "Aujourd’hui, en 30 secondes." : "Tu consultes ou complètes une journée passée."}{" "}
+          {ligne ? "Tu peux modifier ce que tu as noté." : "Rien de noté pour ce jour pour le moment."}
+        </p>
+        {!estAujourdhui && (
+          <p className="mt-2">
+            <a href="/journal#jour" className="font-semibold text-terracotta underline">
+              Revenir à aujourd’hui
+            </a>
+          </p>
+        )}
+
+        <FormulaireJournal key={jourChoisi} jour={jourChoisi} valeurs={valeurs} />
+
+        <p className="mt-10">
+          <a href="/espace" className="text-sauge underline">
+            Retour à mon plan
           </a>
         </p>
-      )}
-
-      <FormulaireJournal key={jourChoisi} jour={jourChoisi} valeurs={valeurs} />
-
-      <p className="mt-10">
-        <a href="/espace" className="text-sauge underline">
-          Retour à mon plan
-        </a>
-      </p>
-      <p className="mt-6 text-sm leading-relaxed text-brun/70">Ce contenu ne remplace pas le suivi de ton médecin.</p>
+        <p className="mt-6 text-sm leading-relaxed text-brun/70">Ce contenu ne remplace pas le suivi de ton médecin.</p>
+      </div>
     </main>
   );
 }
