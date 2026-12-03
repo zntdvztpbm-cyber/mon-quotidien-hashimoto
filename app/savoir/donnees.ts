@@ -23,6 +23,7 @@ export const maladies: Maladie[] = [
   { id: "coeliaque", label: "Maladie cœliaque", disponible: true },
   { id: "sopk", label: "SOPK (syndrome des ovaires polykystiques)", disponible: true },
   { id: "polyarthrite", label: "Polyarthrite rhumatoïde", disponible: true },
+  { id: "lupus", label: "Lupus (lupus érythémateux systémique)", disponible: true },
   { id: "diabete1", label: "Diabète de type 1", court: "type 1", groupe: "diabete", disponible: true },
   { id: "diabete2", label: "Diabète de type 2", court: "type 2", groupe: "diabete", disponible: true },
 ];
@@ -1323,5 +1324,220 @@ export const cartes: Carte[] = [
   {
     id: "pr-p5", maladies: ["polyarthrite"], theme: "pese", titre: "« Guérir la polyarthrite par l'alimentation » : méfiance",
     texte: "Aucun régime, aucun jus, aucune cure ne guérit la polyarthrite. Si une promesse te dit d'arrêter ton traitement ou de le remplacer par un régime, c'est un danger : l'inflammation continue d'abîmer tes articulations même quand la douleur est atténuée. L'alimentation est un complément précieux du traitement, jamais un remplaçant.",
+  },
+  {
+    id: "lu-c1", maladies: ["lupus"], theme: "comprendre", titre: "Qu'est-ce que le lupus ?",
+    texte: "Le lupus érythémateux systémique est une maladie auto-immune : ton système immunitaire fabrique des anticorps (notamment des anticorps antinucléaires et anti-ADN) qui s'attaquent par erreur à différentes parties de ton corps et provoquent de l'inflammation. Il touche surtout les femmes en âge d'avoir des enfants (environ 9 femmes pour 1 homme) et peut apparaître à tout âge. Il est dit « systémique » parce qu'il peut toucher plusieurs organes : peau, articulations, reins, sang, cœur, poumons. Il existe aussi des formes surtout cutanées, qui touchent principalement la peau. Il n'existe pas de traitement qui guérit définitivement, mais les traitements contrôlent la maladie et réduisent les poussées.",
+  },
+  {
+    id: "lu-c2", maladies: ["lupus"], theme: "comprendre", titre: "Les signes : une maladie à plusieurs visages",
+    texte: "Les plus fréquents : une fatigue importante, des douleurs et gonflements des articulations, une éruption sur le visage (parfois en forme d'ailes de papillon) ou la peau sensible au soleil, des aphtes, de la fièvre, des doigts qui blanchissent au froid, une chute de cheveux. D'autres organes peuvent être touchés : reins, sang (anémie, baisse des plaquettes), poumons, cœur, système nerveux. Les symptômes varient énormément d'une personne à l'autre et d'un moment à l'autre.",
+    essaye: "Repère les 2 ou 3 signes qui reviennent le plus souvent : ce sont ceux à suivre dans ton journal.",
+  },
+  {
+    id: "lu-c3", maladies: ["lupus"], theme: "comprendre", titre: "Le diagnostic prend parfois du temps",
+    texte: "Comme les signes ressemblent à ceux d'autres maladies, le diagnostic repose sur un ensemble : tes symptômes, l'examen clinique, une prise de sang (anticorps antinucléaires, anti-ADN, globules, fonction des reins) et une analyse d'urine pour chercher une fuite de protéines. Avoir des anticorps antinucléaires ne suffit pas à poser le diagnostic : ils peuvent exister sans maladie. La confirmation se fait idéalement par un médecin expérimenté dans le lupus.",
+  },
+  {
+    id: "lu-c4", maladies: ["lupus"], theme: "comprendre", titre: "Des poussées, puis des périodes plus calmes",
+    texte: "Le lupus évolue par poussées, séparées par des périodes plus calmes (rémission). Avec le temps, tu apprends à reconnaître les signes qui annoncent une poussée : fatigue inhabituelle, douleurs, fièvre, éruption. Toute modification ou aggravation de tes symptômes mérite une consultation : traiter tôt limite les dégâts. Une poussée n'est pas un échec de ta part.",
+  },
+  {
+    id: "lu-c5", maladies: ["lupus"], theme: "comprendre", titre: "L'hydroxychloroquine : le pilier du traitement",
+    texte: "L'hydroxychloroquine est le traitement de fond proposé à presque toutes les personnes atteintes de lupus. Elle réduit le nombre de poussées et protège sur le long terme. Elle agit lentement et doit être prise régulièrement, même quand tu vas bien. Elle demande une surveillance des yeux une fois par an. Le tabac diminue son efficacité. N'arrête jamais ce traitement sans avis médical.",
+  },
+  {
+    id: "lu-c6", maladies: ["lupus"], theme: "comprendre", titre: "Les autres traitements",
+    texte: "Selon la gravité, le médecin peut ajouter une faible dose de corticoïdes, un immunosuppresseur (azathioprine, mycophénolate, méthotrexate, cyclophosphamide, tacrolimus) ou une biothérapie (comme le bélimumab ou l'anifrolumab). Les poussées graves demandent des corticoïdes plus forts. Les choix se font avec ton médecin selon tes organes atteints. Attention : d'après le protocole français de la HAS, l'ibuprofène est contre-indiqué dans le lupus, notamment à cause du risque de méningite aseptique, et d'autres anti-inflammatoires peuvent poser problème en cas d'atteinte des reins, du système nerveux ou des vaisseaux. Ne prends jamais d'anti-inflammatoire sans avis médical ou pharmaceutique, et signale toujours ton lupus.",
+  },
+  {
+    id: "lu-c7", maladies: ["lupus"], theme: "comprendre", titre: "Les reins : une atteinte silencieuse",
+    texte: "Les reins peuvent être touchés par le lupus (néphrite lupique) sans que tu ressentes quoi que ce soit au début. C'est pour cela que ton médecin cherche des protéines dans tes urines avec une bandelette à chaque consultation. Signale vite des urines très mousseuses, un gonflement des jambes ou des chevilles, ou une tension élevée. Détectée tôt, l'atteinte rénale se soigne bien.",
+  },
+  {
+    id: "lu-c8", maladies: ["lupus"], theme: "comprendre", titre: "Le syndrome des antiphospholipides",
+    texte: "Certaines personnes avec un lupus ont aussi des anticorps antiphospholipides, qui augmentent le risque de caillots (phlébite, embolie, AVC) et de complications pendant la grossesse. Ton médecin le recherche par prise de sang. S'il est présent, cela change le choix de la contraception et le suivi d'une grossesse : parles-en à ton médecin.",
+  },
+  {
+    id: "lu-c9", maladies: ["lupus"], theme: "comprendre", titre: "Ni contagieux, ni de ta faute",
+    texte: "Le lupus n'est pas contagieux. Il résulte de plusieurs facteurs : une prédisposition génétique, les hormones, et des déclencheurs comme le soleil, certaines infections, le tabac ou certains médicaments. Aucun n'est une faute : tu n'as rien fait pour « le mériter ».",
+  },
+  {
+    id: "lu-c10", maladies: ["lupus"], theme: "comprendre", titre: "Chacune vit le lupus à sa façon",
+    texte: "Certaines personnes ont un lupus surtout cutané et articulaire, d'autres une atteinte des reins ou du sang. L'évolution est très variable. Ne te compare pas à une personne que tu as connue ou à un témoignage en ligne : les traitements actuels permettent à la plupart des personnes de mener une vie bien remplie.",
+  },
+  {
+    id: "lu-c11", maladies: ["lupus"], theme: "comprendre", titre: "Idées reçues sur le lupus",
+    texte: "« Le lupus est contagieux » : faux. « Tout le monde a les mêmes symptômes » : faux, ils varient beaucoup. « Il ne touche que la peau » : faux, plusieurs organes peuvent être atteints. « Il faut supprimer le gluten » : faux, aucune recommandation générale ne l'impose. « Les compléments naturels sont sans danger » : faux, certains interagissent avec le traitement. « On ne peut pas avoir d'enfant avec un lupus » : faux, une grossesse est possible dans de nombreuses situations, mais elle se prépare. « Sans symptômes, on peut arrêter son traitement » : faux, cela peut provoquer une poussée.",
+  },
+  {
+    id: "lu-a1", maladies: ["lupus"], theme: "assiette", titre: "L'alimentation méditerranéenne : une base solide",
+    texte: "Aucun régime ne guérit le lupus, mais une alimentation équilibrée de type méditerranéen protège ton cœur, ton énergie et tes os : beaucoup de légumes, fruits, légumineuses, céréales complètes, huile d'olive, poisson, noix, peu de viande rouge, de charcuteries, de boissons sucrées et d'aliments transformés. C'est important car le lupus et ses traitements augmentent le risque cardiovasculaire.",
+    essaye: "Cette semaine, remplace une fois la viande rouge par du poisson ou des légumineuses.",
+  },
+  {
+    id: "lu-a2", maladies: ["lupus"], theme: "assiette", titre: "Des poissons gras deux fois par semaine",
+    texte: "Sardines, maquereau, saumon, hareng : riches en oméga-3, ils font partie d'une alimentation protectrice pour le cœur. Certaines études suggèrent un bénéfice possible sur la fatigue et l'humeur. Côté végétal : lin moulu, chia, noix, huile de colza. Les capsules d'oméga-3 sont à voir avec ton médecin.",
+  },
+  {
+    id: "lu-a3", maladies: ["lupus"], theme: "assiette", titre: "De la couleur dans l'assiette",
+    texte: "Légumes verts, carottes, poivrons, tomates, fruits rouges, agrumes, légumineuses, céréales complètes : plus ton assiette est variée, plus tu apportes de fibres, de vitamines et de composés protecteurs. Un légume de plus par repas suffit pour commencer.",
+  },
+  {
+    id: "lu-a4", maladies: ["lupus"], theme: "assiette", titre: "Moins de sel",
+    texte: "Un excès de sel favorise l'hypertension, qui abîme les reins, déjà fragiles avec le lupus, et il est aggravé par les corticoïdes. Évite de resaler, goûte avant, cuisine avec des herbes, des épices, du citron, et réduis les plats préparés, charcuteries, fromages très salés et biscuits apéritifs.",
+  },
+  {
+    id: "lu-a5", maladies: ["lupus"], theme: "assiette", titre: "Si tes reins sont touchés : ne change pas ton alimentation seule",
+    texte: "En cas d'atteinte des reins, certains apports (protéines, sel, potassium) peuvent devoir être adaptés, mais cela doit se faire avec ton néphrologue et un diététicien. Les régimes très riches en protéines (cétogène, paléo) sont déconseillés dans ce cas. Ne réduis pas non plus tes protéines de toi-même : demande ce qui est adapté à ta situation.",
+  },
+  {
+    id: "lu-a6", maladies: ["lupus"], theme: "assiette", titre: "Moins d'ultra-transformés, de sucres ajoutés et de charcuteries",
+    texte: "Plats préparés, biscuits, viennoiseries, charcuteries, boissons sucrées : ils apportent beaucoup de sel, de sucre et de graisses de mauvaise qualité. Ils n'ont rien d'interdit, mais mieux vaut qu'ils prennent moins de place. Plus la liste d'ingrédients est courte, mieux c'est.",
+  },
+  {
+    id: "lu-a7", maladies: ["lupus"], theme: "assiette", titre: "Pas de régime d'exclusion sans raison",
+    texte: "Rien ne justifie de supprimer le gluten, le lait ou certains légumes (tomates, poivrons, aubergines, pommes de terre) sans signe précis d'intolérance. Une assiette appauvrie fatigue et fragilise ton corps. Si un aliment te pose problème, note-le dans ton journal et parles-en à ton médecin ou à un diététicien.",
+  },
+  {
+    id: "lu-n1", maladies: ["lupus"], theme: "nutriments", titre: "Calcium + vitamine D : le duo de tes os",
+    texte: "Le lupus (inflammation) et les corticoïdes augmentent le risque d'ostéoporose. La vitamine D aide ton corps à fixer le calcium. Pour le calcium : yaourts, fromages affinés, sardines avec leurs arêtes, tofu au sel de calcium, chou kale, brocoli, amandes, sésame, eaux riches en calcium. Pour la vitamine D : poissons gras, œufs, champignons, et un complément seulement sur avis médical. La marche et le mouvement régulier protègent aussi tes os.",
+  },
+  {
+    id: "lu-f1", maladies: ["lupus"], theme: "fatigue", titre: "La fatigue du lupus : réelle et fréquente",
+    texte: "La fatigue est l'un des symptômes les plus fréquents et les plus pénibles. Elle peut venir de l'inflammation, d'une anémie, d'un mauvais sommeil, de la douleur, du moral, de la thyroïde ou des traitements. Dis-le à ton médecin : il peut chercher une cause traitable. Ce n'est ni de la paresse ni dans ta tête. Quelques pistes : alterner activité et repos, ne pas concentrer toutes les tâches sur une seule journée, prévoir des pauses et adapter les activités à tes capacités du moment. Le but n'est pas de tout faire comme avant, mais de trouver un rythme compatible avec ton état. Et ne mets pas toute fatigue sur le compte du lupus : si elle change ou s'aggrave, signale-la.",
+    essaye: "Note ton énergie le matin et à 14 h pendant une semaine, et montre-le à ton médecin.",
+  },
+  {
+    id: "lu-f2", maladies: ["lupus"], theme: "fatigue", titre: "Rester active, à ton rythme",
+    texte: "Les recommandations conseillent de rester physiquement active : la marche, le vélo doux, la natation, le yoga, le renforcement léger aident la fatigue, le moral, le cœur et les os. Commence doucement et augmente petit à petit. Pense à te protéger du soleil pendant l'activité en extérieur. Pendant une poussée, adapte ou allège, puis reprends progressivement.",
+    essaye: "Marche 10 minutes aujourd'hui, à l'ombre ou tôt le matin.",
+  },
+  {
+    id: "lu-f3", maladies: ["lupus"], theme: "fatigue", titre: "Quand le moral pèse",
+    texte: "Anxiété, troubles du sommeil et dépression sont plus fréquents avec le lupus : la maladie, l'incertitude et la fatigue pèsent sur le moral. Ce n'est pas une faiblesse. Parle-en à ton médecin dès que tu remarques des symptômes : un soutien psychologique est une partie du traitement. Si tu as des idées noires, appelle le 3114 (gratuit, 24 h sur 24).",
+  },
+  {
+    id: "lu-f4", maladies: ["lupus"], theme: "fatigue", titre: "Une maladie invisible",
+    texte: "Tu peux avoir l'air en forme et être épuisée ou douloureuse : c'est ce qu'on appelle une maladie invisible. Dis simplement à ton entourage : « Aujourd'hui j'ai moins d'énergie, j'ai besoin de calme. » Tu peux aussi te rapprocher de l'AFL+, l'Association Française du Lupus et autres Maladies Auto-Immunes, pour t'informer et échanger avec d'autres personnes concernées. Tu n'as pas à traverser cette maladie seule.",
+  },
+  {
+    id: "lu-f5", maladies: ["lupus"], theme: "fatigue", titre: "Quand tu sens une poussée arriver",
+    texte: "Fatigue inhabituelle, douleurs qui reviennent, fièvre légère, éruption, aphtes : ce sont souvent des signes d'alerte. Ralentis, ménage-toi, dors, protège-toi du soleil, et appelle ton médecin ou ton service de suivi sans attendre le prochain rendez-vous. Une poussée prise tôt se traite plus facilement.",
+  },
+  {
+    id: "lu-o1", maladies: ["lupus"], theme: "organisation", titre: "Te protéger du soleil, tous les jours",
+    texte: "Le soleil peut déclencher une poussée, même sans coup de soleil. Les recommandations : vêtements couvrants, chapeau, lunettes filtrantes, écran solaire indice 50 contre les UVA et les UVB, appliqué 30 minutes avant l'exposition et renouvelé toutes les 2 heures, et pas de soleil entre 12 h et 16 h. Les UV passent aussi par temps nuageux et à travers les vitres.",
+    essaye: "Mets un écran solaire indice 50 dans ton sac et près de ta porte.",
+  },
+  {
+    id: "lu-o2", maladies: ["lupus"], theme: "organisation", titre: "Organiser ta journée autour du soleil",
+    texte: "Prévois les sorties tôt le matin ou en fin de journée, choisis des itinéraires à l'ombre, garde un vêtement léger à manches longues et un chapeau dans ton sac, et cherche l'ombre pour les pauses. Ce n'est pas un enfermement : c'est une organisation qui te permet de profiter dehors sans risquer une poussée.",
+  },
+  {
+    id: "lu-o3", maladies: ["lupus"], theme: "organisation", titre: "Ton carnet de poussées",
+    texte: "Dans ton journal, note les jours de fatigue forte, de douleurs, de fièvre ou d'éruption, tes expositions au soleil, tes infections et ta qualité de sommeil. Après quelques semaines, tu repères tes déclencheurs et tu arrives à ton rendez-vous avec des exemples précis.",
+    essaye: "Ajoute dans ton journal ta fatigue du jour de 0 à 10.",
+  },
+  {
+    id: "lu-o4", maladies: ["lupus"], theme: "organisation", titre: "Signes qui demandent d'appeler vite",
+    texte: "Appelle rapidement ton médecin ou ton service de suivi en cas de fièvre inexpliquée, de gonflement des jambes, d'urines très mousseuses ou foncées, de douleur thoracique, d'essoufflement, de mal de tête inhabituel et intense, ou de confusion. En cas de douleur thoracique ou de difficulté à respirer, appelle le 15. Demande à ton équipe quelle est la conduite à tenir adaptée à ton cas.",
+  },
+  {
+    id: "lu-o5", maladies: ["lupus"], theme: "organisation", titre: "Une équipe autour de toi",
+    texte: "Le lupus se suit à plusieurs : un médecin référent (interniste ou rhumatologue), ton médecin généraliste, parfois un néphrologue, un dermatologue, un ophtalmologue, un gynécologue, un psychologue et un diététicien. Les programmes d'éducation thérapeutique t'aident à reconnaître les signes d'alarme et à mieux vivre avec la maladie : demande à ton médecin s'il y en a près de chez toi.",
+  },
+  {
+    id: "lu-o6", maladies: ["lupus"], theme: "organisation", titre: "Ta checklist du jour",
+    texte: "Un repère simple pour chaque jour : prendre ton traitement comme prescrit sans l'interrompre, te protéger du soleil, éviter le tabac, manger varié, bouger à ton rythme, préserver ton sommeil et ton repos, signaler un symptôme inhabituel, demander conseil avant tout médicament ou complément, et garder ton suivi médical. Pas besoin de tout cocher : l'essentiel, c'est la régularité.",
+  },
+  {
+    id: "lu-g1", maladies: ["lupus"], theme: "gluten-lait", titre: "Gluten : pas de suppression à l'aveugle",
+    texte: "Aucune recommandation ne conseille de supprimer le gluten pour le lupus. Si tu as des troubles digestifs persistants, parles-en à ton médecin avant de le supprimer : le test de la maladie cœliaque doit se faire tant que tu en manges encore.",
+  },
+  {
+    id: "lu-g2", maladies: ["lupus"], theme: "gluten-lait", titre: "Produits laitiers : utiles pour tes os",
+    texte: "Yaourts nature, fromages affinés et lait t'aident à couvrir tes besoins en calcium, importants avec le lupus et les corticoïdes. Si tu les enlèves, remplace-les par d'autres sources de calcium (sardines avec arêtes, tofu au sel de calcium, chou kale, amandes, eaux riches en calcium) et parles-en à ton médecin.",
+  },
+  {
+    id: "lu-i1", maladies: ["lupus"], theme: "intestin", titre: "Intestin et lupus : une piste de recherche",
+    texte: "Des chercheurs étudient le rôle des bactéries de l'intestin (le microbiote) dans le lupus. C'est un sujet de recherche : on ne sait pas encore s'en servir pour soigner. Ce qui aide dans tous les cas : beaucoup de fibres, une alimentation variée et peu transformée.",
+  },
+  {
+    id: "lu-i2", maladies: ["lupus"], theme: "intestin", titre: "Estomac et médicaments",
+    texte: "Les anti-inflammatoires et les corticoïdes peuvent irriter l'estomac. Prends-les au cours d'un repas, évite l'automédication, et signale une douleur à l'estomac, des brûlures persistantes ou des selles noires à ton médecin.",
+  },
+  {
+    id: "lu-m1", maladies: ["lupus"], theme: "micro", titre: "La vitamine D : un manque fréquent",
+    texte: "Avec le lupus, on évite le soleil, qui est pourtant la principale source de vitamine D : un taux bas est donc fréquent. Elle compte pour tes os et ton immunité. Seule une prise de sang dit si tu en manques ; si c'est le cas, ton médecin peut prescrire un complément. Ne te supplémente pas toute seule, et ne compense surtout pas en t'exposant au soleil.",
+  },
+  {
+    id: "lu-m2", maladies: ["lupus"], theme: "micro", titre: "Compléments « pour booster l'immunité » : à éviter sans avis",
+    texte: "Dans le lupus, le système immunitaire est déjà trop actif : il faut être prudente avec les compléments présentés pour « booster l'immunité ». L'Anses a alerté sur certaines plantes présentes dans les compléments, comme l'échinacée, le curcuma, l'harpagophytum, la griffe du chat ou des plantes contenant des dérivés salicylés. Cela ne veut pas dire que toutes ont les mêmes effets, mais certaines peuvent interagir avec ton système immunitaire ou avec tes médicaments. Les compléments ne remplacent jamais un traitement. Demande conseil à ton médecin ou à ton pharmacien avant d'en prendre, surtout si tu prends un immunosuppresseur.",
+  },
+  {
+    id: "lu-m3", maladies: ["lupus"], theme: "micro", titre: "Oméga-3 en capsules : avis médical",
+    texte: "Les oméga-3 des poissons gras font partie d'une alimentation protectrice. Les capsules fortement dosées peuvent influencer la coagulation du sang : à discuter avec ton médecin, surtout si tu as des anticorps antiphospholipides ou si tu prends un anticoagulant. Ils ne remplacent jamais ton traitement.",
+  },
+  {
+    id: "lu-m4", maladies: ["lupus"], theme: "micro", titre: "Médicaments et plantes qui rendent la peau sensible au soleil",
+    texte: "Certains médicaments (par exemple certains antibiotiques) et certaines plantes (comme le millepertuis) rendent la peau plus sensible au soleil et peuvent favoriser une poussée. Dis toujours que tu as un lupus à ton médecin ou à ton pharmacien avant de prendre un nouveau médicament ou une plante.",
+  },
+  {
+    id: "lu-an1", maladies: ["lupus"], theme: "analyses", titre: "Les analyses du lupus",
+    texte: "Ton médecin suit surtout : les anticorps (antinucléaires, anti-ADN), le complément, une numération sanguine (globules rouges et blancs, plaquettes), la créatinine pour les reins, et une analyse d'urine avec bandelette pour les protéines. Les résultats varient avec l'activité de la maladie : garde-les dans ton journal et demande ce qu'ils veulent dire pour toi.",
+  },
+  {
+    id: "lu-an2", maladies: ["lupus"], theme: "analyses", titre: "Un suivi régulier, même quand tout va bien",
+    texte: "Quand la maladie est calme, une consultation tous les 3 à 6 mois est habituelle ; plus rapprochée en cas de lupus actif. À chaque consultation, une bandelette urinaire cherche des protéines. Ne saute pas ces rendez-vous quand tu te sens bien : certaines atteintes, comme celle des reins, ne font pas mal au début.",
+  },
+  {
+    id: "lu-an3", maladies: ["lupus"], theme: "analyses", titre: "Tes yeux sous hydroxychloroquine",
+    texte: "L'hydroxychloroquine est très utile, mais elle peut très rarement toucher la rétine après plusieurs années. C'est pour cela qu'un contrôle ophtalmologique annuel est recommandé (fond d'œil et examens complémentaires). Ne saute aucune visite, et signale vite un trouble de la vision.",
+    essaye: "Regarde la date de ton dernier contrôle ophtalmologique.",
+  },
+  {
+    id: "lu-an4", maladies: ["lupus"], theme: "analyses", titre: "Cœur et tension",
+    texte: "Le lupus et certains traitements (corticoïdes) augmentent le risque d'hypertension, de cholestérol et de maladies du cœur. On surveille ta tension, ta glycémie et ton cholestérol. Les gestes qui aident tes articulations aident aussi ton cœur : arrêter de fumer, bouger, manger méditerranéen, peu de sel.",
+  },
+  {
+    id: "lu-an5", maladies: ["lupus"], theme: "analyses", titre: "Tes os",
+    texte: "L'inflammation, les corticoïdes au long cours et l'âge augmentent le risque d'ostéoporose. On peut te proposer une vitamine D, un apport suffisant en calcium, et une activité régulière comme la marche. Demande à ton médecin si une ostéodensitométrie est utile pour toi.",
+  },
+  {
+    id: "lu-an6", maladies: ["lupus"], theme: "analyses", titre: "Infections et vaccins",
+    texte: "Avec le lupus et ses traitements, le risque d'infection est plus élevé que dans la population générale. Garde tes vaccins à jour (le risque de poussée après vaccination n'est pas confirmé), vois ton dentiste régulièrement, et consulte vite en cas de fièvre. Certains vaccins vivants ne sont pas possibles sous immunosuppresseurs : demande à ton médecin ce qui est adapté à ton cas.",
+  },
+  {
+    id: "lu-an7", maladies: ["lupus"], theme: "analyses", titre: "Les dépistages comme pour toutes les femmes",
+    texte: "Le bilan du lupus ne cherche pas les cancers : continue les dépistages habituels (frottis du col de l'utérus, mammographie, côlon selon l'âge) et fais surveiller ta peau par un dermatologue. Le lupus et certains traitements augmentent un peu le risque lié au virus HPV, le frottis est donc important.",
+  },
+  {
+    id: "lu-an8", maladies: ["lupus"], theme: "analyses", titre: "Grossesse et contraception : prépare avec ton équipe",
+    texte: "Une grossesse est possible chez beaucoup de femmes atteintes de lupus, mais elle se prépare. On conseille en général d'attendre une période de rémission de 6 à 12 mois. Une consultation avant la conception sert à vérifier que la maladie est calme, à adapter le traitement et à mettre à jour les vaccins. L'hydroxychloroquine peut souvent être poursuivie pendant la grossesse ; d'autres médicaments (mycophénolate, cyclophosphamide, méthotrexate) sont incompatibles et imposent une contraception efficace. La grossesse peut déclencher une poussée et augmenter le risque de pré-éclampsie ou de prématurité : le suivi est rapproché, avec ton médecin du lupus et un obstétricien. N'arrête jamais ton traitement de toi-même.",
+  },
+  {
+    id: "lu-an8b", maladies: ["lupus"], theme: "analyses", titre: "La contraception : à choisir avec ton médecin",
+    texte: "Le choix dépend de l'activité de ton lupus, de la présence éventuelle d'anticorps antiphospholipides ou d'un syndrome des antiphospholipides, d'antécédents de thrombose et de tes traitements. Les contraceptions contenant des œstrogènes peuvent augmenter le risque de caillots dans certaines situations. Les contraceptions à base de progestatif seul et les dispositifs intra-utérins peuvent être envisagés selon ton profil. Une contraception adaptée est particulièrement importante si tu prends un médicament incompatible avec une grossesse. Ne change ni n'arrête ta contraception sans en parler.",
+  },
+  {
+    id: "lu-an9", maladies: ["lupus"], theme: "analyses", titre: "Ne change jamais ton traitement seule",
+    texte: "N'arrête, ne réduis et ne modifie jamais un traitement sans l'avis de ton médecin, même si tu vas bien : l'arrêt de l'hydroxychloroquine augmente le risque de poussée, et l'arrêt brutal des corticoïdes peut être dangereux. Évite l'automédication, en particulier les corticoïdes et l'ibuprofène.",
+  },
+  {
+    id: "lu-p1", maladies: ["lupus"], theme: "pese", titre: "Le tabac",
+    texte: "Le tabac augmente le risque cardiovasculaire, peut aggraver le lupus et diminue l'efficacité de l'hydroxychloroquine. Arrêter est l'un des meilleurs gestes pour toi. Tu n'as pas à le faire seule : Tabac info service (3989) et ton médecin peuvent t'accompagner.",
+  },
+  {
+    id: "lu-p2", maladies: ["lupus"], theme: "pese", titre: "L'alcool",
+    texte: "Rien ne prouve que l'alcool aggrave le lupus, mais il peut interagir avec certains traitements (comme le méthotrexate ou les anti-inflammatoires) et fatiguer le foie. Demande à ton médecin ce qui est adapté à ton traitement et reste modérée.",
+  },
+  {
+    id: "lu-p3", maladies: ["lupus"], theme: "pese", titre: "Les corticoïdes : faim, sel et poids",
+    texte: "Les corticoïdes peuvent augmenter l'appétit, retenir l'eau, faire monter la glycémie et fragiliser les os. Pour limiter les effets : moins de sel, plus de protéines et de fibres, des produits riches en calcium, de l'activité douce. Ne les arrête jamais brutalement : ton médecin décide de la baisse.",
+  },
+  {
+    id: "lu-p4", maladies: ["lupus"], theme: "pese", titre: "« Guérir le lupus par l'alimentation » : méfiance",
+    texte: "Aucun régime, aucun jus, aucune cure ne guérit le lupus. Si une promesse te dit d'arrêter ton traitement ou de le remplacer par un régime, c'est un danger : la maladie continue d'abîmer tes organes même si tu te sens mieux. L'alimentation est un complément précieux du traitement, jamais un remplaçant.",
   },
 ];
