@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { clientAdmin } from "@/lib/supabase";
 import { abonneConnecte } from "@/lib/acces";
 
@@ -21,6 +22,12 @@ function heures(donnees: FormData, nom: string): number | null {
   return Number.isFinite(n) && n >= 0 && n <= 24 ? n : null;
 }
 
+function jourValide(j: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(j)) return false;
+  const d = new Date(`${j}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === j;
+}
+
 export async function accepterJournal() {
   const { email } = await abonneConnecte();
   await clientAdmin()
@@ -34,7 +41,9 @@ export async function enregistrerJournee(_avant: string, donnees: FormData): Pro
   const { email, consentement } = await abonneConnecte();
   if (!consentement) redirect("/journal");
 
-  const jour = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
+  const aujourdhui = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
+  const demande = String(donnees.get("jour") ?? "");
+  const jour = jourValide(demande) && demande <= aujourdhui ? demande : aujourdhui;
 
   const { error } = await clientAdmin()
     .from("journal")
@@ -60,5 +69,6 @@ export async function enregistrerJournee(_avant: string, donnees: FormData): Pro
     console.error("journal", error.message);
     return "L’enregistrement n’a pas fonctionné. Réessaie dans un instant.";
   }
+  revalidatePath("/journal");
   return "Ta journée est enregistrée.";
 }
