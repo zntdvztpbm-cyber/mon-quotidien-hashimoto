@@ -1,0 +1,64 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { clientAdmin } from "@/lib/supabase";
+import { abonneConnecte } from "@/lib/acces";
+
+function texte(donnees: FormData, nom: string, max: number): string | null {
+  const valeur = String(donnees.get(nom) ?? "").trim().slice(0, max);
+  return valeur === "" ? null : valeur;
+}
+
+function echelle(donnees: FormData, nom: string): number | null {
+  const n = Number(donnees.get(nom));
+  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
+}
+
+function heures(donnees: FormData, nom: string): number | null {
+  const brut = String(donnees.get(nom) ?? "").replace(",", ".").trim();
+  if (brut === "") return null;
+  const n = Number(brut);
+  return Number.isFinite(n) && n >= 0 && n <= 24 ? n : null;
+}
+
+export async function accepterJournal() {
+  const { email } = await abonneConnecte();
+  await clientAdmin()
+    .from("abonnes")
+    .update({ consentement_journal_le: new Date().toISOString() })
+    .eq("email", email);
+  redirect("/journal");
+}
+
+export async function enregistrerJournee(_avant: string, donnees: FormData): Promise<string> {
+  const { email, consentement } = await abonneConnecte();
+  if (!consentement) redirect("/journal");
+
+  const jour = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
+
+  const { error } = await clientAdmin()
+    .from("journal")
+    .upsert(
+      {
+        email,
+        jour,
+        sommeil_heures: heures(donnees, "sommeil_heures"),
+        coucher: texte(donnees, "coucher", 20),
+        repas: texte(donnees, "repas", 2000),
+        energie_matin: echelle(donnees, "energie_matin"),
+        energie_apres_midi: echelle(donnees, "energie_apres_midi"),
+        energie_soir: echelle(donnees, "energie_soir"),
+        ressenti_apres_repas: texte(donnees, "ressenti_apres_repas", 1000),
+        cause_supposee: texte(donnees, "cause_supposee", 500),
+        note_du_soir: texte(donnees, "note_du_soir", 3000),
+        modifie_le: new Date().toISOString(),
+      },
+      { onConflict: "email,jour" }
+    );
+
+  if (error) {
+    console.error("journal", error.message);
+    return "L’enregistrement n’a pas fonctionné. Réessaie dans un instant.";
+  }
+  return "Ta journée est enregistrée.";
+}
