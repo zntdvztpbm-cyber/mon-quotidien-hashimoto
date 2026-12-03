@@ -14,20 +14,34 @@ async function situationActuelle(email: string): Promise<string[]> {
   return data?.pathologies?.length ? data.pathologies : ["hashimoto"];
 }
 
-// Page « Ma situation » : les maladies simples. Les choix faits dans un groupe (ex. diabète) sont conservés.
+// Page « Ma situation » : maladies simples + cases des groupes (ex. diabète).
+// Les types déjà choisis dans un groupe coché sont conservés ; un groupe décoché est retiré.
 export async function enregistrerSituation(donnees: FormData) {
   const { email } = await abonneConnecte();
   const actuelles = await situationActuelle(email);
+
+  if (donnees.get("accord") !== "oui") {
+    redirect("/situation?erreur=1");
+  }
 
   const choisies = donnees
     .getAll("maladie")
     .map(String)
     .filter((m) => maladies.some((x) => x.id === m && x.disponible && !x.groupe));
-  const gardees = actuelles.filter((id) => maladies.some((x) => x.id === id && x.groupe));
+
+  const groupesCoches = Array.from(new Set(donnees.getAll("groupe").map(String))).filter((g) =>
+    maladies.some((x) => x.groupe === g && x.disponible),
+  );
+  const gardees = actuelles.filter((id) => maladies.some((x) => x.id === id && x.groupe && groupesCoches.includes(x.groupe)));
+  const groupeSansType = groupesCoches.find(
+    (g) => !gardees.some((id) => maladies.some((x) => x.id === id && x.groupe === g)),
+  );
+
   const choix = Array.from(new Set([...choisies, ...gardees]));
 
-  if (choix.length === 0 || donnees.get("accord") !== "oui") {
-    redirect("/situation?erreur=1");
+  if (choix.length === 0) {
+    // Seul un groupe sans type est coché : on laisse choisir le type avant d'enregistrer
+    redirect(groupeSansType ? `/situation/${groupeSansType}` : "/situation?erreur=1");
   }
 
   const { error } = await clientAdmin()
@@ -40,7 +54,7 @@ export async function enregistrerSituation(donnees: FormData) {
     redirect("/situation?erreur=2");
   }
 
-  redirect("/savoir");
+  redirect(groupeSansType ? `/situation/${groupeSansType}` : "/savoir");
 }
 
 // Page d'un groupe (ex. diabète : type 1 ou type 2). Les autres choix sont conservés.
