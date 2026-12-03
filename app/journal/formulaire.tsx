@@ -35,7 +35,7 @@ function Energie({ nom, titre, defaut }: { nom: string; titre: string; defaut: s
   );
 }
 
-export default function FormulaireJournal({ valeurs }: { valeurs: Valeurs }) {
+export default function FormulaireJournal({ valeurs, jour }: { valeurs: Valeurs; jour: string }) {
   const [message, envoyer, enCours] = useActionState(enregistrerJournee, "");
 
   return (
@@ -46,6 +46,8 @@ export default function FormulaireJournal({ valeurs }: { valeurs: Valeurs }) {
         startTransition(() => envoyer(donnees));
       }}
     >
+      <input type="hidden" name="jour" value={jour} />
+
       <div className="mt-5">
         <label htmlFor="sommeil_heures" className="block text-lg font-semibold">
           Heures de sommeil cette nuit
