@@ -1,15 +1,19 @@
 import { clientAdmin } from "@/lib/supabase";
 import { abonneConnecte } from "@/lib/acces";
-import { maladies } from "../savoir/donnees";
+import { maladies, groupes } from "../savoir/donnees";
 import { enregistrerSituation } from "./actions";
 
 const EMAIL_CONTACT = "occhipintilou.lo@gmail.com";
 
 export const metadata = { title: "Ma situation – Alliée" };
 
-export default async function Situation({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+export default async function Situation({
+  searchParams,
+}: {
+  searchParams: Promise<{ erreur?: string; groupe?: string }>;
+}) {
   const { email } = await abonneConnecte();
-  const { erreur } = await searchParams;
+  const { erreur, groupe } = await searchParams;
 
   const { data } = await clientAdmin()
     .from("abonnes")
@@ -26,23 +30,51 @@ export default async function Situation({ searchParams }: { searchParams: Promis
         plusieurs et changer à tout moment.
       </p>
 
+      {groupe && (
+        <p role="status" className="mt-4 rounded-2xl bg-sauge/15 px-5 py-4 text-lg leading-relaxed">
+          Ton choix est enregistré. Décoche ci-dessous les situations qui ne te concernent pas, puis appuie sur
+          « Enregistrer » pour voir tes cartes.
+        </p>
+      )}
+
       <form action={enregistrerSituation}>
         <div className="mt-6 space-y-3">
-          {maladies.map((m) => (
-            <label
-              key={m.id}
-              className="flex cursor-pointer items-center gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg"
-            >
-              <input
-                type="checkbox"
-                name="maladie"
-                value={m.id}
-                defaultChecked={actuelles.includes(m.id)}
-                className="h-6 w-6 accent-[var(--color-sauge)]"
-              />
-              <span>{m.label}</span>
-            </label>
-          ))}
+          {maladies
+            .filter((m) => !m.groupe)
+            .map((m) => (
+              <label
+                key={m.id}
+                className="flex cursor-pointer items-center gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg"
+              >
+                <input
+                  type="checkbox"
+                  name="maladie"
+                  value={m.id}
+                  defaultChecked={actuelles.includes(m.id)}
+                  className="h-6 w-6 accent-[var(--color-sauge)]"
+                />
+                <span>{m.label}</span>
+              </label>
+            ))}
+
+          {groupes.map((g) => {
+            const choisis = maladies
+              .filter((m) => m.groupe === g.id && actuelles.includes(m.id))
+              .map((m) => m.court ?? m.label);
+            return (
+              <a
+                key={g.id}
+                href={`/situation/${g.id}`}
+                className="flex items-center justify-between gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg"
+              >
+                <span>
+                  {g.label}
+                  {choisis.length > 0 && <span className="text-sauge"> : {choisis.join(" et ")}</span>}
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+            );
+          })}
         </div>
 
         <label className="mt-6 flex cursor-pointer items-start gap-4 leading-relaxed">
