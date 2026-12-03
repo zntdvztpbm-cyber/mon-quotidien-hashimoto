@@ -12,6 +12,11 @@ export const themes = [
   { id: "nutriments", titre: "Les bonnes associations", intro: "Bien associer les aliments aide ton corps à mieux profiter de ce que tu manges." },
   { id: "fatigue", titre: "Fatigue, stress et mental", intro: "Prendre soin de ton énergie et de ton équilibre." },
   { id: "organisation", titre: "T'organiser sans t'épuiser", intro: "Des routines douces pour protéger ton énergie." },
+  { id: "gluten-lait", titre: "Gluten et produits laitiers", intro: "Les comprendre pour tester ce qui te convient, sans te priver à l'aveugle." },
+  { id: "intestin", titre: "Ton intestin", intro: "Une grande partie de ton immunité s'y joue : voyons comment en prendre soin." },
+  { id: "micro", titre: "Vitamines et minéraux", intro: "Ceux qui comptent avec Hashimoto, et comment les trouver dans ton assiette." },
+  { id: "analyses", titre: "Analyses et suivi médical", intro: "Pour mieux comprendre tes résultats et préparer tes rendez-vous." },
+  { id: "pese", titre: "Ce qui peut peser", intro: "Des repères simples, sans diaboliser aucun aliment." },
 ] as const;
 
 export const cartes: Carte[] = [
@@ -172,5 +177,130 @@ export const cartes: Carte[] = [
   {
     id: "o7", theme: "organisation", titre: "Préparer tes rendez-vous médicaux",
     texte: "Tiens un carnet avec tes symptômes, tes analyses et tes questions : il t'aidera à mieux communiquer avec ton médecin et à suivre ton évolution.",
+  },
+
+  // ——— Gluten et produits laitiers
+  {
+    id: "g1", theme: "gluten-lait", titre: "Gluten et Hashimoto : ce qu'on sait",
+    texte: "La maladie cœliaque (une vraie allergie auto-immune au gluten) est plus fréquente chez les personnes qui ont une maladie auto-immune de la thyroïde. En dehors de ce cas, on ne peut pas dire que supprimer le gluten aide tout le monde : certaines personnes se sentent mieux, d'autres ne voient aucun changement. C'est une piste à tester, pas une règle.",
+  },
+  {
+    id: "g2", theme: "gluten-lait", titre: "Cœliaque : le test avant de supprimer",
+    texte: "Si tu as des troubles digestifs persistants, parles-en à ton médecin avant de supprimer le gluten. Le dépistage de la maladie cœliaque doit se faire tant que tu en manges encore : sans gluten, le résultat peut être faussé.",
+  },
+  {
+    id: "g3", theme: "gluten-lait", titre: "Tester le sans gluten, calmement",
+    texte: "Si tu veux essayer, fais-le de façon simple : retire le gluten pendant quelques semaines, note ton énergie, ta digestion et ton sommeil dans ton journal, puis réintroduis-le et compare. Sans gluten ne veut pas dire sans plaisir : riz, sarrasin, millet, quinoa, pomme de terre, patate douce, châtaigne, légumineuses. Et attention aux produits « sans gluten » industriels, souvent très transformés.",
+    essaye: "Note ton énergie à 14 h et ta digestion du soir pendant tout le test.",
+  },
+  {
+    id: "g4", theme: "gluten-lait", titre: "Lactose, allergie au lait : pas la même chose",
+    texte: "L'intolérance au lactose est un problème de digestion (ballonnements, gaz, inconfort) : ton corps manque de l'enzyme qui digère le sucre du lait. L'allergie aux protéines du lait est une réaction immunitaire, bien différente. Une intolérance au lactose semble plus fréquente chez les personnes qui ont Hashimoto, alors ça vaut la peine d'observer ta digestion.",
+  },
+  {
+    id: "g5", theme: "gluten-lait", titre: "Tous les laitages ne contiennent pas autant de lactose",
+    texte: "Les fromages à pâte dure affinés (parmesan, comté, emmental) en contiennent très peu. Les yaourts sont souvent mieux tolérés que le lait, car leurs ferments digèrent une partie du lactose. Le lait, les fromages frais et les crèmes en contiennent davantage. Tu peux aussi trouver des produits sans lactose, ou des alternatives végétales.",
+  },
+  {
+    id: "g6", theme: "gluten-lait", titre: "Sans laitages, où trouver le calcium ?",
+    texte: "Si tu réduis les laitages, pense aux sources végétales : chou kale, brocoli, graines de sésame et purée de sésame, amandes, tofu au sulfate de calcium, sardines avec les arêtes, eaux minérales riches en calcium. Si tu choisis une boisson végétale, une version enrichie en calcium peut être utile. Au moindre doute, demande conseil à ton médecin ou diététicien.",
+  },
+
+  // ——— Ton intestin
+  {
+    id: "i1", theme: "intestin", titre: "Ton intestin, bien plus qu'un tube",
+    texte: "Ton intestin héberge des milliers de milliards de bactéries (le microbiote) et une grande partie de tes cellules immunitaires. Il communique aussi avec ton cerveau par le nerf vague. C'est pour ça qu'il joue sur la digestion, mais aussi sur l'immunité, l'humeur et l'énergie.",
+  },
+  {
+    id: "i2", theme: "intestin", titre: "Nourrir ton microbiote",
+    texte: "Tes bactéries se nourrissent de fibres. Plus ton alimentation est variée en végétaux (légumes, fruits, légumineuses, céréales complètes, noix, graines, herbes), plus ton microbiote est diversifié. Augmente doucement les fibres : trop vite, elles peuvent causer des ballonnements.",
+    essaye: "Ajoute une nouvelle sorte de végétal à ta semaine : une légumineuse, un légume ou une graine.",
+  },
+  {
+    id: "i3", theme: "intestin", titre: "Les aliments fermentés",
+    texte: "Yaourt nature, kéfir, choucroute crue, kimchi, miso : ils apportent des ferments vivants qui peuvent soutenir ton microbiote. Commence par de petites quantités pour voir comment tu les tolères.",
+  },
+  {
+    id: "i4", theme: "intestin", titre: "Perméabilité intestinale : une piste à garder en tête",
+    texte: "La paroi de ton intestin laisse passer les nutriments et bloque ce qui ne doit pas entrer. Des chercheurs étudient un lien possible entre une paroi plus perméable et certaines maladies auto-immunes. C'est un sujet de recherche encore en débat, et il n'existe pas de test fiable à faire soi-même. Ce qui aide dans tous les cas : une alimentation variée et peu transformée, un bon sommeil, la gestion du stress, et modérer l'alcool.",
+  },
+  {
+    id: "i5", theme: "intestin", titre: "Probiotiques, compléments : demande conseil",
+    texte: "Les compléments (probiotiques, détox, « cures » pour l'intestin) ne conviennent pas à tout le monde et leur efficacité varie. Mieux vaut commencer par l'alimentation, et en parler à ton médecin ou à un professionnel de santé avant de prendre quoi que ce soit.",
+  },
+  {
+    id: "i6", theme: "intestin", titre: "Quand consulter pour tes troubles digestifs",
+    texte: "Parle à ton médecin si tu as du sang dans les selles, une perte de poids inexpliquée, des douleurs fortes ou qui réveillent la nuit, une diarrhée ou une constipation qui dure, ou si ça te gêne au quotidien. Le journal de bord t'aide à décrire précisément ce que tu ressens.",
+  },
+
+  // ——— Vitamines et minéraux
+  {
+    id: "m1", theme: "micro", titre: "Ton traitement et tes repas",
+    texte: "La lévothyroxine s'absorbe mieux à jeun. Le café, le calcium, le fer, certains compléments et le soja peuvent en réduire l'absorption. On conseille souvent de la prendre à jeun, avec de l'eau, puis d'attendre avant de manger ou de boire un café, et d'espacer de plusieurs heures les compléments de calcium ou de fer. Suis toujours les consignes de ton médecin ou de ton pharmacien, c'est eux qui connaissent ton traitement.",
+  },
+  {
+    id: "m2", theme: "micro", titre: "La vitamine D",
+    texte: "Une carence en vitamine D est fréquente, surtout en hiver et chez les personnes avec une maladie auto-immune. Elle peut peser sur la fatigue et les os. Tu en trouves dans les poissons gras, les œufs et un peu au soleil. Pour savoir si tu en manques, il faut une prise de sang : parles-en à ton médecin plutôt que de te supplémenter seule.",
+  },
+  {
+    id: "m3", theme: "micro", titre: "Le magnésium",
+    texte: "Il intervient dans l'énergie, les muscles et le sommeil. Tu en trouves dans les amandes, graines de courge, légumineuses, céréales complètes, chocolat noir, légumes verts. En complément, certaines formes ou doses peuvent causer des troubles digestifs : demande conseil avant d'en prendre.",
+  },
+  {
+    id: "m4", theme: "micro", titre: "Le zinc et le sélénium",
+    texte: "Ces deux minéraux participent au fonctionnement de la thyroïde. Le zinc se trouve dans les graines de courge, les légumineuses, les œufs, la viande, les fruits de mer. Le sélénium dans les noix du Brésil (1 ou 2 par jour suffisent), les poissons, les œufs. Évite les compléments sans avis médical : un excès peut être nocif.",
+  },
+  {
+    id: "m5", theme: "micro", titre: "Les oméga-3",
+    texte: "Ces graisses font partie d'une alimentation anti-inflammatoire. Vise les poissons gras (sardines, maquereau, saumon, hareng) deux fois par semaine. Côté végétal : graines de lin moulues, de chia, noix, huile de colza.",
+  },
+  {
+    id: "m6", theme: "micro", titre: "Le fer",
+    texte: "Une carence en fer est fréquente et peut aggraver la fatigue. Pour le vérifier, il faut une prise de sang (ferritine). Pour bien absorber le fer des aliments, associe-le à de la vitamine C, et évite de prendre en même temps thé, café ou produits laitiers.",
+  },
+  {
+    id: "m7", theme: "micro", titre: "L'iode : ni trop, ni pas assez",
+    texte: "L'iode est indispensable à la thyroïde, mais dans Hashimoto, un excès peut être mal toléré. Les algues (nori, wakamé, kombu) en contiennent beaucoup, parfois à des doses très variables. Pas de complément d'iode ni de grosses quantités d'algues sans l'avis de ton médecin.",
+  },
+
+  // ——— Analyses et suivi médical
+  {
+    id: "an1", theme: "analyses", titre: "« Tout est normal » : que veut dire cette phrase ?",
+    texte: "Un résultat « dans la norme » veut dire qu'il est dans la fourchette de la population. Ça ne dit pas toujours comment toi tu te sens. Si tu as des symptômes malgré des analyses normales, ce n'est pas dans ta tête : dis-le à ton médecin, avec des exemples précis.",
+  },
+  {
+    id: "an2", theme: "analyses", titre: "Les analyses à connaître",
+    texte: "La TSH est le principal examen de suivi du traitement. Les anticorps anti-TPO confirment le côté auto-immun. Selon tes symptômes, ton médecin peut aussi doser le fer (ferritine), la vitamine D, la B12. Ces examens se demandent à ton médecin, c'est lui qui décide de ce qui est utile pour toi.",
+  },
+  {
+    id: "an3", theme: "analyses", titre: "Préparer ton rendez-vous",
+    texte: "Note avant d'y aller : tes symptômes principaux, depuis quand, ce qui les améliore ou les aggrave, tes traitements et compléments, et 2 ou 3 questions. Ton journal de bord est parfait pour ça : tu peux le montrer.",
+    essaye: "Écris tes 3 questions prioritaires avant ton prochain rendez-vous.",
+  },
+  {
+    id: "an4", theme: "analyses", titre: "Ne change jamais ton traitement seule",
+    texte: "Ne modifie pas et n'arrête pas ta lévothyroïde ni aucun autre médicament sans l'avis de ton médecin, même si tu te sens mieux. L'alimentation et le mode de vie accompagnent ton traitement, ils ne le remplacent pas.",
+  },
+
+  // ——— Ce qui peut peser
+  {
+    id: "p1", theme: "pese", titre: "Les produits ultra-transformés",
+    texte: "Plats préparés, biscuits, céréales sucrées, charcuteries, boissons sucrées : ils sont riches en sucres, en graisses de mauvaise qualité et en additifs, et pauvres en fibres. Ils n'ont rien d'interdit, mais plus ils prennent de place dans ton assiette, moins il y en a pour le reste. Regarde la liste d'ingrédients : plus elle est courte, mieux c'est.",
+  },
+  {
+    id: "p2", theme: "pese", titre: "Sucres ajoutés et pics de glycémie",
+    texte: "Après un repas très sucré, la glycémie monte vite puis redescend, avec un coup de fatigue à la clé. Associer le sucré à des fibres, des protéines ou un repas complet atténue l'effet. Pour réduire, fais-le par étapes : moins de sucre dans le thé, des collations faites maison.",
+  },
+  {
+    id: "p3", theme: "pese", titre: "Alcool : à modérer",
+    texte: "L'alcool perturbe le sommeil, fatigue le foie et irrite l'intestin. Si tu en consommes, fais-le occasionnellement et toujours avec de l'eau. Tu remarqueras peut-être l'effet sur ton énergie du lendemain : note-le dans ton journal.",
+  },
+  {
+    id: "p4", theme: "pese", titre: "Brocoli, chou, soja : faut-il les éviter ?",
+    texte: "Les légumes crucifères (brocoli, chou, chou-fleur) contiennent des composés qui peuvent gêner la thyroïde en très grande quantité et crus. Dans une alimentation normale, et surtout cuits, il n'y a pas de raison de s'en priver : leurs fibres et vitamines sont précieuses. Pour le soja, c'est surtout le moment qui compte : évite d'en consommer juste à la prise de ton traitement.",
+  },
+  {
+    id: "p5", theme: "pese", titre: "Quand c'est l'anxiété ou le moral qui pèsent",
+    texte: "Hashimoto peut jouer sur l'humeur : stress, anxiété, irritabilité, moral en baisse. Une thyroïde qui n'est pas bien équilibrée peut y contribuer, d'où l'intérêt d'en parler à ton médecin. Ça ne remplace pas l'aide d'un professionnel. Si tu as des idées noires, appelle le 3114 (numéro national de prévention du suicide, gratuit, 24 h sur 24).",
   },
 ];
