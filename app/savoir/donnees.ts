@@ -55,7 +55,7 @@ export const cartes: Carte[] = [
   },
   {
     id: "a4", theme: "assiette", titre: "Manger dans un ordre précis",
-    texte: "Commence par les légumes ou crudités, puis les protéines, et termine par les féculents, fruits ou chocolat. Les fibres ralentissent l'absorption des sucres et aident à éviter les pics de glycémie, responsables des coups de barre en journée. Si tu mélanges protéines et féculents, ce n'est pas grave : l'essentiel est de commencer par les fibres.",
+    texte: "Commence par les légumes ou crudités, puis les protéines, et termine par les féculents. Les fibres ralentissent l'absorption des sucres et aident à éviter les pics de glycémie, responsables des coups de barre en journée. Si tu mélanges protéines et féculents, ce n'est pas grave : l'essentiel est de commencer par les fibres.",
   },
   {
     id: "a5", theme: "assiette", titre: "Les super-aliments à glisser dans tes plats",
