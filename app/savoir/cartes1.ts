@@ -51,7 +51,17 @@ export const cartes1: Carte[] = [
   {
     "id": "a1",
     "maladies": [
-      "*"
+      "hashimoto",
+      "basedow",
+      "coeliaque",
+      "sopk",
+      "polyarthrite",
+      "lupus",
+      "diabete1",
+      "diabete2",
+      "sii",
+      "crohn",
+      "rectocolite"
     ],
     "theme": "assiette",
     "titre": "L'approche anti-inflammatoire, simplement",
@@ -68,7 +78,8 @@ export const cartes1: Carte[] = [
       "lupus",
       "diabete1",
       "diabete2",
-      "sii"
+      "sii",
+      "cancer"
     ],
     "theme": "assiette",
     "titre": "Un légume vert à chaque assiette",
@@ -142,7 +153,8 @@ export const cartes1: Carte[] = [
       "lupus",
       "diabete1",
       "diabete2",
-      "sii"
+      "sii",
+      "cancer"
     ],
     "theme": "assiette",
     "titre": "Légumineuses et petits poissons gras",
@@ -474,7 +486,17 @@ export const cartes1: Carte[] = [
   {
     "id": "i5",
     "maladies": [
-      "*"
+      "hashimoto",
+      "basedow",
+      "coeliaque",
+      "sopk",
+      "polyarthrite",
+      "lupus",
+      "diabete1",
+      "diabete2",
+      "sii",
+      "crohn",
+      "rectocolite"
     ],
     "theme": "intestin",
     "titre": "Probiotiques, compléments : demande conseil",
@@ -548,7 +570,8 @@ export const cartes1: Carte[] = [
       "lupus",
       "diabete1",
       "diabete2",
-      "sii"
+      "sii",
+      "cancer"
     ],
     "theme": "micro",
     "titre": "Le fer",
@@ -612,7 +635,17 @@ export const cartes1: Carte[] = [
   {
     "id": "p2",
     "maladies": [
-      "*"
+      "hashimoto",
+      "basedow",
+      "coeliaque",
+      "sopk",
+      "polyarthrite",
+      "lupus",
+      "diabete1",
+      "diabete2",
+      "sii",
+      "crohn",
+      "rectocolite"
     ],
     "theme": "pese",
     "titre": "Sucres ajoutés et pics de glycémie",
