@@ -27,6 +27,8 @@ export const maladies: Maladie[] = [
   { id: "diabete1", label: "Diabète de type 1", court: "type 1", groupe: "diabete", disponible: true },
   { id: "diabete2", label: "Diabète de type 2", court: "type 2", groupe: "diabete", disponible: true },
   { id: "sii", label: "Intestin irritable et régime pauvre en FODMAP", disponible: true },
+  { id: "crohn", label: "Maladie de Crohn (MICI)", disponible: true },
+  { id: "rectocolite", label: "Rectocolite hémorragique (MICI)", disponible: true },
 ];
 
 // Groupes : une seule ligne sur « Ma situation », qui ouvre une page pour choisir le détail
@@ -52,5 +54,6 @@ import { cartes2 } from "./cartes2";
 import { cartes3 } from "./cartes3";
 import { cartes4 } from "./cartes4";
 import { cartes5 } from "./cartes5";
+import { cartes6 } from "./cartes6";
 
-export const cartes: Carte[] = [...cartes1, ...cartes2, ...cartes3, ...cartes4, ...cartes5];
+export const cartes: Carte[] = [...cartes1, ...cartes2, ...cartes3, ...cartes4, ...cartes5, ...cartes6];
