@@ -1,7 +1,7 @@
 import { abonneConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
 import Verificateur from "./Verificateur";
-import type { SituationId } from "./aliments";
+import type { SituationId } from "./avis";
 
 export const metadata = { title: "Puis-je manger ça ? – Alliée" };
 
@@ -15,7 +15,7 @@ export default async function Compatibilite() {
     .maybeSingle();
   const pathologies: string[] = profil?.pathologies?.length ? profil.pathologies : ["hashimoto"];
 
-  const disponibles = (["coeliaque", "sii"] as SituationId[]).filter((id) => pathologies.includes(id));
+  const disponibles = (["coeliaque", "sii", "hashimoto", "basedow", "lupus", "polyarthrite"] as SituationId[]).filter((id) => pathologies.includes(id));
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
@@ -35,8 +35,8 @@ export default async function Compatibilite() {
         <div className="mt-8 rounded-2xl border border-sauge/30 bg-white px-5 py-5 leading-relaxed">
           <p className="font-semibold">Pas encore disponible pour ta situation</p>
           <p className="mt-2">
-            Pour l&rsquo;instant, ce vérificateur existe pour la maladie cœliaque et pour l&rsquo;intestin irritable
-            (régime pauvre en FODMAP). Les autres situations arrivent bientôt.
+            Pour l&rsquo;instant, ce vérificateur existe pour la maladie cœliaque, l&rsquo;intestin irritable (régime
+            pauvre en FODMAP), Hashimoto, Basedow, le lupus et la polyarthrite. Les autres situations arrivent bientôt.
           </p>
           <a href="/situation" className="mt-3 inline-block font-semibold text-sauge underline">
             Modifier ma situation
@@ -48,7 +48,9 @@ export default async function Compatibilite() {
         Ce vérificateur est un repère général, pas un avis médical. Les produits industriels changent de recette : lis
         toujours l&rsquo;étiquette. Pour la maladie cœliaque, la contamination croisée (même planche, même poêle) peut
         suffire à te rendre malade. Le régime pauvre en FODMAP est temporaire et se suit avec un diététicien ou un
-        médecin. Les portions indiquées sont approximatives.
+        médecin. Les portions indiquées sont approximatives. Pour Hashimoto, Basedow, le lupus et la polyarthrite, aucun aliment
+        ne soigne la maladie et presque rien n&rsquo;est interdit : ces repères ne remplacent jamais ton traitement.
+        Pour tout ce qui touche à tes médicaments, demande conseil à ton médecin ou à ton pharmacien.
       </p>
     </main>
   );
