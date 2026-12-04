@@ -597,4 +597,53 @@ export const cartes3: Carte[] = [
     "titre": "Les régimes restrictifs : pas pour tout le monde",
     "texte": "Les régimes très restrictifs peuvent faire perdre du muscle et de l'énergie, en particulier si tu es âgée ou fragile. Dans ce cas, la HAS les déconseille. Maintenir ses muscles par l'activité et des protéines à chaque repas est précieux. Fais-toi accompagner pour que ton assiette reste suffisante."
   },
+  {
+    "id": "x-d1",
+    "maladies": [
+      "diabete1",
+      "diabete2"
+    ],
+    "theme": "comprendre",
+    "titre": "Cétoacidose : possible même avec une glycémie « normale »",
+    "texte": "Certains médicaments du diabète de type 2, de la famille des gliflozines (empagliflozine, dapagliflozine, canagliflozine), peuvent provoquer une acidocétose alors que la glycémie n'est pas très haute. Les signes : nausées, vomissements, douleurs au ventre, respiration rapide, grande soif, fatigue intense, haleine fruitée. Va aux urgences même si ta glycémie semble correcte. Une maladie aiguë, un jeûne prolongé, trop d'alcool ou une opération augmentent le risque. Dans le diabète de type 1, demande à ton équipe si tu dois avoir des bandelettes de cétones à la maison. Ne modifie jamais ton traitement toi-même : demande à l'avance à ton médecin quoi faire en cas de maladie ou d'intervention.",
+    "essaye": "Vérifie que tu as des bandelettes de cétones à la maison, ou demande à ton médecin si tu en as besoin."
+  },
+  {
+    "id": "x-d2",
+    "maladies": [
+      "diabete1",
+      "diabete2"
+    ],
+    "theme": "intestin",
+    "titre": "Digestion lente : la gastroparésie",
+    "texte": "Avec le temps, le diabète peut ralentir la vidange de l'estomac : nausées, vomissements, sensation d'être vite rassasiée, ballonnements, glycémies difficiles à prévoir après les repas. Un consensus européen cite le diabète parmi les causes principales. Des repas plus petits, plus fréquents et moins gras sont souvent mieux supportés. Le diagnostic demande un examen, et la prise en charge se fait avec ton équipe, surtout si tu es sous insuline, car l'effet de l'insuline et l'arrivée des glucides peuvent ne plus coïncider."
+  },
+  {
+    "id": "x-d3",
+    "maladies": [
+      "diabete1"
+    ],
+    "theme": "comprendre",
+    "titre": "Quand tu ne sens plus tes hypoglycémies",
+    "texte": "Chez certaines personnes avec un diabète de type 1, surtout après de nombreuses années ou des hypoglycémies répétées, les signes d'alerte (tremblements, sueurs, cœur qui bat vite) deviennent moins nets, voire absents. Le risque d'hypoglycémie sévère augmente. Parles-en à ton équipe : un capteur avec alarmes et la réduction des hypoglycémies répétées peuvent aider à retrouver des signes plus nets. Contrôle-toi plus souvent dans les situations à risque : sport, conduite, nuit."
+  },
+  {
+    "id": "x-d5",
+    "maladies": [
+      "diabete1",
+      "diabete2"
+    ],
+    "theme": "organisation",
+    "titre": "Jeûne (Ramadan, jeûne intermittent) : prépare-le",
+    "texte": "Les recommandations internationales de 2021 (Fédération internationale du diabète et alliance Diabète et Ramadan) rappellent que le jeûne peut exposer à des hypoglycémies, des hyperglycémies et à la déshydratation, selon le type de diabète et le traitement. Parles-en à ton équipe plusieurs semaines avant : ton traitement peut devoir être adapté, et seul ton médecin peut le décider. Les personnes à haut risque peuvent être dispensées de jeûner. Rompre le jeûne en cas de malaise ou de valeur trop basse ou trop haute est une règle de sécurité, pas un manquement."
+  },
+  {
+    "id": "x-d6",
+    "maladies": [
+      "diabete2"
+    ],
+    "theme": "assiette",
+    "titre": "Si tu prends un traitement de type GLP-1",
+    "texte": "Ces traitements réduisent l'appétit et peuvent donner des nausées. Un consensus d'experts note le risque de manger trop peu, de perdre du muscle et de la densité osseuse, et d'avoir des carences. Pour t'aider : de petits repas, des protéines à chaque repas, bien t'hydrater, bouger en renforcement musculaire et ne pas sauter de repas. Signale des vomissements qui durent ou de fortes douleurs au ventre. Ne modifie jamais ton traitement seule."
+  }
 ];
