@@ -1134,4 +1134,60 @@ export const cartes2: Carte[] = [
     "titre": "Perturbateurs endocriniens : réduire sans paniquer",
     "texte": "Certaines substances présentes dans l'environnement (bisphénol A, phtalates) perturbent les hormones. Des études les associent au SOPK, mais les preuves restent limitées : inutile d'avoir peur, quelques gestes suffisent. Évite de chauffer des plats dans du plastique, préfère le verre ou l'inox, cuisine des produits simples, et choisis des cosmétiques avec des listes d'ingrédients courtes."
   },
+  {
+    "id": "x-b1",
+    "maladies": [
+      "basedow"
+    ],
+    "theme": "comprendre",
+    "titre": "La rechute est fréquente : pourquoi le suivi continue",
+    "texte": "Après 12 à 18 mois de médicaments antithyroïdiens, environ la moitié des personnes rechutent. Le risque est plus élevé quand on a moins de 40 ans, quand les hormones étaient très élevées au départ, quand les anticorps sont élevés ou quand le goitre est gros. Prolonger le traitement pendant plusieurs années est possible et réduit les rechutes : c'est une option à discuter avec ton médecin. Rechuter n'est pas un échec.",
+    "essaye": "Note dans ton journal la date de ton dernier bilan et les signes qui te feraient penser à une rechute."
+  },
+  {
+    "id": "x-b2",
+    "maladies": [
+      "basedow"
+    ],
+    "theme": "comprendre",
+    "titre": "Ce qui augmente le risque pour tes yeux",
+    "texte": "Les recommandations européennes sur l'atteinte des yeux citent : le tabac, des hormones thyroïdiennes déréglées (trop ou trop peu), des anticorps anti-récepteur de la TSH élevés, l'iode radioactif et un cholestérol élevé. Tu peux agir sur plusieurs : arrêter de fumer, garder un suivi régulier de ta thyroïde, faire contrôler ton cholestérol avec ton médecin. Consulte vite en cas de vision double, de baisse de vision, de douleur derrière l'œil ou d'œil très rouge : un traitement précoce change l'évolution."
+  },
+  {
+    "id": "x-b4",
+    "maladies": [
+      "basedow"
+    ],
+    "theme": "comprendre",
+    "titre": "Ton cœur quand les hormones sont trop hautes",
+    "texte": "Quand la thyroïde est trop active, le cœur s'emballe et peut parfois devenir irrégulier (fibrillation auriculaire), surtout après 60 ans. Des palpitations irrégulières, un essoufflement, un malaise ou une douleur dans la poitrine demandent un avis rapide. Une faiblesse musculaire brutale des jambes ou des bras, rare mais possible, est une urgence. Un traitement rapide qui contrôle l'hyperthyroïdie protège le cœur."
+  },
+  {
+    "id": "x-b5",
+    "maladies": [
+      "basedow"
+    ],
+    "theme": "analyses",
+    "titre": "Après l'iode radioactif ou la chirurgie",
+    "texte": "Ces deux options suppriment ou détruisent tout ou une grande partie de la thyroïde. Ensuite, la production d'hormones devient souvent insuffisante : un traitement hormonal de remplacement, le plus souvent à vie, est alors nécessaire, avec des prises de sang régulières pour l'ajuster. Ce n'est pas un échec, c'est la suite habituelle. Avec l'iode radioactif, l'atteinte des yeux peut parfois se déclencher ou s'aggraver, surtout chez les fumeuses : ton médecin peut prévoir une protection pour tes yeux si besoin, et t'indique les précautions à prendre (par exemple autour d'une grossesse)."
+  },
+  {
+    "id": "x-k1",
+    "maladies": [
+      "coeliaque"
+    ],
+    "theme": "analyses",
+    "titre": "Pneumocoque : parle de ta vaccination",
+    "texte": "Une analyse regroupant trois grandes bases de données montre un risque un peu plus élevé d'infection à pneumocoque chez les personnes cœliaques hospitalisées (environ 1,7 fois plus). Une explication possible est une rate qui fonctionne moins bien. Certains spécialistes conseillent d'envisager la vaccination, mais aucune stratégie unique n'est encore définie. Demande à ton médecin si le vaccin contre le pneumocoque est adapté à ta situation.",
+    "essaye": "Note la question pour ton prochain rendez-vous."
+  },
+  {
+    "id": "x-k2",
+    "maladies": [
+      "coeliaque"
+    ],
+    "theme": "intestin",
+    "titre": "Encore des symptômes alors que tu manges sans gluten ?",
+    "texte": "D'abord, vérifie avec ton médecin qu'aucun gluten ne se cache dans ton alimentation. Si tout est en ordre, certaines personnes cœliaques gardent des symptômes de type intestin irritable : ballonnements, douleurs, diarrhée. Un essai randomisé chez 70 adultes cœliaques a montré qu'un régime modérément pauvre en FODMAP pendant 4 semaines réduisait ces symptômes, et une revue de 2024 va dans le même sens. Le régime sans gluten reste la base. Si cela te concerne, parles-en à ton médecin et à un diététicien. Tu peux aussi cocher « Intestin irritable » dans « Ma situation » pour voir les cartes FODMAP."
+  }
 ];
