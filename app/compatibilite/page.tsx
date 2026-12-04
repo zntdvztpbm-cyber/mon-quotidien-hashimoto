@@ -15,7 +15,7 @@ export default async function Compatibilite() {
     .maybeSingle();
   const pathologies: string[] = profil?.pathologies?.length ? profil.pathologies : ["hashimoto"];
 
-  const disponibles = (["coeliaque", "sii", "hashimoto", "basedow", "lupus", "polyarthrite"] as SituationId[]).filter((id) => pathologies.includes(id));
+  const disponibles = (["coeliaque", "sii", "hashimoto", "basedow", "lupus", "polyarthrite", "diabete1", "diabete2", "sopk", "crohn", "rectocolite", "cancer"] as SituationId[]).filter((id) => pathologies.includes(id));
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
