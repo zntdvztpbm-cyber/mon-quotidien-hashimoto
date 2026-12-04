@@ -26,6 +26,7 @@ export const maladies: Maladie[] = [
   { id: "lupus", label: "Lupus (lupus érythémateux systémique)", disponible: true },
   { id: "diabete1", label: "Diabète de type 1", court: "type 1", groupe: "diabete", disponible: true },
   { id: "diabete2", label: "Diabète de type 2", court: "type 2", groupe: "diabete", disponible: true },
+  { id: "sii", label: "Intestin irritable et régime pauvre en FODMAP", disponible: true },
 ];
 
 // Groupes : une seule ligne sur « Ma situation », qui ouvre une page pour choisir le détail
@@ -50,5 +51,6 @@ import { cartes1 } from "./cartes1";
 import { cartes2 } from "./cartes2";
 import { cartes3 } from "./cartes3";
 import { cartes4 } from "./cartes4";
+import { cartes5 } from "./cartes5";
 
-export const cartes: Carte[] = [...cartes1, ...cartes2, ...cartes3, ...cartes4];
+export const cartes: Carte[] = [...cartes1, ...cartes2, ...cartes3, ...cartes4, ...cartes5];
