@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { aliments, categories, normaliser, situations, type SituationId, type Verdict } from "./aliments";
+import { aliments, categories, normaliser, situations, type SituationId, type Verdict } from "./avis";
 
 const style: Record<Verdict, { titre: string; icone: string; carte: string; pastille: string }> = {
   v: {
