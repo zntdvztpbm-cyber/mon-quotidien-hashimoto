@@ -1,6 +1,6 @@
 import { abonneConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
-import { cartes, themes, maladies } from "./donnees";
+import { cartes, themes } from "./donnees";
 
 export const metadata = { title: "Le savais-tu ? – Alliée" };
 
@@ -13,7 +13,6 @@ export default async function Savoir() {
     .eq("email", email.toLowerCase())
     .maybeSingle();
   const pathologies: string[] = profil?.pathologies?.length ? profil.pathologies : ["hashimoto"];
-  const nomsMaladies = maladies.filter((m) => pathologies.includes(m.id)).map((m) => m.label);
 
   const visibles = cartes.filter((c) => c.maladies.includes("*") || c.maladies.some((m) => pathologies.includes(m)));
   const themesVisibles = themes.filter((t) => visibles.some((c) => c.theme === t.id));
@@ -21,7 +20,7 @@ export default async function Savoir() {
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
       <a href="/espace" className="text-sm font-semibold text-sauge underline">
-        ← Retour à mon plan
+        ← Retour à mon espace
       </a>
 
       <h1 className="mt-4 font-titre text-3xl font-bold">Le savais-tu ?</h1>
@@ -29,13 +28,14 @@ export default async function Savoir() {
         Ta maladie expliquée simplement, en petites cartes. Prends ce qui te parle, laisse le reste, et va-y doucement.
       </p>
 
-      <p className="mt-4 rounded-2xl bg-white px-5 py-3 leading-relaxed">
-        <span className="font-semibold">Ma situation : </span>
-        {nomsMaladies.join(", ")}{" "}
-        <a href="/situation" className="font-semibold text-terracotta underline">
-          Modifier
+      {pathologies.some((p) => p === "coeliaque" || p === "sii") && (
+        <a
+          href="/compatibilite"
+          className="mt-6 block rounded-2xl border border-sauge bg-white px-5 py-4 font-semibold text-sauge"
+        >
+          Puis-je manger ça ? Vérifie un aliment en un clin d&rsquo;œil →
         </a>
-      </p>
+      )}
 
       <nav aria-label="Thèmes" className="mt-6 flex flex-wrap gap-2">
         {themesVisibles.map((t) => (
