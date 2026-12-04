@@ -10,12 +10,27 @@ import {
 import { gluten } from "./avis-gluten";
 import { lignes } from "./avis-lignes";
 import { notes } from "./avis-notes";
+import { lignes2 } from "./avis2-lignes";
+import { notes2a } from "./avis2-notes-a";
+import { notes2b } from "./avis2-notes-b";
 
 export { categories, normaliser };
 export type { Avis, Verdict };
 
-export type SituationId = "coeliaque" | "sii" | "hashimoto" | "basedow" | "lupus" | "polyarthrite";
-type AutreId = "hashimoto" | "basedow" | "lupus" | "polyarthrite";
+export type SituationId =
+  | "coeliaque"
+  | "sii"
+  | "hashimoto"
+  | "basedow"
+  | "lupus"
+  | "polyarthrite"
+  | "diabete1"
+  | "diabete2"
+  | "sopk"
+  | "crohn"
+  | "rectocolite"
+  | "cancer";
+type AutreId = Exclude<SituationId, "coeliaque" | "sii">;
 export type Aliment = AlimentBase & Record<AutreId, Avis>;
 
 export const situations: { id: SituationId; label: string; aide: string }[] = [
@@ -40,6 +55,36 @@ export const situations: { id: SituationId; label: string; aide: string }[] = [
     label: "Polyarthrite rhumatoïde",
     aide: "Aucun aliment ne guérit la polyarthrite. Vert : bon choix. Orange : à garder en petite quantité. Rouge : à éviter.",
   },
+  {
+    id: "diabete1",
+    label: "Diabète de type 1",
+    aide: "Vert : peu d'effet sur la glycémie ou bon choix. Orange : glucides à compter ou petite quantité. Rouge : fait monter très vite la glycémie (à garder pour resucrer une hypoglycémie ou pour de rares occasions).",
+  },
+  {
+    id: "diabete2",
+    label: "Diabète de type 2",
+    aide: "Vert : peu d'effet sur la glycémie ou bon choix. Orange : glucides à compter ou petite quantité. Rouge : fait monter très vite la glycémie.",
+  },
+  {
+    id: "sopk",
+    label: "SOPK",
+    aide: "Il n'y a pas d'interdit. Vert : bon choix. Orange : petite quantité ou à surveiller. Rouge : fait monter très vite la glycémie.",
+  },
+  {
+    id: "crohn",
+    label: "Maladie de Crohn",
+    aide: "Ces avis valent surtout en rémission. En poussée, ou si ton intestin est rétréci, la note précise quoi adapter. Vert : bon choix. Orange : à adapter ou à limiter.",
+  },
+  {
+    id: "rectocolite",
+    label: "Rectocolite hémorragique",
+    aide: "Ces avis valent surtout en rémission. En poussée, la note précise quoi adapter. Vert : bon choix. Orange : à adapter ou à limiter.",
+  },
+  {
+    id: "cancer",
+    label: "Cancer",
+    aide: "Pendant les traitements, manger assez passe avant tout. Vert : bon choix. Orange : à limiter quand tu manges normalement. Rouge : à éviter autant que possible.",
+  },
 ];
 
 const nouveaux: AlimentBase[] = [
@@ -48,25 +93,39 @@ const nouveaux: AlimentBase[] = [
   { nom: "Sel de table", categorie: "Sauces et condiments", mots: ["sel", "sel iodé", "sel de mer"], coeliaque: ["v", "Naturellement sans gluten."], sii: ["v", "Pauvre en FODMAP."] },
 ];
 
-const table = new Map<string, string[]>();
-for (const l of lignes) {
-  const p = l.split("|");
-  table.set(p[0], p.slice(1));
-}
+const pool2 = [...notes2a, ...notes2b];
 
-function avis(code: string | undefined, suffixe: string): Avis {
+function lire(liste: string[]) {
+  const t = new Map<string, string[]>();
+  for (const l of liste) {
+    const p = l.split("|");
+    t.set(p[0], p.slice(1));
+  }
+  return t;
+}
+const table = lire(lignes);
+const table2 = lire(lignes2);
+
+function avis(code: string | undefined, pool: string[], suffixe: string): Avis {
   if (!code) return ["v", "Rien de particulier à signaler."];
-  return [code[0] as Verdict, notes[Number(code.slice(1))] + suffixe];
+  return [code[0] as Verdict, pool[Number(code.slice(1))] + suffixe];
 }
 
 export const aliments: Aliment[] = [...base, ...nouveaux].map((a) => {
   const c = table.get(a.nom) ?? [];
+  const d = table2.get(a.nom) ?? [];
   const g = gluten[a.nom] ? " Attention si tu évites le gluten : " + gluten[a.nom] + "." : "";
   return {
     ...a,
-    hashimoto: avis(c[0], g),
-    basedow: avis(c[1], g),
-    lupus: avis(c[2], ""),
-    polyarthrite: avis(c[3], ""),
+    hashimoto: avis(c[0], notes, g),
+    basedow: avis(c[1], notes, g),
+    lupus: avis(c[2], notes, ""),
+    polyarthrite: avis(c[3], notes, ""),
+    diabete1: avis(d[0], pool2, ""),
+    diabete2: avis(d[1], pool2, ""),
+    sopk: avis(d[2], pool2, ""),
+    crohn: avis(d[3], pool2, ""),
+    rectocolite: avis(d[4], pool2, ""),
+    cancer: avis(d[5], pool2, ""),
   };
 });
