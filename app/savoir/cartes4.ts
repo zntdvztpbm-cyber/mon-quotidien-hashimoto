@@ -958,4 +958,51 @@ export const cartes4: Carte[] = [
     "titre": "« Guérir le lupus par l'alimentation » : méfiance",
     "texte": "Aucun régime, aucun jus, aucune cure ne guérit le lupus. Si une promesse te dit d'arrêter ton traitement ou de le remplacer par un régime, c'est un danger : la maladie continue d'abîmer tes organes même si tu te sens mieux. L'alimentation est un complément précieux du traitement, jamais un remplaçant."
   },
+  {
+    "id": "x-m2",
+    "maladies": [
+      "polyarthrite",
+      "lupus"
+    ],
+    "theme": "comprendre",
+    "titre": "Yeux secs, bouche sèche",
+    "texte": "Certaines personnes avec une polyarthrite ou un lupus ont les yeux et la bouche secs (syndrome sec, parfois associé à un syndrome de Gougerot-Sjögren). Les larmes artificielles soulagent les yeux. Pour la bouche : boire souvent par petites gorgées, mâcher lentement, et surtout soigner les dents, car la sécheresse favorise les caries. Signale-le à ton médecin : il peut chercher une cause, comme un médicament."
+  },
+  {
+    "id": "x-p1",
+    "maladies": [
+      "polyarthrite"
+    ],
+    "theme": "analyses",
+    "titre": "Toux sèche qui dure ou souffle court",
+    "texte": "La polyarthrite peut toucher les poumons (atteinte interstitielle). Une toux sèche qui dure plusieurs semaines, un essoufflement nouveau à l'effort ou une fatigue inhabituelle à la marche méritent un avis rapide, sans attendre ton prochain rendez-vous. Certains traitements, comme le méthotrexate, peuvent aussi rarement toucher le poumon. N'arrête jamais ton traitement seule : appelle ton rhumatologue."
+  },
+  {
+    "id": "x-l1",
+    "maladies": [
+      "lupus"
+    ],
+    "theme": "comprendre",
+    "titre": "Cheveux qui tombent : en parler tôt",
+    "texte": "La chute de cheveux fait partie des signes possibles du lupus, souvent liée à une poussée. Elle est souvent réversible quand la maladie est bien contrôlée. Mais certaines plaques du cuir chevelu (lupus discoïde) peuvent laisser des cicatrices et une perte définitive : montre-les vite à ton dermatologue. Traiter la maladie est la stratégie la plus efficace."
+  },
+  {
+    "id": "x-l2",
+    "maladies": [
+      "lupus"
+    ],
+    "theme": "organisation",
+    "titre": "Doigts qui blanchissent au froid",
+    "texte": "Le phénomène de Raynaud est fréquent dans le lupus : les doigts blanchissent puis bleuissent au froid ou au stress. Mets des gants dès qu'il fait frais, y compris pour sortir un produit du congélateur, couvre-toi bien, évite le tabac et les changements brusques de température. Consulte si une plaie apparaît au bout d'un doigt ou si la douleur est forte. Ne prends pas de médicament de ta propre initiative."
+  },
+  {
+    "id": "x-l3",
+    "maladies": [
+      "lupus"
+    ],
+    "theme": "fatigue",
+    "titre": "Mémoire et concentration",
+    "texte": "Le brouillard mental est fréquent : fatigue, manque de sommeil, douleur, moral bas, certains traitements ou, plus rarement, une atteinte du système nerveux par le lupus peuvent y contribuer. S'il est nouveau, fort ou gênant, parles-en à ton médecin pour chercher la cause plutôt que de tout mettre sur le compte de la fatigue. Pour t'aider : listes et rappels, tâches difficiles aux meilleures heures de la journée, pauses régulières.",
+    "essaye": "Note quand ta concentration est la meilleure dans la journée."
+  }
 ];
