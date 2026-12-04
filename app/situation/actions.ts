@@ -89,5 +89,5 @@ export async function enregistrerGroupe(donnees: FormData) {
     redirect(`/situation/${groupe}?erreur=2`);
   }
 
-  redirect(`/situation?groupe=${groupe}`);
+  redirect("/savoir");
 }
