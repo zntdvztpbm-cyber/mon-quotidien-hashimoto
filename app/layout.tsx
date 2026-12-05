@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Open_Sans } from "next/font/google";
 import "./globals.css";
+import BarreMenu from "./BarreMenu";
 
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", weight: ["600", "700"] });
 const openSans = Open_Sans({ subsets: ["latin"], variable: "--font-opensans" });
@@ -17,10 +18,15 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport = { viewportFit: "cover" };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${playfair.variable} ${openSans.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <BarreMenu />
+      </body>
     </html>
   );
 }
