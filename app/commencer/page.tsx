@@ -73,6 +73,10 @@ export default function Commencer() {
               </li>
             )}
             <li className="flex justify-between gap-4 py-3">
+              <span>« Puis-je manger ça ? » avec scan de code-barres</span>
+              <span className="text-sm text-brun/60">Verrouillé</span>
+            </li>
+            <li className="flex justify-between gap-4 py-3">
               <span>Ton journal de bord, sans limite</span>
               <span className="text-sm text-brun/60">Verrouillé</span>
             </li>
@@ -83,7 +87,7 @@ export default function Commencer() {
           </ul>
         </section>
 
-               <a
+        <a
           href={`/offre?regime=${rep.regime}`}
           className="mt-8 block rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white"
         >
@@ -131,6 +135,3 @@ export default function Commencer() {
           Retour
         </button>
       )}
-    </main>
-  );
-}
