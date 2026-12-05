@@ -1,1 +1,31 @@
-
+// Produits industriels courants. Chaque ligne : [nom, catégorie, mots de recherche, mots-clés du scanner (regex), codes, FODMAP].
+// Codes (10 chiffres) : gluten(0-2) FODMAP(0-2) sucre(0-3) sel(0-1) charcuterie(0-2) ultra-transformé(0-1) édulcorants(0-1) alcool(0-1) caféine(0-2) féculent raffiné(0-1)
+export const FAMILLES_B: [string, string, string, string, string, string][] = [
+  ["Pâte à tartiner chocolat-noisette", "U", "nutella,pâte à tartiner,crème de marron", "pate a tartiner|nutella|nocciolata|creme de marron|speculoos a tartiner", "1120010000", "lait, noisettes"],
+  ["Beurre de cacahuète et purées d'oléagineux", "U", "beurre de cacahuète,purée d'amande,purée de noisette", "beurre de cacahuete|beurre d arachide|peanut butter|puree (d amande|de noisette|de sesame)|tahin", "1000000000", ""],
+  ["Pâtisseries industrielles fourrées", "U", "donut,beignet,éclair,brownie,moelleux,barquette", "donut|beignet|eclair|religieuse|brownie|moelleux|fondant|barquette|chou a la creme|quatre quarts", "2121010001", "blé, sirops"],
+  ["Meringues, nougats et confiseries de fête", "U", "meringue,nougat,calisson,dragée,pâte d'amande", "meringue|nougat|halva|loukoum|calisson|dragee|praline|marron glace|pate d amande|massepain", "1120010000", "fructose, fruits secs"],
+  ["Fruits au sirop et fruits en conserve", "U", "fruits au sirop,salade de fruits,cocktail de fruits", "fruits? au sirop|(peche|ananas|poire|abricot|cerise).*sirop|cocktail de fruits|salade de fruits|macedoine de fruits", "0120010000", "fruits au sirop"],
+  ["Pâté et rillettes", "P", "pâté,rillettes,terrine,boudin,andouille", "pate (de|en|fin|pur)|rillettes|terrine|boudin|andouille|fromage de tete|mousse de canard|bloc de foie", "1001210000", ""],
+  ["Chorizo, salami et mortadelle", "P", "chorizo,salami,mortadelle,pepperoni,coppa", "chorizo|salami|mortadelle|pepperoni|rosette|coppa|lomo|bresaola|viande des grisons", "0001210000", ""],
+  ["Charcuterie de volaille (dinde, poulet)", "P", "jambon de dinde,dinde fumée,blanc de dinde", "jambon de dinde|dinde fumee|blanc de dinde|jambon de poulet|poulet fume|charcuterie de volaille", "0001110000", ""],
+  ["Thon et poisson en conserve", "P", "thon en conserve,sardines,maquereaux", "thon|sardine|maquereau.*(boite|conserve|huile|sauce)|miettes de thon", "0001000000", ""],
+  ["Steak végétal et substituts de viande", "P", "steak végétal,burger végétal,nuggets végétaux", "(steak|burger|nugget|boulette|galette|saucisse|hache|escalope|filet) (vegetal|vegetale|vegetaux|soja|vegetarien)|substitut de viande|proteine de soja", "1201010000", "légumineuses, oignon, ail"],
+  ["Burger, sandwich et kebab", "P", "burger,sandwich,kebab,panini,croque-monsieur,hot-dog,bagel", "burger|hamburger|sandwich|kebab|panini|croque|hot dog|bagel|tacos", "2211010001", "blé, oignon, sauces"],
+  ["Quiche, tarte salée et feuilletés", "P", "quiche,tarte salée,friand,tourte,flammekueche", "quiche|tarte salee|tourte|feuillete|friand|bouchee a la reine|vol au vent|tarte flambee|flammekueche|pissaladiere", "2201010001", "blé, oignon, ail"],
+  ["Nems, samossas et beignets salés", "P", "nems,samossas,accras,croquettes", "nems?|samoussa|samosa|pakora|bo bun|croquette|rouleaux? de printemps|accras", "2201010001", "blé, oignon, ail"],
+  ["Légumes et légumineuses en conserve", "P", "légumes en conserve,macédoine,ratatouille,haricots en boîte", "(legume|haricot|petits? pois|mais|champignon|carotte|epinard|poireau|betterave|lentille|pois chiche|flageolet|feve).*(conserve|boite|bocal|cuisine|cuisinee)|macedoine|ratatouille", "0101000000", "légumineuses ou oignon ; égoutte et rince"],
+  ["Sauces crème, fromage et béchamel", "S", "béchamel,carbonara,sauce fromage,sauce curry,sauce poivre", "sauce (carbonara|bechamel|fromage|4 fromages|quatre fromages|blanche|alfredo|poivre|champignon|roquefort|bearnaise|hollandaise|curry)|bechamel|carbonara|bearnaise|hollandaise", "1111010000", "lactose, ail, oignon"],
+  ["Sauces froides et barbecue", "S", "vinaigrette,sauce barbecue,sauce burger,sauce tartare,sauce salade", "vinaigrette|sauce (salade|cesar|caesar|burger|tartare|cocktail|aigre douce|barbecue|bbq|samourai|algerienne|andalouse)", "1111010000", "ail, oignon, sirops"],
+  ["Sauces asiatiques et piquantes", "S", "teriyaki,nuoc-mam,sriracha,tabasco,harissa", "teriyaki|nuoc mam|sauce huitre|hoisin|sweet chili|sriracha|sauce piquante|tabasco|harissa|sambal|worcestershire|sauce poisson", "1111010000", "ail, oignon"],
+  ["Pesto et tapenade", "S", "pesto,tapenade", "pesto|tapenade|sauce basilic", "0101000000", "ail"],
+  ["Olives et cornichons", "S", "olives,cornichons,câpres,pickles", "(?<!huile d |huile de )olive|cornichon|capres|pickles", "0001000000", ""],
+  ["Guacamole, tzatziki et trempettes", "P", "guacamole,tzatziki,tarama,dips", "guacamole|tzatziki|trempette|dip|caviar d aubergine|tarama", "0101010000", "ail, oignon, lactose"],
+  ["Boissons gazeuses light ou zéro", "B", "coca zéro,pepsi max,boisson light,soda zéro", "(cola|coca|pepsi|fanta|sprite|schweppes|limonade|soda|boisson|ice tea).*(zero|light|sans sucre|max)|zero sucre|cola light", "0100011000", "édulcorants, polyols"],
+  ["Sirops et boissons à diluer", "B", "sirop,grenadine,diabolo,boisson à diluer", "sirop|grenadine|diabolo|boisson a diluer|concentre de fruits", "0130010000", "fructose, sirops"],
+  ["Nectars, jus multifruits et smoothies", "B", "nectar,jus multifruits,smoothie,jus de raisin,jus de tomate", "nectar|multifruits?|jus de (raisin|fruits|pamplemousse|ananas|tomate|legumes)|smoothie", "0130000000", "fructose"],
+  ["Boissons énergisantes", "B", "red bull,monster,boisson énergisante", "red bull|monster|energy drink|boisson energisante|rockstar|guarana", "0130010020", "sirops, édulcorants"],
+  ["Thé glacé et boissons au thé", "B", "ice tea,thé glacé,lipton", "ice tea|the glace|lipton|nestea|boisson au the", "0130010010", "sirops"],
+  ["Poudre chocolatée et chocolat chaud", "B", "nesquik,ovomaltine,chocolat en poudre,banania", "poudre chocolatee|nesquik|ovomaltine|banania|chocolat en poudre|chocolat instantane|boisson cacaotee|chocolat chaud", "1120010000", "lactose, sirops"],
+  ["Alcools forts, liqueurs et vins pétillants", "B", "whisky,vodka,rhum,gin,champagne,liqueur,cocktail,apéritif", "whisky|vodka|rhum|gin|tequila|cognac|pastis|ricard|liqueur|digestif|cocktail|spritz|aperol|martini|vermouth|porto|champagne|prosecco|mousseux|baileys|malibu", "1100000100", "alcool, sucres"],
+];
