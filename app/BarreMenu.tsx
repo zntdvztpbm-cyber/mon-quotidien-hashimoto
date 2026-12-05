@@ -58,7 +58,8 @@ const ONGLETS = [
 
 export default function BarreMenu() {
   const chemin = usePathname() ?? "";
-  const actif = ONGLETS.find((o) => chemin === o.href || chemin.startsWith(o.href + "/"));
+  const ici = chemin.startsWith("/profil") ? "/espace" : chemin;
+  const actif = ONGLETS.find((o) => ici === o.href || ici.startsWith(o.href + "/"));
   if (!actif) return null;
 
   return (
