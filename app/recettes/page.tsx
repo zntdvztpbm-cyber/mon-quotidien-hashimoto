@@ -62,7 +62,7 @@ export default async function Recettes({ searchParams }: { searchParams: Promise
       </div>
 
       <section className="mt-10">
-        <h2 className="font-titre text-xl font-semibold text-sauge">Tes recettes</h2>
+        <h2 className="font-titre text-xl font-semibold text-sauge">Mes recettes</h2>
         <p className="mt-2 leading-relaxed">
           {choisis.length ? "Les recettes qui respectent tous tes régimes :" : "Choisis ton régime : tu ne verras que les recettes qui te concernent."}
         </p>

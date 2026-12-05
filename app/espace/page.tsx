@@ -35,7 +35,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
       {!abonne && <Bandeau />}
 
       <div className="flex items-center justify-between gap-4">
-        <h1 className="font-titre text-3xl font-bold leading-tight">Ton plan</h1>
+        <h1 className="font-titre text-3xl font-bold leading-tight">Mon plan</h1>
         {abonne ? (
           <form action={deconnecter}>
             <button type="submit" className="text-sm text-sauge underline">
@@ -147,17 +147,17 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
                 <input name="minutes" inputMode="numeric" placeholder="45" required className="mt-2 block w-full rounded-xl border border-sauge/40 bg-white px-3 py-3 text-base" />
               </label>
               <fieldset>
-                <legend className="font-semibold">Intensité</legend>
+                <legend className="font-semibold">Niveau</legend>
                 <div className="mt-2 flex gap-2">
                   {INTENSITES.map((i) => (
-                    <label key={i.id} className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-sauge/40 bg-white px-2 py-3">
+                    <label key={i.id} className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-sauge/40 bg-white px-1 py-3 text-sm">
                       <input type="radio" name="intensite" value={i.id} defaultChecked={i.id === "moderee"} className="h-4 w-4 accent-sauge" />
                       {i.label}
                     </label>
                   ))}
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-brun/70">
-                  Légère : tu peux parler facilement. Modérée : tu parles, mais tu es essoufflée. Intense : difficile de parler.
+                  Débutant : rythme tranquille, tu peux parler facilement. Intermédiaire : tu parles, mais tu es essoufflée. Confirmé : rythme soutenu, difficile de parler.
                 </p>
               </fieldset>
               <button type="submit" className="block w-full rounded-full bg-sauge px-6 py-4 text-lg font-semibold text-white">

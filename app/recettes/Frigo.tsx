@@ -211,7 +211,7 @@ export default function Frigo({ situations, regimes, facteur }: { situations: Si
 
       {recettes.length > 0 && (
         <div className="mt-5" role="status">
-          <p className="font-semibold">Tes recettes avec ces ingrédients :</p>
+          <p className="font-semibold">Mes recettes avec ces ingrédients :</p>
           <ul className="mt-2 grid grid-cols-2 gap-3">
             {recettes.map((x, n) => (
               <li key={x.titre}>
