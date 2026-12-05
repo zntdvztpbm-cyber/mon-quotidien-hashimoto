@@ -9,9 +9,21 @@ import { regles2 } from "./analyse2";
 
 export type { Produit, Resultat, Verdict, Ligne };
 
+// Sépare les phrases « peut contenir des traces de… » (contamination croisée) de la vraie composition.
+function separer(texte: string): { propre: string; traces: string } {
+  const re = /(?:peut|peuvent|pourrait|pourraient) contenir[^.;]*|contient (?:des )?traces[^.;]*|traces? (?:[ée]ventuelles? )?(?:de|d['’])[^.;]*|(?:fabriqu[ée]s?|produits?|pr[ée]par[ée]s?|conditionn[ée]s?)[^.;]{0,25}(?:atelier|usine|ligne)[^.;]*|may contain[^.;]*/gi;
+  const traces: string[] = [];
+  const propre = texte.replace(re, (m) => {
+    traces.push(m);
+    return " ";
+  });
+  return { propre, traces: traces.join(" ") };
+}
+
 export function analyser(p: Produit, situation: string): Resultat {
-  const t = norm(p.ingredients);
-  const connu = p.ingredients.trim().length > 0;
+  const { propre, traces } = separer(p.ingredients);
+  const t = norm(propre);
+  const connu = propre.trim().length > 0;
   const add = p.additifs.map((a) => a.replace("en:", "").toLowerCase());
   const tAdd = " " + add.join(" ") + " ";
   const L: Ligne[] = [];
@@ -20,9 +32,9 @@ export function analyser(p: Produit, situation: string): Resultat {
   const v = (texte: string) => L.push({ v: "v", texte });
 
   const gluten = cherche(t, GLUTEN);
-  if (p.allergenes.includes("en:gluten") && gluten.length === 0) gluten.push("gluten (indiqué comme allergène)");
+  const tagGluten = p.allergenes.includes("en:gluten");
   const sansGluten = p.labels.includes("en:no-gluten");
-  const tracesGluten = p.traces.includes("en:gluten");
+  const tracesGluten = p.traces.includes("en:gluten") || cherche(norm(traces), GLUTEN).length > 0 || (tagGluten && connu && gluten.length === 0);
   const nitrites = cherche(t, NITRITES).length > 0 || /\be249|e250|e251|e252/.test(tAdd);
   const charcut = cherche(t, CHARCUT).length > 0 || nitrites;
   const alcool = cherche(t.replace(/ vinaigre (?:de |d )?\w+ /g, " "), ALCOOL).length > 0;
@@ -35,7 +47,8 @@ export function analyser(p: Produit, situation: string): Resultat {
       if (sansGluten) v("Le produit porte la mention « sans gluten ».");
       else if (gluten.length > 0) r("Contient du gluten : " + liste(gluten) + ".");
       else if (avoine.length > 0) r("Contient de l'avoine : sauf mention « sans gluten », elle est souvent contaminée par le gluten.");
-      else if (tracesGluten) o("Peut contenir des traces de gluten (mention de précaution) : demande conseil à ton médecin ou à ton diététicien.");
+      else if (tagGluten && !connu) o("Cette fiche signale du gluten (ingrédient ou traces), mais je n'ai pas la liste des ingrédients : lis le paquet.");
+      else if (tracesGluten) o("Lis le paquet : ce produit ne contient pas de gluten dans ses ingrédients, mais il peut en contenir des traces (contamination croisée : il est fabriqué dans un atelier qui travaille aussi du gluten). Le risque dépend de ta sensibilité : demande conseil à ton médecin ou à ton diététicien.");
       else if (connu) v("Aucun ingrédient contenant du gluten dans la liste. Cherche quand même la mention « sans gluten » : la contamination croisée n'apparaît pas toujours.");
       break;
     }
