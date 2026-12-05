@@ -32,6 +32,13 @@ export const ACTIVITES: { id: string; label: string; met: number }[] = [
   { id: "autre", label: "Autre activité modérée", met: 4.0 },
 ];
 
+// Intensité de la séance : le MET de l'activité est ajusté (fourchettes du Compendium des activités physiques).
+export const INTENSITES: { id: string; label: string; facteur: number }[] = [
+  { id: "legere", label: "Légère", facteur: 0.75 },
+  { id: "moderee", label: "Modérée", facteur: 1 },
+  { id: "intense", label: "Intense", facteur: 1.3 },
+];
+
 export function age(p: Profil, aujourdhui = new Date()): number | null {
   return p.annee_naissance ? aujourdhui.getFullYear() - p.annee_naissance : null;
 }

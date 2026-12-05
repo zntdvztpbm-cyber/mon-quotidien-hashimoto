@@ -3,6 +3,8 @@ import { clientSupabase } from "@/lib/supabase";
 import { lecteur } from "@/lib/acces";
 import { appliquerParcours, chargerBesoins } from "@/lib/profil";
 import Verrou, { Bandeau } from "../Verrou";
+import { ACTIVITES, INTENSITES } from "@/lib/besoins";
+import { ajouterActivite, retirerActivite } from "./actions";
 
 async function deconnecter() {
   "use server";
@@ -25,7 +27,7 @@ function arrondi(n: number) {
 export default async function Espace({ searchParams }: { searchParams: Promise<{ profil?: string }> }) {
   const { email, abonne, pathologies } = await lecteur();
   if (email) await appliquerParcours(email);
-  const { quotidien, sport, total } = await chargerBesoins(email, pathologies);
+  const { quotidien, sport, total, activites } = await chargerBesoins(email, pathologies);
   const { profil: profilOk } = await searchParams;
 
   return (
@@ -69,7 +71,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
             </p>
             <p className="mt-1 leading-relaxed text-brun/80">
               {arrondi(quotidien)} kcal pour ta journée
-              {sport > 0 ? ` + ${sport} kcal pour ton sport` : ""}. C&rsquo;est une estimation pour garder ton
+              {sport > 0 ? ` + ${sport} kcal pour tes séances du jour` : ""}. C&rsquo;est une estimation pour garder ton
               poids stable, pas un objectif à atteindre au gramme près.
             </p>
             <ul className="mt-3 grid grid-cols-2 gap-2 text-sm">
@@ -93,6 +95,77 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
             </Verrou>
           </>
         )}
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
+        <h2 className="font-titre text-xl font-semibold text-sauge">Mes séances</h2>
+        {activites.length === 0 ? (
+          <p className="mt-3 text-center text-brun/60">Aucune séance aujourd&rsquo;hui</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-sauge/20">
+            {activites.map((x) => {
+              const [type, int] = String(x.type).split("|");
+              const act = ACTIVITES.find((a) => a.id === type);
+              const intensite = INTENSITES.find((i) => i.id === int);
+              return (
+                <li key={x.id} className="flex items-center justify-between gap-3 py-3">
+                  <span>
+                    <span className="block font-semibold">{act?.label ?? type}</span>
+                    <span className="text-sm text-brun/70">
+                      {x.minutes} min{intensite ? `, ${intensite.label.toLowerCase()}` : ""} · {x.kcal} kcal
+                    </span>
+                  </span>
+                  <form action={retirerActivite}>
+                    <input type="hidden" name="id" value={x.id} />
+                    <button type="submit" className="text-sm text-sauge underline">
+                      Retirer
+                    </button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <Verrou actif={!abonne}>
+          <details className="mt-4 rounded-2xl bg-creme">
+            <summary className="flex cursor-pointer list-none items-center justify-center gap-2 rounded-2xl px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+              <span aria-hidden="true" className="text-xl leading-none">+</span> Ajouter une séance / activité
+            </summary>
+            <form action={ajouterActivite} className="space-y-4 px-5 pb-5">
+              <label className="block font-semibold">
+                Activité
+                <select name="type" required className="mt-2 block w-full rounded-xl border border-sauge/40 bg-white px-3 py-3 text-base">
+                  {ACTIVITES.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block font-semibold">
+                Durée (en minutes)
+                <input name="minutes" inputMode="numeric" placeholder="45" required className="mt-2 block w-full rounded-xl border border-sauge/40 bg-white px-3 py-3 text-base" />
+              </label>
+              <fieldset>
+                <legend className="font-semibold">Intensité</legend>
+                <div className="mt-2 flex gap-2">
+                  {INTENSITES.map((i) => (
+                    <label key={i.id} className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-sauge/40 bg-white px-2 py-3">
+                      <input type="radio" name="intensite" value={i.id} defaultChecked={i.id === "moderee"} className="h-4 w-4 accent-sauge" />
+                      {i.label}
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-brun/70">
+                  Légère : tu peux parler facilement. Modérée : tu parles, mais tu es essoufflée. Intense : difficile de parler.
+                </p>
+              </fieldset>
+              <button type="submit" className="block w-full rounded-full bg-sauge px-6 py-4 text-lg font-semibold text-white">
+                Ajouter
+              </button>
+            </form>
+          </details>
+        </Verrou>
       </section>
 
       <p className="mt-6 text-sm leading-relaxed text-brun/70">

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { clientAdmin } from "@/lib/supabase";
 import { abonneConnecte } from "@/lib/acces";
-import { ACTIVITES, NIVEAUX } from "@/lib/besoins";
+import { NIVEAUX } from "@/lib/besoins";
 import { regimes, phasesHashimoto, maladiesChoix } from "../app/donnees";
 
 function nombre(donnees: FormData, nom: string, min: number, max: number): number | null {
@@ -25,9 +25,6 @@ export async function enregistrerProfil(donnees: FormData) {
 
   const maladies = donnees.getAll("maladie").map(String).filter((m) => maladiesChoix.some((x) => x.id === m));
   if (maladies.length === 0) redirect("/profil?erreur=champs");
-  const sportType = ACTIVITES.some((a) => a.id === String(donnees.get("sport_type"))) ? String(donnees.get("sport_type")) : null;
-  const seances = sportType ? nombre(donnees, "sport_seances", 1, 14) : null;
-  const minutes = sportType ? nombre(donnees, "sport_minutes", 5, 300) : null;
 
   const choisis = donnees.getAll("regime").map(String).filter((r) => regimes.some((x) => x.id === r));
   const phase = String(donnees.get("phase") ?? "");
@@ -42,9 +39,9 @@ export async function enregistrerProfil(donnees: FormData) {
       nap,
       regimes: choisis.includes("aucun") ? ["aucun"] : choisis,
       pathologies: maladies,
-      sport_type: sportType && seances && minutes ? sportType : null,
-      sport_seances: sportType && seances && minutes ? Math.round(seances) : null,
-      sport_minutes: sportType && seances && minutes ? Math.round(minutes) : null,
+      sport_type: null,
+      sport_seances: null,
+      sport_minutes: null,
       phase_thyroide: maladies.includes("hashimoto") && phasesHashimoto.some((p) => p.id === phase) ? phase : null,
       consentement_profil_le: new Date().toISOString(),
     })

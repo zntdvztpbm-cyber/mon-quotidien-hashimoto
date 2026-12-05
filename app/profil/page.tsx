@@ -1,6 +1,6 @@
 import { abonneConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
-import { ACTIVITES, NIVEAUX } from "@/lib/besoins";
+import { NIVEAUX } from "@/lib/besoins";
 import { regimes, phasesHashimoto, maladiesChoix } from "../app/donnees";
 import { enregistrerProfil } from "./actions";
 
@@ -20,7 +20,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
 
   const { data } = await clientAdmin()
     .from("abonnes")
-    .select("pathologies, sexe, annee_naissance, taille_cm, poids_kg, nap, regimes, phase_thyroide, sport_type, sport_seances, sport_minutes")
+    .select("pathologies, sexe, annee_naissance, taille_cm, poids_kg, nap, regimes, phase_thyroide")
     .eq("email", email)
     .maybeSingle();
   const p = data ?? null;
@@ -76,7 +76,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
 
         <fieldset>
           <legend className="text-lg font-semibold">Ton activité au quotidien, sans compter le sport</legend>
-          <p className="text-sm text-brun/70">Ton sport s’indique juste en dessous.</p>
+          <p className="text-sm text-brun/70">Tes séances de sport s’ajoutent chaque jour dans « Mes séances », sur ton plan.</p>
           <div className="mt-2 space-y-3">
             {NIVEAUX.map((n) => (
               <label key={n.valeur} className="flex cursor-pointer items-start gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-4">
@@ -87,29 +87,6 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
                 </span>
               </label>
             ))}
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend className="text-lg font-semibold">Ton sport</legend>
-          <p className="text-sm text-brun/70">Le sport que tu pratiques en général. Laisse « Pas de sport » si tu n’en fais pas.</p>
-          <select name="sport_type" defaultValue={p?.sport_type ?? ""} className={champ}>
-            <option value="">Pas de sport</option>
-            {ACTIVITES.filter((a) => a.id !== "menage").map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.label}
-              </option>
-            ))}
-          </select>
-          <div className="mt-3 flex gap-3">
-            <label className="flex-1 text-base font-semibold">
-              Séances par semaine
-              <input name="sport_seances" inputMode="numeric" placeholder="2" defaultValue={p?.sport_seances ?? ""} className={champ} />
-            </label>
-            <label className="flex-1 text-base font-semibold">
-              Minutes par séance
-              <input name="sport_minutes" inputMode="numeric" placeholder="45" defaultValue={p?.sport_minutes ?? ""} className={champ} />
-            </label>
           </div>
         </fieldset>
 
