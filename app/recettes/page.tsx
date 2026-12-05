@@ -6,6 +6,7 @@ import type { SituationId } from "../compatibilite/avis";
 import { regimes, recettesPour } from "../app/donnees";
 import { ajouterActivite, retirerActivite } from "../espace/actions";
 import Verrou, { Bandeau } from "../Verrou";
+import Frigo from "./Frigo";
 
 export const metadata = { title: "Recettes – Alliée" };
 
@@ -30,6 +31,13 @@ export default async function Recettes({ searchParams }: { searchParams: Promise
         <h2 className="font-titre text-xl font-semibold text-sauge">Puis-je manger ça ?</h2>
         <Verrou actif={!abonne}>
           <Verificateur disponibles={disponibles.length ? disponibles : ["hashimoto"]} />
+        </Verrou>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="font-titre text-xl font-semibold text-sauge">Que manger avec ce que j&rsquo;ai ?</h2>
+        <Verrou actif={!abonne}>
+          <Frigo situations={disponibles.length ? disponibles : ["hashimoto"]} regimes={choisis} facteur={facteur} />
         </Verrou>
       </section>
 
