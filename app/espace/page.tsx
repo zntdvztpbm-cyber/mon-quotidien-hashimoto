@@ -127,7 +127,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
           </ul>
         )}
         <Verrou actif={!abonne}>
-          <details className="mt-4 rounded-2xl bg-creme">
+          <details key={`ajout-${activites.length}`} className="mt-4 rounded-2xl bg-creme">
             <summary className="flex cursor-pointer list-none items-center justify-center gap-2 rounded-2xl px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
               <span aria-hidden="true" className="text-xl leading-none">+</span> Ajouter une séance / activité
             </summary>

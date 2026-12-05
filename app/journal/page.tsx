@@ -46,7 +46,7 @@ function anneeValide(a: unknown): a is string {
 export default async function Journal({
   searchParams,
 }: {
-  searchParams: Promise<{ jour?: string; annee?: string }>;
+  searchParams: Promise<{ jour?: string; annee?: string; calendrier?: string }>;
 }) {
   const { email, abonne, consentement } = await lecteur();
 
@@ -146,17 +146,60 @@ export default async function Journal({
     timeZone: "UTC",
   });
   const estAujourdhui = jourChoisi === aujourdhui;
+  const decaler = (j: string, n: number) => new Date(Date.parse(`${j}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  const veille = decaler(jourChoisi, -1);
+  const lendemain = decaler(jourChoisi, 1);
 
   return (
     <main className="mx-auto max-w-3xl px-6 pb-16 pt-10">
       {!abonne && <Bandeau />}
-      <h1 className="font-titre text-3xl font-bold leading-tight">Ton journal de bord</h1>
+      <div className="mx-auto max-w-xl">
+        <h1 className="font-titre text-3xl font-bold leading-tight">Mon journal de bord</h1>
 
-      <section aria-label="Calendrier de l’année" className="mt-6 rounded-2xl border border-sauge/30 bg-white p-4">
+        <nav aria-label="Changer de jour" className="mt-5 flex items-center justify-between gap-2">
+          <a
+            href={`/journal?jour=${veille}`}
+            aria-label="Jour précédent"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-sauge/40 bg-white text-2xl text-sauge"
+          >
+            ‹
+          </a>
+          <div className="text-center">
+            <p className="font-titre text-xl font-semibold leading-tight text-sauge">{estAujourdhui ? "Aujourd’hui" : dateLongue.charAt(0).toUpperCase() + dateLongue.slice(1)}</p>
+            {estAujourdhui && <p className="text-sm text-brun/70">{dateLongue.charAt(0).toUpperCase() + dateLongue.slice(1)}</p>}
+          </div>
+          {estAujourdhui ? (
+            <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-brun/10 text-2xl text-brun/20">
+              ›
+            </span>
+          ) : (
+            <a
+              href={`/journal?jour=${lendemain}`}
+              aria-label="Jour suivant"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-sauge/40 bg-white text-2xl text-sauge"
+            >
+              ›
+            </a>
+          )}
+        </nav>
+        <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-semibold">
+          <a href={params.calendrier ? `/journal?jour=${jourChoisi}` : `/journal?jour=${jourChoisi}&calendrier=1#calendrier`} className="text-sauge underline">
+            {params.calendrier ? "Fermer le calendrier" : "Ouvrir le calendrier"}
+          </a>
+          {!estAujourdhui && (
+            <a href="/journal" className="text-terracotta underline">
+              Revenir à aujourd’hui
+            </a>
+          )}
+        </div>
+      </div>
+
+      {params.calendrier && (
+      <section id="calendrier" aria-label="Calendrier de l’année" className="mt-6 scroll-mt-4 rounded-2xl border border-sauge/30 bg-white p-4">
         <div className="flex items-center justify-between">
           {annee > ANNEE_MIN ? (
             <a
-              href={`/journal?annee=${annee - 1}&jour=${jourChoisi}`}
+              href={`/journal?annee=${annee - 1}&jour=${jourChoisi}&calendrier=1#calendrier`}
               aria-label="Année précédente"
               className="rounded-full px-4 py-2 text-xl text-sauge"
             >
@@ -168,7 +211,7 @@ export default async function Journal({
           <p className="font-titre text-2xl font-semibold">{annee}</p>
           {annee < ANNEE_MAX ? (
             <a
-              href={`/journal?annee=${annee + 1}&jour=${jourChoisi}`}
+              href={`/journal?annee=${annee + 1}&jour=${jourChoisi}&calendrier=1#calendrier`}
               aria-label="Année suivante"
               className="rounded-full px-4 py-2 text-xl text-sauge"
             >
@@ -217,7 +260,7 @@ export default async function Journal({
                         {n}
                       </div>
                     ) : (
-                      <a key={cle} href={`/journal?annee=${annee}&jour=${cle}#jour`} className={classes}>
+                      <a key={cle} href={`/journal?annee=${annee}&jour=${cle}`} className={classes}>
                         {n}
                       </a>
                     );
@@ -249,23 +292,13 @@ export default async function Journal({
           )}
         </p>
       </section>
+      )}
 
       <div className="mx-auto max-w-xl">
-        <h2 id="jour" className="mt-10 scroll-mt-6 font-titre text-2xl font-semibold capitalize text-sauge">
-          {dateLongue}
-        </h2>
-        <p className="mt-2 leading-relaxed">
+        <p className="mt-6 leading-relaxed">
           {estAujourdhui ? "Aujourd’hui, en 30 secondes." : "Tu consultes ou complètes une journée passée."}{" "}
           {ligne ? "Tu peux modifier ce que tu as noté." : "Rien de noté pour ce jour pour le moment."}
         </p>
-        {!estAujourdhui && (
-          <p className="mt-2">
-            <a href="/journal#jour" className="font-semibold text-terracotta underline">
-              Revenir à aujourd’hui
-            </a>
-          </p>
-        )}
-
         <Verrou actif={!abonne}>
           <FormulaireJournal key={jourChoisi} jour={jourChoisi} valeurs={valeurs} />
         </Verrou>
