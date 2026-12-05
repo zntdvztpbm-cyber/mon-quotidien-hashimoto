@@ -34,6 +34,7 @@ export const INGREDIENTS: Ingredient[] = [
   { id: "semoule", label: "Semoule", ref: "Semoule et couscous", groupe: "feculent", grammes: 150, unite: "g cuite", tags: [] },
   { id: "pdt", label: "Pommes de terre", ref: "Pomme de terre", groupe: "feculent", grammes: 200, tags: [] },
   { id: "patate-douce", label: "Patate douce", ref: "Patate douce", groupe: "feculent", grammes: 200, tags: [] },
+  { id: "polenta", label: "Polenta", ref: "Maïs et polenta", groupe: "feculent", grammes: 150, unite: "g cuite", tags: [] },
   { id: "pain", label: "Pain", ref: "Pain de blé", groupe: "feculent", grammes: 60, tags: [] },
 
   { id: "courgette", label: "Courgette", ref: "Courgette", groupe: "legume", grammes: 150, tags: [] },
@@ -49,6 +50,8 @@ export const INGREDIENTS: Ingredient[] = [
   { id: "chou-fleur", label: "Chou-fleur", ref: "Chou-fleur", groupe: "legume", grammes: 150, tags: ["vitc"] },
   { id: "poireau", label: "Poireau", ref: "Poireau", groupe: "legume", grammes: 150, tags: [] },
   { id: "concombre", label: "Concombre", ref: "Concombre", groupe: "legume", grammes: 120, tags: [] },
+  { id: "mais-doux", label: "Maïs", ref: "Maïs doux", groupe: "legume", grammes: 80, tags: [] },
+  { id: "petits-pois", label: "Petits pois", ref: "Petits pois", groupe: "legume", grammes: 120, tags: [] },
   { id: "potiron", label: "Potiron ou butternut", ref: "Potiron et butternut", groupe: "legume", grammes: 150, tags: [] },
 
   { id: "pomme", label: "Pomme", ref: "Pomme", groupe: "fruit", grammes: 1, unite: "pomme", tags: [] },
@@ -130,4 +133,6 @@ export const SYNONYMES: Record<string, string> = {
   sel: "sel", poivre: "poivre", curry: "epices-curry", curcuma: "epices-curry", paprika: "paprika", cumin: "paprika", piment: "paprika",
   gingembre: "gingembre", persil: "herbes", basilic: "herbes", coriandre: "herbes", ciboulette: "herbes", thym: "herbes", romarin: "herbes", menthe: "herbes",
   "herbes de provence": "herbes", farine: "farine",
+  mais: "mais-doux", "mais doux": "mais-doux", "grains de mais": "mais-doux", "mais en conserve": "mais-doux", "mais en boite": "mais-doux",
+  polenta: "polenta", "farine de mais": "polenta", "petit pois": "petits-pois", "petits pois": "petits-pois",
 };
