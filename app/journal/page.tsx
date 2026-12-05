@@ -156,6 +156,7 @@ export default async function Journal({
       <div className="mx-auto max-w-xl">
         <h1 className="font-titre text-3xl font-bold leading-tight">Mon journal de bord</h1>
 
+        {!params.calendrier && (
         <nav aria-label="Changer de jour" className="mt-5 flex items-center justify-between gap-2">
           <a
             href={`/journal?jour=${veille}`}
@@ -182,11 +183,12 @@ export default async function Journal({
             </a>
           )}
         </nav>
+        )}
         <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-semibold">
-          <a href={params.calendrier ? `/journal?jour=${jourChoisi}` : `/journal?jour=${jourChoisi}&calendrier=1#calendrier`} className="text-sauge underline">
-            {params.calendrier ? "Fermer le calendrier" : "Ouvrir le calendrier"}
+          <a href={params.calendrier ? `/journal?jour=${jourChoisi}` : `/journal?jour=${jourChoisi}&calendrier=1`} className="text-sauge underline">
+            {params.calendrier ? "← Retour à ma journée" : "Ouvrir le calendrier"}
           </a>
-          {!estAujourdhui && (
+          {!estAujourdhui && !params.calendrier && (
             <a href="/journal" className="text-terracotta underline">
               Revenir à aujourd’hui
             </a>
@@ -199,7 +201,7 @@ export default async function Journal({
         <div className="flex items-center justify-between">
           {annee > ANNEE_MIN ? (
             <a
-              href={`/journal?annee=${annee - 1}&jour=${jourChoisi}&calendrier=1#calendrier`}
+              href={`/journal?annee=${annee - 1}&jour=${jourChoisi}&calendrier=1`}
               aria-label="Année précédente"
               className="rounded-full px-4 py-2 text-xl text-sauge"
             >
@@ -211,7 +213,7 @@ export default async function Journal({
           <p className="font-titre text-2xl font-semibold">{annee}</p>
           {annee < ANNEE_MAX ? (
             <a
-              href={`/journal?annee=${annee + 1}&jour=${jourChoisi}&calendrier=1#calendrier`}
+              href={`/journal?annee=${annee + 1}&jour=${jourChoisi}&calendrier=1`}
               aria-label="Année suivante"
               className="rounded-full px-4 py-2 text-xl text-sauge"
             >
@@ -294,6 +296,7 @@ export default async function Journal({
       </section>
       )}
 
+      {!params.calendrier && (
       <div className="mx-auto max-w-xl">
         <p className="mt-6 leading-relaxed">
           {estAujourdhui ? "Aujourd’hui, en 30 secondes." : "Tu consultes ou complètes une journée passée."}{" "}
@@ -389,6 +392,7 @@ export default async function Journal({
         </p>
         <p className="mt-6 text-sm leading-relaxed text-brun/70">Ce contenu ne remplace pas le suivi de ton médecin.</p>
       </div>
+      )}
     </main>
   );
 }
