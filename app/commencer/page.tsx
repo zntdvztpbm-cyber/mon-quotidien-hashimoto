@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { regimes, gGenes, besoins, recettes } from "../app/donnees";
-import type { Regime } from "../app/donnees";
+import { maladiesChoix, regimes, gGenes, besoins, recettesPour } from "../app/donnees";
 
-type Reponses = { regime?: string; gene?: string; besoin?: string };
+type Reponses = { maladie?: string; regime?: string; gene?: string; besoin?: string };
 
 const questions = [
+  { cle: "maladie" as const, titre: "Quelle est ta situation ?", options: maladiesChoix.map((m) => ({ id: m.id, label: m.label })) },
   { cle: "regime" as const, titre: "As-tu un régime alimentaire spécifique ?", options: regimes.map((r) => ({ id: r.id as string, label: r.label })) },
   { cle: "gene" as const, titre: "Qu’est-ce qui te pèse le plus au quotidien ?", options: gGenes.map((g) => ({ id: g.id, label: g.label })) },
   { cle: "besoin" as const, titre: "De quoi aurais-tu le plus besoin ?", options: besoins.map((b) => ({ id: b.id, label: b.label })) },
@@ -15,6 +15,7 @@ const questions = [
 export default function Commencer() {
   const [etape, setEtape] = useState(0);
   const [rep, setRep] = useState<Reponses>({});
+  const total = questions.length;
 
   function choisir(id: string) {
     const suivant: Reponses = { ...rep };
@@ -23,12 +24,13 @@ export default function Commencer() {
     setEtape(etape + 1);
   }
 
+  const maladie = maladiesChoix.find((m) => m.id === rep.maladie);
   const regime = regimes.find((r) => r.id === rep.regime);
   const gene = gGenes.find((g) => g.id === rep.gene);
   const besoin = besoins.find((b) => b.id === rep.besoin);
 
-  if (etape === 3 && regime && gene && besoin) {
-    const compatibles = recettes.filter((r) => rep.regime === "aucun" || r.tags.includes(rep.regime as Regime));
+  if (etape === total && maladie && regime && gene && besoin) {
+    const compatibles = recettesPour(rep.regime, rep.maladie);
     const offerte = compatibles[0];
     const autres = compatibles.length - 1;
 
@@ -36,8 +38,8 @@ export default function Commencer() {
       <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
         <h1 className="font-titre text-3xl font-bold leading-tight">Voilà ton plan, prêt.</h1>
         <p className="mt-4 text-lg leading-relaxed">
-          Voilà ce que je retiens : {regime.phrase}, ce qui te pèse le plus, c’est {gene.phrase}, et tu aimerais{" "}
-          {besoin.phrase}.
+          Voilà ce que je retiens : {maladie.phrase}, {regime.phrase}, ce qui te pèse le plus, c’est {gene.phrase}, et tu
+          aimerais {besoin.phrase}.
         </p>
 
         <section className="mt-8 border-y border-sauge/30 py-6">
@@ -88,7 +90,7 @@ export default function Commencer() {
         </section>
 
         <a
-          href={`/offre?regime=${rep.regime}`}
+          href={`/offre?regime=${rep.regime}&maladie=${rep.maladie}`}
           className="mt-8 block rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white"
         >
           Voir l’accès complet
@@ -107,13 +109,15 @@ export default function Commencer() {
     );
   }
 
-  const q = questions[Math.min(etape, 2)];
+  const q = questions[Math.min(etape, total - 1)];
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
-      <p className="text-sm">Question {etape + 1} sur 3</p>
+      <p className="text-sm">
+        Question {etape + 1} sur {total}
+      </p>
       <div className="mt-2 h-2 rounded-full bg-sauge/20">
-        <div className="h-2 rounded-full bg-sauge" style={{ width: `${((etape + 1) / 3) * 100}%` }} />
+        <div className="h-2 rounded-full bg-sauge" style={{ width: `${((etape + 1) / total) * 100}%` }} />
       </div>
 
       <h1 className="mt-8 font-titre text-3xl font-bold leading-tight">{q.titre}</h1>
@@ -135,3 +139,6 @@ export default function Commencer() {
           Retour
         </button>
       )}
+    </main>
+  );
+}
