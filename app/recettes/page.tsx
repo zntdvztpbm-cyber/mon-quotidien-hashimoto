@@ -22,8 +22,7 @@ export default async function Recettes({ searchParams }: { searchParams: Promise
   const enregistres = (profil.regimes ?? []).filter((r) => r !== "aucun");
   const proposes = enregistres.length ? regimes.filter((r) => enregistres.includes(r.id)) : (profil.regimes ?? []).includes("aucun") ? [] : regimes;
   const choisis = regime ? regime.split(",").filter((r) => !enregistres.length || enregistres.includes(r)) : enregistres;
-  const maladie = pathologies.includes("coeliaque") ? "coeliaque" : pathologies.includes("sii") ? "sii" : undefined;
-  const liste = recettesPour(choisis, maladie);
+  const liste = recettesPour(choisis, pathologies);
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">

@@ -2,10 +2,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { analyser } from "./analyse";
+import { croiserProduit } from "./croiser";
 import { cartes, icones, lancer, titres } from "./scanner-outils";
 
-export default function Scanner({ situation }) {
+export default function Scanner({ situations }) {
   const [ouvert, setOuvert] = useState(false);
   const [produit, setProduit] = useState(null);
   const [erreur, setErreur] = useState("");
@@ -32,6 +32,7 @@ export default function Scanner({ situation }) {
         const p = j.produit;
         setProduit({
           nom: p.product_name_fr || p.product_name || "Produit sans nom",
+          typeNom: [p.product_name_fr, p.product_name, p.generic_name_fr].filter(Boolean).join(" "),
           marque: p.brands || "",
           image: p.image_front_small_url || "",
           ingredients: p.ingredients_text_fr || p.ingredients_text || "",
@@ -77,12 +78,12 @@ export default function Scanner({ situation }) {
     };
   }, [ouvert]);
 
-  const res = produit ? analyser(produit, situation) : null;
+  const res = produit ? croiserProduit(produit, situations) : null;
 
   return (
     <section className="mt-6 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
       <h2 className="font-titre text-xl font-semibold text-sauge">Scanner un produit</h2>
-      <p className="mt-1 leading-relaxed">Scanne le code-barres : je regarde les ingrédients pour ta situation.</p>
+      <p className="mt-1 leading-relaxed">Scanne le code-barres : je regarde les ingrédients pour toutes tes maladies à la fois.</p>
       <button
         onClick={() => setOuvert(true)}
         className="mt-3 block w-full rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white"

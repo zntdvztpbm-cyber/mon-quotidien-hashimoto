@@ -160,7 +160,7 @@ export default function Commencer() {
 
   if (profilFait && maladie && regs.length && genes.length && besoinsChoisis.length) {
     const idsRegimes = regs.map((r) => r.id);
-    const compatibles = recettesPour(idsRegimes, rep.maladie?.includes("coeliaque") ? "coeliaque" : rep.maladie?.includes("sii") ? "sii" : maladie.id);
+    const compatibles = recettesPour(idsRegimes, rep.maladie ?? []);
     const offerte = compatibles[0];
     const autres = compatibles.length - 1;
     const sansRegime = idsRegimes.includes("aucun");

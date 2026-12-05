@@ -38,12 +38,13 @@ export const recettes: Recette[] = [
 
 // Recettes compatibles avec TOUS les régimes cochés et la maladie choisie
 // (cœliaque : sans gluten seulement ; intestin irritable : sans oignon, ail ni lentilles).
-export function recettesPour(regimes?: string | string[], maladie?: string): Recette[] {
+export function recettesPour(regimes?: string | string[], maladie?: string | string[]): Recette[] {
+  const maladies = Array.isArray(maladie) ? maladie : maladie ? [maladie] : [];
   const liste = (Array.isArray(regimes) ? regimes : regimes ? regimes.split(",") : []).filter((r) => r && r !== "aucun");
   return recettes.filter((r) => {
     if (liste.some((x) => !r.tags.includes(x as Regime))) return false;
-    if (maladie === "coeliaque" && !r.tags.includes("sans-gluten")) return false;
-    if ((maladie === "sii" || liste.includes("sans-fodmap")) && r.ingredients.some((i) => /oignon|ail |ail$|lentilles/i.test(i))) return false;
+    if (maladies.includes("coeliaque") && !r.tags.includes("sans-gluten")) return false;
+    if ((maladies.includes("sii") || liste.includes("sans-fodmap")) && r.ingredients.some((i) => /oignon|ail |ail$|lentilles/i.test(i))) return false;
     return true;
   });
 }

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { aliments, normaliser, situations, type SituationId, type Verdict } from "./avis";
 import { trouver } from "./approx";
 import Scanner from "./Scanner";
+import { NOMS_COURTS, pire } from "./croiser";
 const style: Record<Verdict, { titre: string; icone: string; carte: string; pastille: string }> = {
   v: {
     titre: "Compatible",
@@ -26,10 +27,10 @@ const style: Record<Verdict, { titre: string; icone: string; carte: string; past
 };
 
 export default function Verificateur({ disponibles }: { disponibles: SituationId[] }) {
-  const [situation, setSituation] = useState<SituationId>(disponibles[0]);
   const [recherche, setRecherche] = useState("");
 
-  const info = situations.find((s) => s.id === situation)!;
+  const info = situations.find((s) => s.id === disponibles[0])!;
+  const plusieurs = disponibles.length > 1;
 
   const { resultats, approx } = useMemo(() => {
     const q = normaliser(recherche);
@@ -40,34 +41,18 @@ export default function Verificateur({ disponibles }: { disponibles: SituationId
       .sort((x, y) => x.nom.localeCompare(y.nom, "fr"));
     if (exact.length > 0) return { resultats: exact, approx: false };
     return { resultats: trouver(base, recherche).slice(0, 5), approx: true };
-  }, [recherche]);
+  }, [recherche, disponibles]);
 
   return (
     <div className="mt-6">
-      {disponibles.length > 1 && (
-        <div role="tablist" aria-label="Ma situation" className="flex flex-wrap gap-2">
-          {disponibles.map((id) => {
-            const s = situations.find((x) => x.id === id)!;
-            const actif = id === situation;
-            return (
-              <button
-                key={id}
-                role="tab"
-                aria-selected={actif}
-                onClick={() => setSituation(id)}
-                className={`rounded-full border px-4 py-3 text-base font-semibold ${
-                  actif ? "border-sauge bg-sauge text-white" : "border-sauge text-sauge"
-                }`}
-              >
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-      {disponibles.length === 1 && <p className="text-lg font-semibold text-sauge">{info.label}</p>}
-
-      <p className="mt-3 text-sm leading-relaxed text-brun/80">{info.aide}</p>
+      <p className="text-sm font-semibold text-sauge">
+        {plusieurs ? `Avis croisé pour : ${disponibles.map((d) => NOMS_COURTS[d] ?? d).join(" + ")}` : info.label}
+      </p>
+      <p className="mt-2 text-sm leading-relaxed text-brun/80">
+        {plusieurs
+          ? "Je retiens l’avis le plus prudent de tes maladies. Vert : compatible avec toutes. Orange : à vérifier ou en petite quantité pour au moins une. Rouge : à éviter pour au moins une."
+          : info.aide}
+      </p>
       <label htmlFor="recherche" className="mt-5 block font-semibold">
         Quel aliment veux-tu vérifier ?
       </label>
@@ -94,8 +79,13 @@ export default function Verificateur({ disponibles }: { disponibles: SituationId
 
       <ul className="mt-2 space-y-3">
         {resultats.map((a) => {
-          const [v, note] = a[situation];
+          const avis = disponibles.map((d) => ({ d, v: a[d][0], note: a[d][1] }));
+          const v = pire(avis.map((x) => x.v));
           const st = style[v];
+          // Plusieurs maladies : on montre d'abord ce qui pose question, puis le reste.
+          const notes = plusieurs
+            ? [...avis].sort((x, y) => "rov".indexOf(x.v) - "rov".indexOf(y.v)).map((x) => ({ v: x.v, texte: `${NOMS_COURTS[x.d] ?? x.d} : ${x.note}` }))
+            : [{ v, texte: avis[0].note }];
           return (
             <li key={a.nom} className={`rounded-2xl border px-5 py-4 ${st.carte}`}>
               <div className="flex items-start justify-between gap-3">
@@ -108,7 +98,12 @@ export default function Verificateur({ disponibles }: { disponibles: SituationId
                   {st.titre}
                 </span>
               </div>
-              <p className="mt-2 leading-relaxed">{note}</p>
+              {notes.map((n) => (
+                <p key={n.texte} className="mt-2 leading-relaxed">
+                  {plusieurs && <span aria-hidden="true" className={`mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle ${n.v === "r" ? "bg-red-600" : n.v === "o" ? "bg-amber-500" : "bg-green-600"}`} />}
+                  {n.texte}
+                </p>
+              ))}
             </li>
           );
         })}
@@ -120,7 +115,7 @@ export default function Verificateur({ disponibles }: { disponibles: SituationId
         )}
       </ul>
 
-      <Scanner situation={situation} />
+      <Scanner situations={disponibles} />
     </div>
   );
 }

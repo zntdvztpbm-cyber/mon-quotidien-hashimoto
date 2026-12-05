@@ -4,7 +4,7 @@ export async function GET(req: Request) {
   const code = new URL(req.url).searchParams.get("code") ?? "";
   if (!/^\d{8,14}$/.test(code)) return NextResponse.json({ erreur: "code" }, { status: 400 });
   const champs =
-    "product_name,product_name_fr,brands,ingredients_text_fr,ingredients_text,allergens_tags,traces_tags,additives_tags,labels_tags,nova_group,nutriments,image_front_small_url";
+    "product_name,product_name_fr,generic_name_fr,brands,ingredients_text_fr,ingredients_text,allergens_tags,traces_tags,additives_tags,labels_tags,nova_group,nutriments,image_front_small_url";
   try {
     const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${champs}`, {
       headers: { "User-Agent": "Alliee/1.0 (https://mon-quotidien-hashimoto-6uuv.vercel.app)" },
