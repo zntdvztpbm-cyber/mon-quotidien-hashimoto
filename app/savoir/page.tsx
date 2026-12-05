@@ -18,14 +18,6 @@ export default async function Savoir() {
         Ta maladie expliquée simplement, en petites cartes. Prends ce qui te parle, laisse le reste, et va-y doucement.
       </p>
 
-      {pathologies.some((p) => ["coeliaque", "sii", "hashimoto", "basedow", "lupus", "polyarthrite", "diabete1", "diabete2", "sopk", "crohn", "rectocolite", "cancer"].includes(p)) && (
-        <a
-          href="/compatibilite"
-          className="mt-6 block rounded-2xl border border-sauge bg-white px-5 py-4 font-semibold text-sauge"
-        >
-          Puis-je manger ça ? Vérifie un aliment en un clin d&rsquo;œil →
-        </a>
-      )}
 
       <nav aria-label="Thèmes" className="mt-6 flex flex-wrap gap-2">
         {themesVisibles.map((t) => (

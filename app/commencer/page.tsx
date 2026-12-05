@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { maladiesChoix, regimes, gGenes, besoins, phasesHashimoto, recettesPour } from "../app/donnees";
+import { NIVEAUX } from "@/lib/besoins";
 
 type Cle = "maladie" | "phase" | "regime" | "gene" | "besoin";
 type Reponses = Partial<Record<Cle, string[]>>;
 type Question = { cle: Cle; titre: string; aide?: string; multiple: boolean; options: { id: string; label: string }[] };
 
 const toutes: Question[] = [
-  { cle: "maladie", titre: "Quelle est ta situation ?", multiple: false, options: maladiesChoix.map((m) => ({ id: m.id, label: m.label })) },
+  { cle: "maladie", titre: "Quelle est ta situation ?", aide: "Tu peux en choisir plusieurs.", multiple: true, options: maladiesChoix.map((m) => ({ id: m.id, label: m.label })) },
   { cle: "phase", titre: "Où en est ta thyroïde en ce moment ?", aide: "Avec Hashimoto, la thyroïde peut fonctionner normalement, ralentir, ou passer par une courte phase où elle s'emballe. Ton dernier bilan sanguin ou ton médecin peuvent te le dire.", multiple: false, options: phasesHashimoto.map((p) => ({ id: p.id, label: p.label })) },
   { cle: "regime", titre: "As-tu un régime alimentaire spécifique ?", aide: "Tu peux en choisir plusieurs.", multiple: true, options: regimes.map((r) => ({ id: r.id as string, label: r.label })) },
   { cle: "gene", titre: "Qu’est-ce qui te pèse le plus au quotidien ?", aide: "Tu peux en choisir plusieurs.", multiple: true, options: gGenes.map((g) => ({ id: g.id, label: g.label })) },
@@ -25,8 +26,10 @@ export default function Commencer() {
   const [rep, setRep] = useState<Reponses>({});
   const [coches, setCoches] = useState<string[]>([]);
 
-  const questions = toutes.filter((q) => q.cle !== "phase" || rep.maladie?.[0] === "hashimoto");
-  const total = questions.length;
+  const questions = toutes.filter((q) => q.cle !== "phase" || rep.maladie?.includes("hashimoto"));
+  const total = questions.length + 1; // + l'étape « profil »
+  const [profil, setProfil] = useState({ sexe: "", annee: "", taille: "", poids: "", nap: "", accord: false });
+  const [profilFait, setProfilFait] = useState(false);
 
   function aller(n: number) {
     setEtape(n);
@@ -36,9 +39,9 @@ export default function Commencer() {
   function valider(ids: string[]) {
     const q = questions[etape];
     const suivant: Reponses = { ...rep, [q.cle]: ids };
-    if (q.cle === "maladie" && ids[0] !== "hashimoto") delete suivant.phase;
+    if (q.cle === "maladie" && !ids.includes("hashimoto")) delete suivant.phase;
     setRep(suivant);
-    const prochaines = toutes.filter((x) => x.cle !== "phase" || suivant.maladie?.[0] === "hashimoto");
+    const prochaines = toutes.filter((x) => x.cle !== "phase" || suivant.maladie?.includes("hashimoto"));
     const n = etape + 1;
     setEtape(n);
     setCoches(prochaines[n] ? suivant[prochaines[n].cle] ?? [] : []);
@@ -50,20 +53,114 @@ export default function Commencer() {
     setCoches(sans.includes(id) ? sans.filter((c) => c !== id) : [...sans, id]);
   }
 
-  const maladie = maladiesChoix.find((m) => m.id === rep.maladie?.[0]);
+  const maladiesChoisies = maladiesChoix.filter((m) => rep.maladie?.includes(m.id));
+  const maladie = maladiesChoisies[0];
 
-  // Mémorise la maladie choisie pour l'aperçu de l'appli (onglets visibles avant paiement).
+  // Mémorise le parcours sur le téléphone : aperçu de l'appli avant paiement, puis copie dans le compte après paiement.
   useEffect(() => {
-    if (maladie) document.cookie = `alliee_maladie=${maladie.id}; path=/; max-age=2592000; samesite=lax`;
-  }, [maladie]);
+    if (!profilFait || !maladie) return;
+    const garde = "path=/; max-age=2592000; samesite=lax";
+    document.cookie = `alliee_maladie=${maladie.id}; ${garde}`;
+    const n = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
+    const donnees = {
+      maladies: rep.maladie,
+      regimes: rep.regime,
+      phase: rep.phase?.[0] ?? null,
+      accord: profil.accord,
+      ...(profil.accord ? { sexe: profil.sexe || null, annee: n(profil.annee), taille: n(profil.taille), poids: n(profil.poids), nap: n(profil.nap) } : {}),
+    };
+    document.cookie = `alliee_parcours=${encodeURIComponent(JSON.stringify(donnees))}; ${garde}`;
+  }, [profilFait, maladie, rep, profil]);
   const phase = phasesHashimoto.find((p) => p.id === rep.phase?.[0]);
   const regs = regimes.filter((r) => rep.regime?.includes(r.id));
   const genes = gGenes.filter((g) => rep.gene?.includes(g.id));
   const besoinsChoisis = besoins.filter((b) => rep.besoin?.includes(b.id));
 
-  if (etape >= total && maladie && regs.length && genes.length && besoinsChoisis.length) {
+  if (etape >= questions.length && !profilFait) {
+    const champ = "mt-2 block w-full rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg";
+    const maj = (cle: keyof typeof profil, v: string | boolean) => setProfil({ ...profil, [cle]: v });
+    const complet = profil.sexe && profil.annee && profil.taille && profil.poids && profil.nap && profil.accord;
+    return (
+      <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
+        <p className="text-sm">
+          Question {total} sur {total}
+        </p>
+        <div className="mt-2 h-2 rounded-full bg-sauge/20">
+          <div className="h-2 rounded-full bg-sauge" style={{ width: "100%" }} />
+        </div>
+        <h1 className="mt-8 font-titre text-3xl font-bold leading-tight">Parle-moi un peu de toi</h1>
+        <p className="mt-3 leading-relaxed text-brun/80">
+          Pour estimer ce dont ton corps a besoin chaque jour et adapter les portions des recettes à toi.
+        </p>
+
+        <fieldset className="mt-6">
+          <legend className="text-lg font-semibold">Sexe</legend>
+          <div className="mt-2 flex gap-3">
+            {[
+              ["femme", "Femme"],
+              ["homme", "Homme"],
+            ].map(([v, l]) => (
+              <label key={v} className="flex flex-1 cursor-pointer items-center gap-3 rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg">
+                <input type="radio" name="sexe" checked={profil.sexe === v} onChange={() => maj("sexe", v)} className="h-5 w-5 accent-sauge" />
+                {l}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="mt-5 block text-lg font-semibold">
+          Année de naissance
+          <input inputMode="numeric" placeholder="1992" value={profil.annee} onChange={(e) => maj("annee", e.target.value)} className={champ} />
+        </label>
+        <label className="mt-5 block text-lg font-semibold">
+          Taille (en cm)
+          <input inputMode="numeric" placeholder="165" value={profil.taille} onChange={(e) => maj("taille", e.target.value)} className={champ} />
+        </label>
+        <label className="mt-5 block text-lg font-semibold">
+          Poids (en kg)
+          <input inputMode="decimal" placeholder="62" value={profil.poids} onChange={(e) => maj("poids", e.target.value)} className={champ} />
+        </label>
+        <fieldset className="mt-5">
+          <legend className="text-lg font-semibold">Ton activité au quotidien, sans compter le sport</legend>
+          <div className="mt-2 space-y-3">
+            {NIVEAUX.map((n) => (
+              <label key={n.valeur} className="flex cursor-pointer items-start gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-4">
+                <input type="radio" name="nap" checked={profil.nap === String(n.valeur)} onChange={() => maj("nap", String(n.valeur))} className="mt-1 h-5 w-5 accent-sauge" />
+                <span>
+                  <span className="block text-lg">{n.label}</span>
+                  <span className="block text-sm text-brun/70">{n.aide}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="mt-6 flex cursor-pointer items-start gap-4 rounded-2xl bg-sauge/10 px-5 py-4">
+          <input type="checkbox" checked={profil.accord} onChange={(e) => maj("accord", e.target.checked)} className="mt-1 h-5 w-5 accent-sauge" />
+          <span className="leading-relaxed">
+            J’accepte qu’Alliée enregistre ma situation, mes régimes et ces informations pour personnaliser mon plan. Je
+            peux les modifier ou demander leur suppression à tout moment.
+          </span>
+        </label>
+
+        <button
+          onClick={() => setProfilFait(true)}
+          disabled={!complet}
+          className="mt-6 block w-full rounded-full bg-sauge px-6 py-4 text-center text-lg font-semibold text-white disabled:opacity-40"
+        >
+          Voir mon plan
+        </button>
+        <button onClick={() => setProfilFait(true)} className="mt-3 block w-full py-2 text-center text-sauge underline">
+          Passer cette étape
+        </button>
+        <button onClick={() => aller(questions.length - 1)} className="mt-2 py-2 text-sauge underline">
+          Retour
+        </button>
+      </main>
+    );
+  }
+
+  if (profilFait && maladie && regs.length && genes.length && besoinsChoisis.length) {
     const idsRegimes = regs.map((r) => r.id);
-    const compatibles = recettesPour(idsRegimes, maladie.id);
+    const compatibles = recettesPour(idsRegimes, rep.maladie?.includes("coeliaque") ? "coeliaque" : rep.maladie?.includes("sii") ? "sii" : maladie.id);
     const offerte = compatibles[0];
     const autres = compatibles.length - 1;
     const sansRegime = idsRegimes.includes("aucun");
@@ -74,7 +171,7 @@ export default function Commencer() {
       <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
         <h1 className="font-titre text-3xl font-bold leading-tight">Voilà ton plan, prêt.</h1>
         <p className="mt-4 text-lg leading-relaxed">
-          Voilà ce que je retiens : {maladie.phrase}
+          Voilà ce que je retiens : {liste(maladiesChoisies.map((m) => m.phrase))}
           {phase?.phrase ? ` (${phase.phrase})` : ""}, {sansRegime ? "sans régime particulier" : `avec une alimentation ${liste(regs.map((r) => r.phrase))}`}.
           Ce qui te pèse le plus : {liste(genes.map((g) => g.phrase))}. Tu aimerais {liste(besoinsChoisis.map((b) => b.phrase))}.
         </p>
@@ -151,6 +248,7 @@ export default function Commencer() {
           onClick={() => {
             setRep({});
             setCoches([]);
+            setProfilFait(false);
             setEtape(0);
           }}
           className="mt-4 block w-full py-2 text-center text-sauge underline"
@@ -162,7 +260,7 @@ export default function Commencer() {
     );
   }
 
-  const q = questions[Math.min(etape, total - 1)];
+  const q = questions[Math.min(etape, questions.length - 1)];
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">

@@ -3,6 +3,8 @@ import { lecteur } from "@/lib/acces";
 import Verrou, { Bandeau } from "../Verrou";
 import { accepterJournal } from "./actions";
 import FormulaireJournal from "./formulaire";
+import Cycle from "./cycle";
+import { prevision, SYMPTOMES } from "./cycle-donnees";
 
 const EMAIL_CONTACT = "occhipintilou.lo@gmail.com";
 
@@ -90,6 +92,34 @@ export default async function Journal({
         base.from("journal").select("*").eq("email", email).eq("jour", jourChoisi).maybeSingle(),
       ])
     : [{ data: [] }, { data: null }];
+
+  // Suivi du cycle (table « cycle » : si elle n'existe pas encore, la section reste vide sans erreur).
+  const ilYA = new Date(Date.parse(`${aujourdhui}T00:00:00Z`) - 400 * 86400000).toISOString().slice(0, 10);
+  const [{ data: cycleBrut }, { data: sexeBrut }, { data: energies }] = email
+    ? await Promise.all([
+        base.from("cycle").select("jour, regles, flux, symptomes").eq("email", email).gte("jour", ilYA),
+        base.from("abonnes").select("sexe").eq("email", email).maybeSingle(),
+        base.from("journal").select("jour, energie_matin, energie_apres_midi, energie_soir").eq("email", email).gte("jour", ilYA),
+      ])
+    : [{ data: [] }, { data: null }, { data: [] }];
+  const cycle = (cycleBrut ?? []) as { jour: string; regles: boolean; flux: number | null; symptomes: string[] | null }[];
+  const afficherCycle = (sexeBrut as { sexe?: string } | null)?.sexe !== "homme";
+  const joursRegles = new Set(cycle.filter((c) => c.regles).map((c) => c.jour));
+  const cycleDuJour = cycle.find((c) => c.jour === jourChoisi);
+  const prevu = prevision(cycle, aujourdhui);
+
+  // Lien avec l'énergie notée dans le journal : moyenne pendant les règles et les autres jours.
+  const moyennes = { regles: [] as number[], autres: [] as number[] };
+  for (const e of (energies ?? []) as Record<string, number | null | string>[]) {
+    const v = [e.energie_matin, e.energie_apres_midi, e.energie_soir].map(Number).filter((x) => x >= 1 && x <= 5);
+    if (!v.length) continue;
+    (joursRegles.has(String(e.jour)) ? moyennes.regles : moyennes.autres).push(v.reduce((a, b) => a + b, 0) / v.length);
+  }
+  const moy = (l: number[]) => (l.reduce((a, b) => a + b, 0) / l.length).toFixed(1).replace(".", ",");
+  const frequents = SYMPTOMES.map((s) => ({ ...s, n: cycle.filter((c) => c.symptomes?.includes(s.id)).length }))
+    .filter((s) => s.n > 0)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 3);
 
   const remplis = new Set((dansLAnnee ?? []).map((l: Record<string, unknown>) => chaine(l.jour)));
   const ligne = (duJour ?? null) as Record<string, unknown> | null;
@@ -179,7 +209,7 @@ export default async function Journal({
                           : "text-brun";
                     const classes = `flex h-8 items-center justify-center rounded-full ${apparence} ${
                       estAuj && !choisi ? "ring-2 ring-sauge" : ""
-                    }`;
+                    } ${joursRegles.has(cle) ? "underline decoration-[#b4325a] decoration-[3px] underline-offset-2" : ""}`;
                     return futur ? (
                       <div key={cle} className={classes}>
                         {n}
@@ -209,6 +239,12 @@ export default async function Journal({
             <span className="mr-1.5 inline-block h-3 w-3 rounded-full ring-2 ring-sauge align-middle" />
             aujourd’hui
           </span>
+          {afficherCycle && (
+            <span>
+              <span className="mr-1.5 inline-block h-[3px] w-4 bg-[#b4325a] align-middle" />
+              règles
+            </span>
+          )}
         </p>
       </section>
 
@@ -231,6 +267,60 @@ export default async function Journal({
         <Verrou actif={!abonne}>
           <FormulaireJournal key={jourChoisi} jour={jourChoisi} valeurs={valeurs} />
         </Verrou>
+
+        {afficherCycle && (
+          <section className="mt-12 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
+            <h2 className="font-titre text-2xl font-semibold text-sauge">Mon cycle</h2>
+            {prevu ? (
+              <p className="mt-2 leading-relaxed">
+                Tes prochaines règles sont prévues vers le{" "}
+                <strong>
+                  {new Date(`${prevu.prochain}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" })}
+                </strong>
+                {prevu.dans > 0 ? ` (dans ${prevu.dans} jour${prevu.dans > 1 ? "s" : ""})` : " (aujourd’hui)"}.{" "}
+                {prevu.estimee
+                  ? "Estimation sur un cycle de 28 jours : elle deviendra plus juste après quelques cycles notés."
+                  : `Ton cycle dure en moyenne ${prevu.moyenne} jours.`}
+              </p>
+            ) : (
+              <p className="mt-2 leading-relaxed text-brun/80">
+                Note tes jours de règles : après quelques cycles, je pourrai prévoir les prochaines et te montrer ce qui
+                change dans ton énergie.
+              </p>
+            )}
+
+            {(moyennes.regles.length >= 3 && moyennes.autres.length >= 3) || frequents.length > 0 ? (
+              <div className="mt-4 rounded-xl bg-creme px-4 py-3 text-sm leading-relaxed">
+                <p className="font-semibold">Ce que montrent tes notes</p>
+                {moyennes.regles.length >= 3 && moyennes.autres.length >= 3 && (
+                  <p className="mt-1">
+                    Ton énergie moyenne est de {moy(moyennes.regles)}/5 pendant tes règles, contre {moy(moyennes.autres)}/5 les
+                    autres jours.
+                  </p>
+                )}
+                {frequents.length > 0 && <p className="mt-1">Ce qui revient le plus : {frequents.map((f) => f.label.toLowerCase()).join(", ")}.</p>}
+                <p className="mt-1 text-brun/70">
+                  Compare avec ce que tu as mangé ces jours-là dans ton journal : certaines remarquent par exemple plus de
+                  ballonnements ou d&rsquo;envies de sucre en fin de cycle.
+                </p>
+              </div>
+            ) : null}
+
+            <Verrou actif={!abonne}>
+              <Cycle
+                key={`cycle-${jourChoisi}`}
+                jour={jourChoisi}
+                regles={!!cycleDuJour?.regles}
+                flux={cycleDuJour?.flux ?? null}
+                symptomes={cycleDuJour?.symptomes ?? []}
+              />
+            </Verrou>
+            <p className="mt-4 text-sm leading-relaxed text-brun/70">
+              Cette prévision est indicative : elle ne sert pas de contraception. Des règles très douloureuses, très
+              abondantes ou qui s&rsquo;arrêtent sans raison méritent d&rsquo;en parler à ton médecin.
+            </p>
+          </section>
+        )}
 
         <p className="mt-10">
           <a href="/espace" className="text-sauge underline">

@@ -15,22 +15,22 @@ const ONGLETS = [
     ),
   },
   {
-    href: "/situation",
-    label: "Situation",
-    icone: (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
-        <circle {...trait} cx="12" cy="8" r="4" />
-        <path {...trait} d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-      </svg>
-    ),
-  },
-  {
-    href: "/compatibilite",
-    label: "Aliments",
+    href: "/recettes",
+    label: "Recettes",
     icone: (
       <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
         <path {...trait} d="M12 7c-2-2-6-1.5-7 2-1 4 1.5 11 4.5 11 1 0 1.5-.5 2.5-.5s1.5.5 2.5.5c3 0 5.5-7 4.5-11-1-3.5-5-4-7-2z" />
         <path {...trait} d="M12 7c0-2 1-3.5 3-4" />
+      </svg>
+    ),
+  },
+  {
+    href: "/map",
+    label: "Map",
+    icone: (
+      <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+        <path {...trait} d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+        <circle {...trait} cx="12" cy="9.5" r="2.5" />
       </svg>
     ),
   },
@@ -58,7 +58,7 @@ const ONGLETS = [
 
 export default function BarreMenu() {
   const chemin = usePathname() ?? "";
-  const ici = chemin.startsWith("/profil") ? "/espace" : chemin;
+  const ici = chemin.startsWith("/profil") || chemin.startsWith("/situation") ? "/espace" : chemin.startsWith("/compatibilite") ? "/recettes" : chemin;
   const actif = ONGLETS.find((o) => ici === o.href || ici.startsWith(o.href + "/"));
   if (!actif) return null;
 

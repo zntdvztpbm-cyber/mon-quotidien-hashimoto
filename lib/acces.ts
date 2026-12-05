@@ -23,8 +23,19 @@ export async function abonneConnecte() {
 // Pour une visiteuse, la maladie vient du parcours « Commencer » (cookie), sinon Hashimoto.
 export async function lecteur(): Promise<{ email: string | null; abonne: boolean; consentement: string | null; pathologies: string[] }> {
   const { cookies } = await import("next/headers");
-  const choix = (await cookies()).get("alliee_maladie")?.value;
-  const parDefaut = choix && /^[a-z0-9]+$/.test(choix) ? [choix] : ["hashimoto"];
+  const stock = await cookies();
+  let parDefaut = ["hashimoto"];
+  let depuisParcours = false;
+  try {
+    const parcours = JSON.parse(decodeURIComponent(stock.get("alliee_parcours")?.value ?? "{}"));
+    const m = Array.isArray(parcours.maladies) ? parcours.maladies.filter((x: unknown) => typeof x === "string" && /^[a-z0-9]+$/.test(x)) : [];
+    if (m.length) {
+      parDefaut = m;
+      depuisParcours = true;
+    }
+  } catch {}
+  const choix = stock.get("alliee_maladie")?.value;
+  if (!depuisParcours && choix && /^[a-z0-9]+$/.test(choix)) parDefaut = [choix];
 
   const supabase = await clientSupabase();
   const {

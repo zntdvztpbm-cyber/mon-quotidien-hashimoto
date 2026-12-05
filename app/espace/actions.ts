@@ -26,6 +26,7 @@ export async function ajouterActivite(donnees: FormData) {
     kcal: depenseActivite(activite.met, minutes, poids),
   });
   revalidatePath("/espace");
+  revalidatePath("/recettes");
 }
 
 export async function retirerActivite(donnees: FormData) {
@@ -34,4 +35,5 @@ export async function retirerActivite(donnees: FormData) {
   if (!Number.isInteger(id)) return;
   await clientAdmin().from("activites").delete().eq("id", id).eq("email", email);
   revalidatePath("/espace");
+  revalidatePath("/recettes");
 }
