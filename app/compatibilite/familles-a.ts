@@ -1,0 +1,26 @@
+// Produits industriels courants. Chaque ligne : [nom, catégorie, mots de recherche, mots-clés du scanner (regex), codes, FODMAP].
+// Codes (10 chiffres) : gluten(0-2) FODMAP(0-2) sucre(0-3) sel(0-1) charcuterie(0-2) ultra-transformé(0-1) édulcorants(0-1) alcool(0-1) caféine(0-2) féculent raffiné(0-1)
+export const FAMILLES_A: [string, string, string, string, string, string][] = [
+  ["Yaourt aux fruits ou sucré", "D", "yaourt aux fruits,yaourt sucré,yaourt vanille,yaourt aromatisé", "(yaourt|yogourt).*(fruit|fraise|framboise|peche|abricot|banane|cerise|myrtille|mangue|citron|vanille|aromatis|saveur|sucre|coco|chocolat|caramel|miel)", "0110010000", "lactose"],
+  ["Yaourt allégé édulcoré", "D", "yaourt 0%,yaourt light,yaourt allégé", "(yaourt|yogourt|fromage blanc).*(allege|light|edulcor|sucralose|aspartame|sans sucre)", "0100011000", "lactose, édulcorants"],
+  ["Dessert lacté (crème dessert, flan, riz au lait)", "D", "crème dessert,flan,mousse,riz au lait,danette,liégeois", "riz au lait|semoule au lait|creme dessert|flan|mousse au chocolat|liegeois|panna cotta|ile flottante|dessert lacte|danette|dessert gourmand", "1120010000", "lactose"],
+  ["Lait aromatisé et boisson lactée", "D", "lait chocolaté,milkshake,boisson lactée", "lait (chocolat|aromatise|fraise|vanille|banane)|boisson lactee|milkshake|lait gourmand", "0110010000", "lactose"],
+  ["Boisson végétale sucrée ou aromatisée", "D", "lait d'avoine chocolat,boisson soja vanille", "(avoine|soja|amande|riz|coco|noisette).*(chocolat|vanille|aromatis|sucre|saveur)", "0110010000", "sucres ajoutés, soja ou avoine"],
+  ["Margarine", "S", "margarine,matière grasse à tartiner", "margarine|matiere grasse (a tartiner|vegetale)", "0000010000", ""],
+  ["Pain de mie et pain industriel", "P", "pain de mie,pain burger,pain hot dog,pain sandwich", "pain de mie|pain burger|pain hot dog|pain au lait|pain sandwich|pain a hamburger|pain brioche|pain grille", "2201010001", "blé (fructanes)"],
+  ["Biscottes et pain grillé", "P", "biscottes,pain grillé,toasts", "biscotte|toast grille|toast", "2200010001", "blé (fructanes)"],
+  ["Pâte feuilletée, brisée ou à pizza", "P", "pâte feuilletée,pâte brisée,pâte à pizza,pâte à tarte", "pate (feuilletee|brisee|sablee|a pizza|a tarte|a tarte)", "2201010001", "blé (fructanes)"],
+  ["Farine de blé", "P", "farine,farine de blé,farine T55", "farine de (ble|seigle|epeautre)|farine t ?\\d+|farine (tout usage|pour gateaux|fluide|complete)", "2200000001", "blé (fructanes)"],
+  ["Wraps, naans et pains pita", "P", "wrap,tortilla de blé,naan,pita,galette de blé", "wrap|tortilla de ble|galette de ble|pita|naan|piadina|pain libanais|fajita", "2201010001", "blé (fructanes)"],
+  ["Gnocchis, raviolis et pâtes farcies", "P", "ravioli,gnocchi,tortellini,cannelloni", "gnocchi|ravioli|raviole|tortellini|tortelloni|cannelloni|agnolotti", "2201010001", "blé, oignon, ail"],
+  ["Nouilles instantanées", "P", "nouilles instantanées,ramen,instant noodles", "nouilles? instantanee|noodles? instantane|instant noodles|ramen|cup noodles|pot noodle|yakisoba|nouilles sautees", "2201010001", "blé, ail, oignon"],
+  ["Riz cuisiné et riz en sachet", "P", "riz express,riz micro-ondes,riz cantonais,risotto", "riz (express|micro|cuisine|cantonais|sauce|aux legumes)|risotto|riz pret", "1101010001", "oignon, ail"],
+  ["Purée en flocons", "P", "purée instantanée,flocons de pomme de terre,mousline", "puree (en flocons?|instantanee)|flocons de pomme de terre|mousline", "0101010001", "lactose"],
+  ["Pop-corn et snacks de maïs", "P", "pop-corn,popcorn,maïs soufflé", "pop corn|popcorn|mais souffle", "0011010001", ""],
+  ["Galettes de riz et de maïs soufflées", "P", "galettes de riz,galettes de maïs,crackers de riz", "galettes? de (riz|mais)|cakes? de riz|riz souffle|crackers? de riz", "0000010001", ""],
+  ["Chapelure, croûtons et gressins", "P", "chapelure,panure,croûtons,gressins,crackers", "chapelure|panure|crouton|gressin|grissini|cracker", "2201010001", "blé (fructanes)"],
+  ["Muesli et granola", "P", "muesli,granola", "muesli|granola", "1120010001", "avoine, fruits secs, miel"],
+  ["Barres de céréales", "P", "barre de céréales,barre aux fruits,barre muesli,barre énergétique", "barre.*(cereale|muesli|fruit|energetique|avoine)", "1120010001", "sirops, fruits secs"],
+  ["Barres protéinées", "P", "barre protéinée,barre hyperprotéinée", "barre.*proteine|proteine.*barre|barre hyperproteinee", "1110011000", "polyols, édulcorants"],
+  ["Barres chocolatées", "U", "snickers,twix,bounty,kit kat,kinder,mars", "barre chocolatee|snickers|twix|bounty|kit kat|kitkat|kinder|barre mars|m ms", "1120010000", "lactose, sirops"],
+];
