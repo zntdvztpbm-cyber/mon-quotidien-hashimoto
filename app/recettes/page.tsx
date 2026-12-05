@@ -6,8 +6,6 @@ import type { SituationId } from "../compatibilite/avis";
 import { regimes, recettesPour } from "../app/donnees";
 import Verrou, { Bandeau } from "../Verrou";
 import Frigo from "./Frigo";
-import Hydratation from "./Hydratation";
-import { clientAdmin } from "@/lib/supabase";
 
 export const metadata = { title: "Recettes – Alliée" };
 
@@ -15,16 +13,8 @@ const TOUTES: SituationId[] = ["coeliaque", "sii", "hashimoto", "basedow", "lupu
 
 export default async function Recettes({ searchParams }: { searchParams: Promise<{ regime?: string }> }) {
   const { email, abonne, pathologies } = await lecteur();
-  const { profil, total, facteur, minutesSport } = await chargerBesoins(email, pathologies);
+  const { profil, total, facteur } = await chargerBesoins(email, pathologies);
 
-  // Hydratation : environ 1,6 L de boissons par jour pour une femme, 2 L pour un homme (EFSA : 2 L et 2,5 L d'eau au total,
-  // dont environ 20 % apportés par les aliments), plus environ 0,5 L par heure de sport fait aujourd'hui (« Mes séances »).
-  const jourParis = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
-  const { data: eau } = email
-    ? await clientAdmin().from("hydratation").select("ml").eq("email", email).eq("jour", jourParis).maybeSingle()
-    : { data: null };
-  const eauBue = Number(eau?.ml) || 0;
-  const objectifEau = Math.round(((profil.sexe === "homme" ? 2000 : 1600) + (minutesSport / 60) * 500) / 100) * 100;
   const disponibles = TOUTES.filter((id) => pathologies.includes(id));
 
   const { regime } = await searchParams;
@@ -51,15 +41,6 @@ export default async function Recettes({ searchParams }: { searchParams: Promise
         </Verrou>
       </section>
 
-      <div className="mt-10">
-        <Verrou actif={!abonne}>
-          <Hydratation initial={eauBue} objectif={objectifEau} actif={abonne} />
-        </Verrou>
-        <p className="mt-2 text-xs leading-relaxed text-brun/70">
-          Objectif estimé d&rsquo;après les repères européens (EFSA), en tenant compte de tes séances du jour. Si ton médecin t&rsquo;a
-          demandé de limiter ce que tu bois, suis ses consignes.
-        </p>
-      </div>
 
       <section className="mt-10">
         <h2 className="font-titre text-xl font-semibold text-sauge">Mes recettes</h2>

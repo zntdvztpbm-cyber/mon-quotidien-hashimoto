@@ -5,6 +5,8 @@ import { appliquerParcours, chargerBesoins } from "@/lib/profil";
 import Verrou, { Bandeau } from "../Verrou";
 import { ACTIVITES, INTENSITES } from "@/lib/besoins";
 import { ajouterActivite, retirerActivite } from "./actions";
+import Hydratation from "../recettes/Hydratation";
+import { clientAdmin } from "@/lib/supabase";
 
 async function deconnecter() {
   "use server";
@@ -27,7 +29,16 @@ function arrondi(n: number) {
 export default async function Espace({ searchParams }: { searchParams: Promise<{ profil?: string }> }) {
   const { email, abonne, pathologies } = await lecteur();
   if (email) await appliquerParcours(email);
-  const { quotidien, sport, total, activites } = await chargerBesoins(email, pathologies);
+  const { quotidien, sport, total, activites, minutesSport, profil } = await chargerBesoins(email, pathologies);
+
+  // Hydratation : environ 1,6 L de boissons par jour pour une femme, 2 L pour un homme (EFSA : 2 L et 2,5 L d'eau au total,
+  // dont environ 20 % apportés par les aliments), plus environ 0,5 L par heure de séance du jour.
+  const jourParis = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
+  const { data: eau } = email
+    ? await clientAdmin().from("hydratation").select("ml").eq("email", email).eq("jour", jourParis).maybeSingle()
+    : { data: null };
+  const eauBue = Number(eau?.ml) || 0;
+  const objectifEau = Math.round(((profil.sexe === "homme" ? 2000 : 1600) + (minutesSport / 60) * 500) / 100) * 100;
   const { profil: profilOk } = await searchParams;
 
   return (
@@ -167,6 +178,16 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
           </details>
         </Verrou>
       </section>
+
+      <div className="mt-6">
+        <Verrou actif={!abonne}>
+          <Hydratation initial={eauBue} objectif={objectifEau} actif={abonne} />
+        </Verrou>
+        <p className="mt-2 text-xs leading-relaxed text-brun/70">
+          Objectif estimé d&rsquo;après les repères européens (EFSA), en tenant compte de tes séances du jour. Si ton médecin
+          t&rsquo;a demandé de limiter ce que tu bois, suis ses consignes.
+        </p>
+      </div>
 
       <p className="mt-6 text-sm leading-relaxed text-brun/70">
         Ce contenu ne remplace pas le suivi de ton médecin. Les besoins sont estimés avec la formule de Black et al. :
