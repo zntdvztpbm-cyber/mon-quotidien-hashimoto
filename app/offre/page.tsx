@@ -4,7 +4,7 @@ const LIEN_PAIEMENT = "https://buy.stripe.com/test_7sY3cxeGFbjX31K4bS7g400";
 const EMAIL_CONTACT = "occhipintilou.lo@icloud.com";
 
 const inclus = [
-  "Les recettes de ton régime, avec l’astuce d’absorption de chacune",
+  "Les recettes de ton régime, avec l’explication de chaque association de nutriments",
   "« Puis-je manger ça ? » : un avis vert, orange ou rouge pour tes aliments, avec scan de code-barres, adapté à ta maladie",
   "Ton journal de bord, sans limite : sommeil, repas, énergie, ressenti",
   "Toutes les cartes « Le savais-tu ? » pour comprendre ta maladie",
@@ -14,7 +14,7 @@ const inclus = [
 const questions = [
   {
     q: "Est-ce que ça marche pour mon cas ?",
-    r: "Alliée t’accompagne pour Hashimoto, Basedow, la maladie cœliaque, l’intestin irritable, Crohn, la rectocolite, le SOPK, le diabète de type 1 et 2, le lupus, la polyarthrite rhumatoïde et le cancer. Les recettes sont classées par régime (sans lactose, sans gluten, végétarien, vegan, anti-inflammatoire) : tu ne vois que celles qui te concernent. Alliée accompagne ton quotidien, elle ne soigne pas et ne remplace pas le suivi de ton médecin.",
+    r: "Alliée t’accompagne pour Hashimoto, Basedow, la maladie cœliaque, l’intestin irritable, Crohn, la rectocolite, le SOPK, le diabète de type 1 et 2, le lupus, la polyarthrite rhumatoïde et le cancer. Les recettes sont classées par régime (sans lactose, sans gluten, sans FODMAP, végétarien, vegan, anti-inflammatoire), et tu peux en combiner plusieurs : tu ne vois que celles qui te concernent. Alliée accompagne ton quotidien, elle ne soigne pas et ne remplace pas le suivi de ton médecin.",
   },
   {
     q: "Combien de temps ça me prend ?",
@@ -30,9 +30,9 @@ const questions = [
   },
 ];
 
-export default async function Offre({ searchParams }: { searchParams: Promise<{ regime?: string; maladie?: string }> }) {
+export default async function Offre({ searchParams }: { searchParams: Promise<{ regime?: string; maladie?: string; phase?: string }> }) {
   const { regime, maladie } = await searchParams;
-  const choix = regimes.find((r) => r.id === regime);
+  const choix = regimes.filter((r) => r.id !== "aucun" && (regime ?? "").split(",").includes(r.id));
   const situation = maladiesChoix.find((m) => m.id === maladie);
 
   return (
@@ -40,7 +40,7 @@ export default async function Offre({ searchParams }: { searchParams: Promise<{ 
       <h1 className="font-titre text-3xl font-bold leading-tight">Voilà ton plan, prêt.</h1>
       <p className="mt-3 text-lg leading-relaxed">
         {situation ? `Il est construit autour de ta situation : ${situation.label}. ` : ""}
-        {choix && choix.id !== "aucun" ? `Et de ton régime : ${choix.label.toLowerCase()}. ` : ""}
+        {choix.length ? `Et de ton régime : ${choix.map((r) => r.label.toLowerCase()).join(", ")}. ` : ""}
         Il ne te reste qu’à le garder, et à l’utiliser chaque jour.
       </p>
 

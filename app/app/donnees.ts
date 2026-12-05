@@ -19,12 +19,21 @@ export const maladiesChoix: { id: string; label: string; phrase: string }[] = [
 ];
 
 export const regimes: { id: Regime; label: string; phrase: string }[] = [
-  { id: "sans-lactose", label: "Sans lactose", phrase: "tu manges sans lactose" },
-  { id: "sans-gluten", label: "Sans gluten", phrase: "tu manges sans gluten" },
-  { id: "vegetarien", label: "Végétarien", phrase: "tu es végétarienne" },
-  { id: "vegan", label: "Vegan", phrase: "tu es vegan" },
-  { id: "anti-inflammatoire", label: "Anti-inflammatoire", phrase: "tu suis une alimentation anti-inflammatoire" },
-  { id: "aucun", label: "Aucun en particulier", phrase: "tu n'as pas de régime particulier" },
+  { id: "sans-lactose", label: "Sans lactose", phrase: "sans lactose" },
+  { id: "sans-gluten", label: "Sans gluten", phrase: "sans gluten" },
+  { id: "sans-fodmap", label: "Sans FODMAP", phrase: "pauvre en FODMAP" },
+  { id: "vegetarien", label: "Végétarien", phrase: "végétarien" },
+  { id: "vegan", label: "Vegan", phrase: "vegan" },
+  { id: "anti-inflammatoire", label: "Anti-inflammatoire", phrase: "anti-inflammatoire" },
+  { id: "aucun", label: "Aucun en particulier", phrase: "sans régime particulier" },
+];
+
+// État de la thyroïde, demandé quand la personne coche Hashimoto.
+export const phasesHashimoto: { id: string; label: string; phrase: string }[] = [
+  { id: "hypo", label: "En hypothyroïdie (avec ou sans traitement)", phrase: "en hypothyroïdie" },
+  { id: "hyper", label: "En phase d'hyperthyroïdie (hashitoxicose)", phrase: "en phase d'hyperthyroïdie" },
+  { id: "normale", label: "Thyroïde qui fonctionne normalement pour l'instant", phrase: "avec une thyroïde qui fonctionne normalement pour l'instant" },
+  { id: "inconnu", label: "Je ne sais pas", phrase: "" },
 ];
 
 export const gGenes = [
@@ -52,10 +61,88 @@ export const gGenes = [
     phrase: "les coups de barre et les envies de sucre",
     carte: "Commencer le repas par les légumes aide : leurs fibres ralentissent l'absorption des sucres et limitent les pics de glycémie, responsables des coups de barre en journée.",
   },
+  {
+    id: "articulations",
+    label: "Les douleurs articulaires ou les raideurs",
+    phrase: "les douleurs articulaires",
+    carte: "Les douleurs et les raideurs du matin sont fréquentes dans les rhumatismes inflammatoires comme la polyarthrite ou le lupus. Aucun aliment ne les fait disparaître, mais une alimentation de type méditerranéen (poissons gras, huile d'olive, légumes, légumineuses) et une activité physique douce et régulière sont recommandées. Note tes douleurs dans ton journal : c'est une information utile pour ton rhumatologue.",
+  },
+  {
+    id: "transit",
+    label: "La diarrhée, la constipation ou les urgences",
+    phrase: "le transit difficile",
+    carte: "Un transit qui change (diarrhée, constipation, besoins pressants) est fréquent avec l'intestin irritable et les MICI. Boire régulièrement, manger à heures fixes et repérer dans ton journal ce qui déclenche tes symptômes aide beaucoup. Du sang dans les selles, des réveils la nuit pour aller aux toilettes ou une perte de poids inexpliquée doivent toujours être signalés à ton médecin.",
+  },
+  {
+    id: "ventre",
+    label: "Les douleurs au ventre",
+    phrase: "les douleurs au ventre",
+    carte: "Les douleurs au ventre ont beaucoup de causes : la digestion, le stress, certains aliments, ou la maladie elle-même. Des repas plus petits et plus fréquents, moins gras et pris au calme sont souvent mieux tolérés. Une douleur forte, inhabituelle ou accompagnée de fièvre demande un avis médical rapide.",
+  },
+  {
+    id: "poids",
+    label: "Les variations de poids",
+    phrase: "les variations de poids",
+    carte: "Le poids peut bouger avec la maladie et ses traitements : thyroïde, corticoïdes, poussées, baisse d'appétit. Ce n'est pas un manque de volonté. Les régimes très restrictifs aggravent souvent la fatigue et les carences : des repas réguliers, avec des protéines et des légumes à chaque repas, sont une meilleure base. Parle à ton médecin d'un changement rapide, à la hausse comme à la baisse.",
+  },
+  {
+    id: "glycemie",
+    label: "La glycémie difficile à équilibrer",
+    phrase: "une glycémie difficile à équilibrer",
+    carte: "La glycémie dépend de ce que tu manges, mais aussi du stress, du sommeil, de l'activité physique et des maladies passagères. Associer les féculents à des légumes et à des protéines, et les manger au cours d'un repas plutôt que seuls, aide à éviter les pics. Si tes valeurs restent souvent hors de tes objectifs, fais le point avec ton équipe soignante.",
+  },
+  {
+    id: "palpitations",
+    label: "Les palpitations, la nervosité ou la sensation de chaleur",
+    phrase: "les palpitations et la nervosité",
+    carte: "Quand la thyroïde fabrique trop d'hormones (Basedow ou phase d'hyperthyroïdie d'Hashimoto), le cœur s'accélère, on a chaud et on se sent nerveuse. La caféine (café, thé, sodas, boissons énergisantes) peut accentuer ces signes : mieux vaut la limiter pendant cette période. Des palpitations fortes ou un essoufflement doivent être signalés à ton médecin.",
+  },
+  {
+    id: "froid",
+    label: "La frilosité, la peau sèche ou la chute de cheveux",
+    phrase: "la frilosité, la peau sèche et la chute de cheveux",
+    carte: "Quand la thyroïde ralentit, tout le corps tourne au ralenti : on a froid, la peau sèche et les cheveux tombent plus. Ces signes s'améliorent souvent quand le traitement est bien ajusté, ce qui peut prendre quelques semaines. S'ils persistent, parles-en à ton médecin : un bilan peut aussi vérifier le fer, souvent en cause dans la chute de cheveux.",
+  },
+  {
+    id: "cycle",
+    label: "Les règles irrégulières, l'acné ou la pilosité",
+    phrase: "les règles irrégulières, l'acné ou la pilosité",
+    carte: "Dans le SOPK, l'excès d'hormones dites masculines et la résistance à l'insuline expliquent les règles irrégulières, l'acné et la pilosité. Bouger régulièrement et choisir des glucides qui font monter la glycémie doucement (légumineuses, céréales complètes, légumes) aident à améliorer la sensibilité à l'insuline. Noter ton cycle dans ton journal t'aide à suivre son évolution.",
+  },
+  {
+    id: "appetit",
+    label: "La perte d'appétit, les nausées ou le goût modifié",
+    phrase: "la perte d'appétit et les nausées",
+    carte: "Pendant les traitements d'un cancer, l'appétit baisse souvent et le goût change. Mange en petites quantités plusieurs fois par jour, privilégie ce qui te fait envie et ce qui est riche en protéines, et bois en dehors des repas si tu te sens vite rassasiée. Si tu perds du poids sans le vouloir, dis-le à ton équipe : un diététicien peut t'aider.",
+  },
+  {
+    id: "sommeil",
+    label: "Le sommeil difficile",
+    phrase: "le sommeil difficile",
+    carte: "Douleurs, inquiétudes, envies d'aller aux toilettes ou hormones déséquilibrées : beaucoup de maladies chroniques perturbent le sommeil. Des horaires réguliers, moins d'écrans le soir, pas de caféine l'après-midi et un dîner pas trop lourd aident. Note tes nuits dans ton journal pour repérer ce qui les améliore.",
+  },
+  {
+    id: "moral",
+    label: "Le moral en baisse ou l'anxiété",
+    phrase: "le moral en baisse",
+    carte: "Vivre avec une maladie chronique pèse sur le moral, et certaines maladies (comme celles de la thyroïde) peuvent elles-mêmes jouer sur l'humeur. Ce n'est pas une faiblesse. En parler à un proche, à ton médecin ou à un psychologue est une vraie aide. Si tu te sens au bout, n'attends pas : appelle le 3114, numéro national gratuit, 24 h/24.",
+  },
+  {
+    id: "dehors",
+    label: "Manger dehors sans risque",
+    phrase: "manger dehors sans risque",
+    carte: "Au restaurant ou chez des amis, le risque vient surtout des traces de gluten : même friteuse, même planche, sauces épaissies à la farine. Préviens à l'avance, explique que c'est médical et pas un choix, et préfère les plats simples (viande ou poisson grillé, légumes, riz, pommes de terre). En cas de doute sur un plat, mieux vaut t'abstenir.",
+  },
 ];
 
 export const besoins = [
   { id: "manger", label: "Savoir quoi manger", phrase: "savoir quoi manger" },
   { id: "comprendre", label: "Comprendre ma maladie", phrase: "comprendre ta maladie" },
   { id: "suivre", label: "Suivre mes journées", phrase: "suivre tes journées pour voir ce qui t'aide" },
+  { id: "rapide", label: "Des idées de repas simples et rapides", phrase: "des idées de repas simples et rapides" },
+  { id: "frigo", label: "Cuisiner avec ce que j'ai déjà", phrase: "cuisiner avec ce que tu as déjà" },
+  { id: "portions", label: "Adapter mes portions à mes besoins", phrase: "adapter tes portions à tes besoins" },
+  { id: "etiquettes", label: "Comprendre les étiquettes et les produits du supermarché", phrase: "comprendre les étiquettes" },
+  { id: "cycle", label: "Suivre mon cycle", phrase: "suivre ton cycle" },
+  { id: "rdv", label: "Préparer mes rendez-vous médicaux", phrase: "préparer tes rendez-vous médicaux" },
 ];

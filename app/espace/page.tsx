@@ -62,7 +62,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
                 ))}
               </ul>
               <p className="mt-3 leading-relaxed">
-                <span className="font-semibold">L’astuce absorption : </span>
+                <span className="font-semibold">Pourquoi cette association : </span>
                 {r.astuce}
               </p>
             </details>
