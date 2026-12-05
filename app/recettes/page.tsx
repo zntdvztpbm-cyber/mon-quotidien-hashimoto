@@ -34,8 +34,8 @@ export default async function Recettes({ searchParams }: { searchParams: Promise
       </section>
 
       <section className="mt-10 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
-        <h2 className="font-titre text-xl font-semibold text-sauge">Ton activité physique aujourd&rsquo;hui</h2>
-        <p className="mt-1 text-sm leading-relaxed text-brun/70">Elle s&rsquo;ajoute à tes besoins du jour et aux portions de tes recettes.</p>
+        <h2 className="font-titre text-xl font-semibold text-sauge">Une activité en plus aujourd&rsquo;hui ?</h2>
+        <p className="mt-1 text-sm leading-relaxed text-brun/70">Ton sport habituel est déjà compté dans ton profil. Ajoute ici seulement ce que tu as fait en plus aujourd&rsquo;hui (une longue marche, une séance supplémentaire…).</p>
         {activites.length > 0 && (
           <ul className="mt-2 divide-y divide-sauge/20">
             {activites.map((a) => (

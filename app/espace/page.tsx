@@ -51,9 +51,6 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
           <a href="/profil" className="text-sauge underline">
             Mon profil
           </a>
-          <a href="/situation" className="text-sauge underline">
-            Ma situation
-          </a>
         </p>
       </Verrou>
 
@@ -72,7 +69,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
             </p>
             <p className="mt-1 leading-relaxed text-brun/80">
               {arrondi(quotidien)} kcal pour ta journée
-              {sport > 0 ? ` + ${sport} kcal pour ton activité physique` : ""}. C&rsquo;est une estimation pour garder ton
+              {sport > 0 ? ` + ${sport} kcal pour ton sport` : ""}. C&rsquo;est une estimation pour garder ton
               poids stable, pas un objectif à atteindre au gramme près.
             </p>
             <ul className="mt-3 grid grid-cols-2 gap-2 text-sm">
@@ -82,9 +79,6 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
                 </li>
               ))}
             </ul>
-            <a href="/recettes" className="mt-4 inline-block text-sm font-semibold text-sauge underline">
-              Ajouter mon activité physique du jour
-            </a>
           </>
         ) : (
           <>

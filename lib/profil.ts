@@ -1,16 +1,16 @@
 import { clientAdmin } from "@/lib/supabase";
-import { facteurPortion, metabolismeBase, profilComplet, type Profil } from "@/lib/besoins";
+import { ACTIVITES, depenseActivite, facteurPortion, metabolismeBase, profilComplet, type Profil } from "@/lib/besoins";
 
-export type DonneesProfil = Profil & { pathologies?: string[]; regimes?: string[] | null };
+export type DonneesProfil = Profil & { pathologies?: string[]; regimes?: string[] | null; sport_type?: string | null; sport_seances?: number | null; sport_minutes?: number | null };
 
 // Profil, activités du jour et besoins calculés. Sans compte (aperçu), tout est vide.
 export async function chargerBesoins(email: string | null, pathologies: string[]) {
-  const vide = { profil: { pathologies } as DonneesProfil, activites: [] as { id: number; type: string; minutes: number; kcal: number }[], quotidien: null as number | null, sport: 0, total: null as number | null, facteur: 1 };
+  const vide = { profil: { pathologies } as DonneesProfil, activites: [] as { id: number; type: string; minutes: number; kcal: number }[], quotidien: null as number | null, sport: 0, sportHabituel: 0, total: null as number | null, facteur: 1 };
   if (!email) return vide;
 
   const { data } = await clientAdmin()
     .from("abonnes")
-    .select("pathologies, sexe, annee_naissance, taille_cm, poids_kg, nap, regimes")
+    .select("pathologies, sexe, annee_naissance, taille_cm, poids_kg, nap, regimes, sport_type, sport_seances, sport_minutes")
     .eq("email", email)
     .maybeSingle();
   const profil = (data ?? { pathologies }) as DonneesProfil;
@@ -18,12 +18,19 @@ export async function chargerBesoins(email: string | null, pathologies: string[]
   const jour = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
   const { data: act } = await clientAdmin().from("activites").select("id, type, minutes, kcal").eq("email", email).eq("jour", jour).order("id");
   const activites = (act ?? []) as typeof vide.activites;
-  const sport = activites.reduce((s, a) => s + (Number(a.kcal) || 0), 0);
+  const enPlus = activites.reduce((s, a) => s + (Number(a.kcal) || 0), 0);
+  // Sport habituel du profil, réparti en moyenne sur les 7 jours de la semaine.
+  const habit = ACTIVITES.find((a) => a.id === profil.sport_type);
+  const sportHabituel =
+    habit && profil.sport_seances && profil.sport_minutes && profil.poids_kg
+      ? Math.round((depenseActivite(habit.met, profil.sport_minutes, Number(profil.poids_kg)) * profil.sport_seances) / 7)
+      : 0;
+  const sport = enPlus + sportHabituel;
 
   const base = profilComplet(profil) ? metabolismeBase(profil) : null;
   const quotidien = base ? Math.round(base * Number(profil.nap)) : null;
   const total = quotidien ? quotidien + sport : null;
-  return { profil, activites, quotidien, sport, total, facteur: total ? facteurPortion(total) : 1 };
+  return { profil, activites, quotidien, sport, sportHabituel, total, facteur: total ? facteurPortion(total) : 1 };
 }
 
 // Après le paiement : reprend ce que la personne a rempli dans le parcours « Commencer »
