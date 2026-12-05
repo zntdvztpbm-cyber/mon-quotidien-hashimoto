@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { analyser } from "./analyse";
-import { cartes, charger, icones, titres } from "./scanner-outils";
+import { cartes, icones, lancer, titres } from "./scanner-outils";
 
 export default function Scanner({ situation }) {
   const [ouvert, setOuvert] = useState(false);
@@ -13,17 +13,6 @@ export default function Scanner({ situation }) {
   const [code, setCode] = useState("");
   const [texte, setTexte] = useState("");
   const video = useRef(null);
-  const lecteur = useRef(null);
-
-  function arreter() {
-    try {
-      lecteur.current?.reset();
-    } catch (e) {}
-    lecteur.current = null;
-    try {
-      video.current?.srcObject?.getTracks().forEach((t) => t.stop());
-    } catch (e) {}
-  }
 
   async function chercher(c) {
     const propre = String(c).replace(/\D/g, "");
@@ -70,34 +59,21 @@ export default function Scanner({ situation }) {
   useEffect(() => {
     if (!ouvert) return;
     let vivant = true;
-    (async () => {
-      try {
-        const Z = await charger();
+    let stop = null;
+    lancer(video.current, (texte) => {
+      setOuvert(false);
+      setCode(texte);
+      chercher(texte);
+    })
+      .then((s) => (vivant ? (stop = s) : s()))
+      .catch(() => {
         if (!vivant) return;
-        const hints = new Map();
-        hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E]);
-        hints.set(Z.DecodeHintType.TRY_HARDER, true);
-        const l = new Z.BrowserMultiFormatReader(hints, 300);
-        lecteur.current = l;
-        await l.decodeFromConstraints({ video: { facingMode: "environment" } }, video.current, (res) => {
-          if (res && vivant) {
-            vivant = false;
-            arreter();
-            setOuvert(false);
-            setCode(res.getText());
-            chercher(res.getText());
-          }
-        });
-      } catch (e) {
-        if (vivant) {
-          setOuvert(false);
-          setErreur("Je n'arrive pas à ouvrir la caméra. Autorise-la dans Safari, ou tape le numéro du code-barres ci-dessous.");
-        }
-      }
-    })();
+        setOuvert(false);
+        setErreur("Je n'arrive pas à ouvrir la caméra. Autorise-la dans Safari, ou tape le numéro du code-barres ci-dessous.");
+      });
     return () => {
       vivant = false;
-      arreter();
+      if (stop) stop();
     };
   }, [ouvert]);
 
