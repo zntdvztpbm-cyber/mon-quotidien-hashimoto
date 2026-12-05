@@ -31,6 +31,40 @@ export async function enregistrerCycle(_avant: string, donnees: FormData): Promi
     console.error("cycle", error.message);
     return "L’enregistrement n’a pas fonctionné. Réessaie dans un instant.";
   }
+
+  // Premier jour des règles : on coche aussi les jours suivants, selon la durée habituelle enregistrée.
+  let ajoutes = 0;
+  if (regles) {
+    const veille = new Date(Date.parse(`${jour}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
+    const [{ data: avant }, { data: profil }] = await Promise.all([
+      base.from("cycle").select("regles").eq("email", email).eq("jour", veille).maybeSingle(),
+      base.from("abonnes").select("duree_regles").eq("email", email).maybeSingle(),
+    ]);
+    const duree = Number(profil?.duree_regles) || 0;
+    if (!avant?.regles && duree > 1) {
+      const lignes = Array.from({ length: duree - 1 }, (_, k) => ({
+        email,
+        jour: new Date(Date.parse(`${jour}T00:00:00Z`) + (k + 1) * 86400000).toISOString().slice(0, 10),
+        regles: true,
+      }));
+      const { error: e2 } = await base.from("cycle").upsert(lignes, { onConflict: "email,jour" });
+      if (!e2) ajoutes = lignes.length;
+    }
+  }
   revalidatePath("/journal");
-  return "Ton cycle est enregistré.";
+  return ajoutes ? `Ton cycle est enregistré. J’ai aussi coché les ${ajoutes} jours suivants : décoche-les si tes règles s’arrêtent plus tôt.` : "Ton cycle est enregistré.";
+}
+
+export async function enregistrerDurees(donnees: FormData) {
+  const { email } = await abonneConnecte();
+  const regles = Math.round(Number(donnees.get("duree_regles")));
+  const cycle = Math.round(Number(donnees.get("duree_cycle")));
+  await clientAdmin()
+    .from("abonnes")
+    .update({
+      duree_regles: regles >= 2 && regles <= 10 ? regles : null,
+      duree_cycle: cycle >= 21 && cycle <= 45 ? cycle : null,
+    })
+    .eq("email", email);
+  revalidatePath("/journal");
 }

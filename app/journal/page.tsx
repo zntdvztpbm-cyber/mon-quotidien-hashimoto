@@ -5,6 +5,7 @@ import { accepterJournal } from "./actions";
 import FormulaireJournal from "./formulaire";
 import Cycle from "./cycle";
 import { prevision, SYMPTOMES } from "./cycle-donnees";
+import { enregistrerDurees } from "./cycle-actions";
 
 const EMAIL_CONTACT = "occhipintilou.lo@gmail.com";
 
@@ -98,15 +99,16 @@ export default async function Journal({
   const [{ data: cycleBrut }, { data: sexeBrut }, { data: energies }] = email
     ? await Promise.all([
         base.from("cycle").select("jour, regles, flux, symptomes").eq("email", email).gte("jour", ilYA),
-        base.from("abonnes").select("sexe").eq("email", email).maybeSingle(),
+        base.from("abonnes").select("sexe, duree_regles, duree_cycle").eq("email", email).maybeSingle(),
         base.from("journal").select("jour, energie_matin, energie_apres_midi, energie_soir").eq("email", email).gte("jour", ilYA),
       ])
     : [{ data: [] }, { data: null }, { data: [] }];
   const cycle = (cycleBrut ?? []) as { jour: string; regles: boolean; flux: number | null; symptomes: string[] | null }[];
-  const afficherCycle = (sexeBrut as { sexe?: string } | null)?.sexe !== "homme";
+  const reglages = (sexeBrut ?? null) as { sexe?: string; duree_regles?: number | null; duree_cycle?: number | null } | null;
+  const afficherCycle = reglages?.sexe !== "homme";
   const joursRegles = new Set(cycle.filter((c) => c.regles).map((c) => c.jour));
   const cycleDuJour = cycle.find((c) => c.jour === jourChoisi);
-  const prevu = prevision(cycle, aujourdhui);
+  const prevu = prevision(cycle, aujourdhui, reglages?.duree_cycle);
 
   // Lien avec l'énergie notée dans le journal : moyenne pendant les règles et les autres jours.
   const moyennes = { regles: [] as number[], autres: [] as number[] };
@@ -278,7 +280,9 @@ export default async function Journal({
                   {new Date(`${prevu.prochain}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" })}
                 </strong>
                 {prevu.dans > 0 ? ` (dans ${prevu.dans} jour${prevu.dans > 1 ? "s" : ""})` : " (aujourd’hui)"}.{" "}
-                {prevu.estimee
+                {prevu.habituel
+                  ? `Estimation sur ton cycle habituel de ${prevu.moyenne} jours.`
+                  : prevu.estimee
                   ? "Estimation sur un cycle de 28 jours : elle deviendra plus juste après quelques cycles notés."
                   : `Ton cycle dure en moyenne ${prevu.moyenne} jours.`}
               </p>
@@ -307,6 +311,29 @@ export default async function Journal({
             ) : null}
 
             <Verrou actif={!abonne}>
+              <form action={enregistrerDurees} className="mt-4 rounded-xl bg-creme px-4 py-3">
+                <p className="text-sm font-semibold">Ton cycle habituel</p>
+                <div className="mt-2 flex flex-wrap items-end gap-3 text-sm">
+                  <label>
+                    Durée des règles
+                    <span className="mt-1 flex items-center gap-1">
+                      <input name="duree_regles" inputMode="numeric" defaultValue={reglages?.duree_regles ?? ""} placeholder="5" className="w-16 rounded-lg border border-sauge/40 bg-white px-2 py-2 text-base" /> jours
+                    </span>
+                  </label>
+                  <label>
+                    Durée du cycle
+                    <span className="mt-1 flex items-center gap-1">
+                      <input name="duree_cycle" inputMode="numeric" defaultValue={reglages?.duree_cycle ?? ""} placeholder="28" className="w-16 rounded-lg border border-sauge/40 bg-white px-2 py-2 text-base" /> jours
+                    </span>
+                  </label>
+                  <button type="submit" className="rounded-lg border border-sauge px-3 py-2 font-semibold text-sauge">
+                    Enregistrer
+                  </button>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-brun/70">
+                  Quand tu coches le premier jour de tes règles, je coche aussi les jours suivants selon cette durée.
+                </p>
+              </form>
               <Cycle
                 key={`cycle-${jourChoisi}`}
                 jour={jourChoisi}
