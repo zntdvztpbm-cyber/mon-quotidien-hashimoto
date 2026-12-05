@@ -1,0 +1,95 @@
+// Analyse d'un produit (liste d'ingrédients) selon la situation choisie.
+// Repère indicatif : on ne conclut « vert » que si la liste d'ingrédients est connue.
+import {
+  ADDITIFS_MICI, AVOINE, ALCOOL, ALGUES, CAFE, CAFEINE, CHARCUT, FODMAP_FORT, FODMAP_MOYEN, GLUTEN, NITRITES, POLYOLS,
+  cherche, edulc, liste, norm, ordre,
+  type Produit, type Resultat, type Verdict, type Ligne,
+} from "./analyse-motifs";
+import { regles2 } from "./analyse2";
+
+export type { Produit, Resultat, Verdict, Ligne };
+
+export function analyser(p: Produit, situation: string): Resultat {
+  const t = norm(p.ingredients);
+  const connu = p.ingredients.trim().length > 0;
+  const add = p.additifs.map((a) => a.replace("en:", "").toLowerCase());
+  const tAdd = " " + add.join(" ") + " ";
+  const L: Ligne[] = [];
+  const o = (texte: string) => L.push({ v: "o", texte });
+  const r = (texte: string) => L.push({ v: "r", texte });
+  const v = (texte: string) => L.push({ v: "v", texte });
+
+  const gluten = cherche(t, GLUTEN);
+  if (p.allergenes.includes("en:gluten") && gluten.length === 0) gluten.push("gluten (indiqué comme allergène)");
+  const sansGluten = p.labels.includes("en:no-gluten");
+  const tracesGluten = p.traces.includes("en:gluten");
+  const nitrites = cherche(t, NITRITES).length > 0 || /\be249|e250|e251|e252/.test(tAdd);
+  const charcut = cherche(t, CHARCUT).length > 0 || nitrites;
+  const alcool = cherche(t.replace(/ vinaigre (?:de |d )?\w+ /g, " "), ALCOOL).length > 0;
+  const sucres = p.sucres;
+  const transforme = p.nova === 4;
+
+  switch (situation) {
+    case "coeliaque": {
+      const avoine = cherche(t, AVOINE);
+      if (sansGluten) v("Le produit porte la mention « sans gluten ».");
+      else if (gluten.length > 0) r("Contient du gluten : " + liste(gluten) + ".");
+      else if (avoine.length > 0) r("Contient de l'avoine : sauf mention « sans gluten », elle est souvent contaminée par le gluten.");
+      else if (tracesGluten) o("Peut contenir des traces de gluten (mention de précaution) : demande conseil à ton médecin ou à ton diététicien.");
+      else if (connu) v("Aucun ingrédient contenant du gluten dans la liste. Cherche quand même la mention « sans gluten » : la contamination croisée n'apparaît pas toujours.");
+      break;
+    }
+    case "sii": {
+      const fort = cherche(t, FODMAP_FORT).concat(cherche(t, POLYOLS)).concat(/ e420 | e421 | e965 | e966 | e967 | e953 /.test(tAdd) ? ["polyols"] : []);
+      const moyen = cherche(t, FODMAP_MOYEN).concat(gluten.length > 0 && !sansGluten ? ["blé ou seigle (fructanes)"] : []);
+      const f = Array.from(new Set(fort));
+      if (f.length > 0) r("Riche en FODMAP : " + liste(f) + ".");
+      if (moyen.length > 0) o("À surveiller selon la portion : " + liste(moyen) + ".");
+      if (connu && L.length === 0) v("Aucun ingrédient riche en FODMAP repéré dans la liste. Les arômes et les épices peuvent en cacher : lis la liste.");
+      break;
+    }
+    case "hashimoto":
+    case "basedow": {
+      const algues = cherche(t, ALGUES);
+      const caf = cherche(t, CAFE);
+      const cafeine = cherche(t, CAFEINE);
+      const basedow = situation === "basedow";
+      if (algues.length > 0) {
+        if (basedow) r("Contient des algues, très riches en iode : à éviter sans avis médical.");
+        else o("Contient des algues, très riches en iode : à garder pour de petites occasions.");
+      }
+      if (caf.length > 0 || cafeine.length > 0) {
+        if (basedow && caf.length > 0) r("Contient du café, du thé ou du guarana : la caféine accélère le cœur et accentue la nervosité.");
+        else if (basedow) o("Contient de la caféine : à éviter ou à garder en très petite quantité, elle accentue la nervosité et les palpitations.");
+        else o("Contient de la caféine : attends environ 1 heure après la prise de ton traitement avant d'en consommer, et demande le délai adapté à ton médecin ou à ton pharmacien.");
+      }
+      if (gluten.length > 0 && !sansGluten) o("Contient du gluten (" + liste(gluten) + "). Attention si tu évites le gluten : la maladie cœliaque est un peu plus fréquente avec une maladie de la thyroïde.");
+      if (basedow && alcool) o("Contient de l'alcool : à limiter, il peut accentuer les palpitations et la nervosité.");
+      if (connu && L.length === 0) v("Rien de particulier à signaler dans la liste pour ta situation.");
+      break;
+    }
+    case "lupus":
+    case "polyarthrite": {
+      const lupus = situation === "lupus";
+      if (charcut) {
+        const bacon = / bacon /.test(t);
+        if (lupus || bacon) r("Charcuterie très salée et riche en graisses saturées : à éviter autant que possible.");
+        else o("Charcuterie : les recommandations conseillent de la limiter (sel, graisses saturées).");
+      }
+      if (alcool) o("Contient de l'alcool : à limiter. Avec certains traitements (comme le méthotrexate), l'alcool est déconseillé : demande à ton médecin.");
+      if (connu && L.length === 0) v("Rien de particulier à signaler dans la liste pour ta situation.");
+      break;
+    }
+    default:
+      regles2(situation, { t, tAdd, sucres, transforme, alcool, charcut, connu, L, o, r, v });
+  }
+
+  if (!connu && L.every((l) => l.v === "v")) {
+    return { verdict: "?", lignes: [{ v: "o", texte: "Je n'ai pas la liste des ingrédients de ce produit : lis l'étiquette, ou tape la liste ci-dessous." }] };
+  }
+  let verdict: Verdict = "v";
+  for (const l of L) if (ordre[l.v] > ordre[verdict]) verdict = l.v;
+  const lignes = L.filter((l) => verdict === "v" || l.v !== "v");
+  if (!connu) lignes.push({ v: "o", texte: "Liste d'ingrédients absente : cet avis est incomplet. Lis l'étiquette." });
+  return { verdict, lignes };
+}
