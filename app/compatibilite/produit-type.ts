@@ -56,7 +56,7 @@ const TYPES: [string, string | null, string, string | null][] = [
   ["jus d orange", null, "Jus d'orange", null],
   ["jus de pomme", null, "Jus de pomme", null],
   ["yaourt|yogourt|yogurt", null, "Yaourt nature", null],
-  ["chocolat noir", null, "Chocolat noir", null],
+  ["chocolat noir|excellence|lindt", null, "Chocolat noir", null],
   ["chocolat", null, "Chocolat au lait", null],
   ["compote|puree de fruits", "sans sucre|allegee|nature|100|sans sucres", "Compote sans sucre ajouté", null],
   ["compote|puree de fruits", null, "Compote sucrée", null],
