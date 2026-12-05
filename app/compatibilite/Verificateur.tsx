@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { aliments, categories, normaliser, situations, type SituationId, type Verdict } from "./avis";
+import { trouver } from "./approx";
 
 const style: Record<Verdict, { titre: string; icone: string; carte: string; pastille: string }> = {
   v: {
@@ -32,16 +33,16 @@ export default function Verificateur({ disponibles }: { disponibles: SituationId
 
   const info = situations.find((s) => s.id === situation)!;
 
-  const resultats = useMemo(() => {
+  const { resultats, approx } = useMemo(() => {
     const q = normaliser(recherche);
-    return aliments
+    const base = aliments
       .filter((a) => !categorie || a.categorie === categorie)
-      .filter((a) => !filtre || a[situation][0] === filtre)
-      .filter((a) => {
-        if (!q) return true;
-        return normaliser(a.nom).includes(q) || (a.mots ?? []).some((m) => normaliser(m).includes(q));
-      })
+      .filter((a) => !filtre || a[situation][0] === filtre);
+    const exact = base
+      .filter((a) => !q || normaliser(a.nom).includes(q) || (a.mots ?? []).some((m) => normaliser(m).includes(q)))
       .sort((x, y) => x.nom.localeCompare(y.nom, "fr"));
+    if (exact.length > 0 || !q) return { resultats: exact, approx: false };
+    return { resultats: trouver(base, recherche).slice(0, 5), approx: true };
   }, [recherche, categorie, filtre, situation]);
 
   return (
@@ -128,6 +129,12 @@ export default function Verificateur({ disponibles }: { disponibles: SituationId
       <p role="status" className="mt-5 text-sm text-brun/70">
         {resultats.length} aliment{resultats.length > 1 ? "s" : ""}
       </p>
+
+      {approx && resultats.length > 0 && (
+        <p className="mt-2 rounded-2xl bg-white px-4 py-3 font-semibold text-sauge">
+          Je n&rsquo;ai pas trouvé « {recherche} ». Tu cherchais peut-être :
+        </p>
+      )}
 
       <ul className="mt-2 space-y-3">
         {resultats.map((a) => {
