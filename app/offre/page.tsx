@@ -1,4 +1,4 @@
-import { regimes } from "../app/donnees";
+import { regimes, maladiesChoix } from "../app/donnees";
 
 const LIEN_PAIEMENT = "https://buy.stripe.com/test_7sY3cxeGFbjX31K4bS7g400";
 const EMAIL_CONTACT = "occhipintilou.lo@icloud.com";
@@ -30,17 +30,17 @@ const questions = [
   },
 ];
 
-export default async function Offre({ searchParams }: { searchParams: Promise<{ regime?: string }> }) {
-  const { regime } = await searchParams;
+export default async function Offre({ searchParams }: { searchParams: Promise<{ regime?: string; maladie?: string }> }) {
+  const { regime, maladie } = await searchParams;
   const choix = regimes.find((r) => r.id === regime);
+  const situation = maladiesChoix.find((m) => m.id === maladie);
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
       <h1 className="font-titre text-3xl font-bold leading-tight">Voilà ton plan, prêt.</h1>
       <p className="mt-3 text-lg leading-relaxed">
-        {choix && choix.id !== "aucun"
-          ? `Il est construit autour de ton régime : ${choix.label.toLowerCase()}. `
-          : ""}
+        {situation ? `Il est construit autour de ta situation : ${situation.label}. ` : ""}
+        {choix && choix.id !== "aucun" ? `Et de ton régime : ${choix.label.toLowerCase()}. ` : ""}
         Il ne te reste qu’à le garder, et à l’utiliser chaque jour.
       </p>
 
