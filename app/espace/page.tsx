@@ -30,11 +30,12 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
       <h1 className="font-titre text-3xl font-bold leading-tight">Ton plan</h1>
-      <p className="mt-2">
-        <a href="/situation" className="text-sauge underline">
-          Ma situation (choisir ma maladie)
-        </a>
-      </p>
+            <a
+        href="/situation"
+        className="mt-4 block rounded-full border-2 border-sauge px-6 py-4 text-center text-lg font-semibold text-sauge"
+      >
+        Ma situation (choisir ma maladie)
+      </a>
 
       <h2 className="mt-8 font-titre text-xl font-semibold text-sauge">Tes recettes</h2>
       <p className="mt-2 leading-relaxed">Choisis ton régime : tu ne verras que les recettes qui te concernent.</p>
