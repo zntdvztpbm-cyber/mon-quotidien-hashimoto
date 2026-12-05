@@ -71,7 +71,7 @@ export default function Verificateur({ disponibles }: { disponibles: SituationId
       {disponibles.length === 1 && <p className="text-lg font-semibold text-sauge">{info.label}</p>}
 
       <p className="mt-3 text-sm leading-relaxed text-brun/80">{info.aide}</p>
-
+      <Scanner situation={situation} />
       <label htmlFor="recherche" className="mt-5 block font-semibold">
         Quel aliment veux-tu vérifier ?
       </label>
