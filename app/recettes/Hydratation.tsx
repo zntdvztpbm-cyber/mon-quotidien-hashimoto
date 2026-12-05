@@ -1,7 +1,7 @@
 "use client";
 // Carte « Hydratation » : un verre = 250 ml. Toucher un verre vide le remplit (avec ceux d'avant),
 // toucher un verre plein le vide (avec ceux d'après).
-import { useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { enregistrerHydratation } from "./hydratation-actions";
 
 const VERRE = 250;
@@ -22,22 +22,21 @@ function Verre({ plein }: { plein: boolean }) {
 export default function Hydratation({ initial, objectif, actif }: { initial: number; objectif: number; actif: boolean }) {
   const [ml, setMl] = useState(initial);
   const [erreur, setErreur] = useState(false);
-  const [, demarrer] = useTransition();
+  const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nombre = Math.max(6, Math.ceil(objectif / VERRE));
   const pleins = Math.round(ml / VERRE);
 
+  // Le verre change d'état tout de suite et ne revient jamais en arrière ; l'enregistrement part
+  // un court instant après le dernier appui (une seule requête si on touche plusieurs verres d'affilée).
   function toucher(k: number) {
     if (!actif) return;
-    const avant = ml;
     const suivant = (k < pleins ? k : k + 1) * VERRE;
     setMl(suivant);
-    demarrer(async () => {
-      const ok = await enregistrerHydratation(suivant);
-      if (!ok) {
-        setMl(avant);
-        setErreur(true);
-      } else setErreur(false);
-    });
+    if (minuterie.current) clearTimeout(minuterie.current);
+    minuterie.current = setTimeout(async () => {
+      const ok = await enregistrerHydratation(suivant).catch(() => false);
+      setErreur(!ok);
+    }, 600);
   }
 
   const atteint = ml >= objectif;
@@ -66,7 +65,7 @@ export default function Hydratation({ initial, objectif, actif }: { initial: num
       <p className="mt-3 text-xs leading-relaxed text-white/90">
         Un verre = 250 ml. Eau, tisanes, thé et café comptent ; les boissons sucrées et l&rsquo;alcool, non.
       </p>
-      {erreur && <p role="alert" className="mt-2 text-sm font-semibold">L&rsquo;enregistrement n&rsquo;a pas fonctionné. Réessaie dans un instant.</p>}
+      {erreur && <p role="alert" className="mt-2 text-sm font-semibold">Ton dernier verre n&rsquo;a pas pu être enregistré : vérifie ta connexion.</p>}
     </section>
   );
 }
