@@ -18,7 +18,10 @@ export default async function Recettes({ searchParams }: { searchParams: Promise
   const disponibles = TOUTES.filter((id) => pathologies.includes(id));
 
   const { regime } = await searchParams;
-  const choisis = regime ? regime.split(",") : (profil.regimes ?? []);
+  // Bulles : seulement les régimes enregistrés dans le profil (tous, s'il n'y en a pas encore).
+  const enregistres = (profil.regimes ?? []).filter((r) => r !== "aucun");
+  const proposes = enregistres.length ? regimes.filter((r) => enregistres.includes(r.id)) : (profil.regimes ?? []).includes("aucun") ? [] : regimes;
+  const choisis = regime ? regime.split(",").filter((r) => !enregistres.length || enregistres.includes(r)) : enregistres;
   const maladie = pathologies.includes("coeliaque") ? "coeliaque" : pathologies.includes("sii") ? "sii" : undefined;
   const liste = recettesPour(choisis, maladie);
 
@@ -45,12 +48,16 @@ export default async function Recettes({ searchParams }: { searchParams: Promise
       <section className="mt-10">
         <h2 className="font-titre text-xl font-semibold text-sauge">Mes recettes</h2>
         <p className="mt-2 leading-relaxed">
-          {choisis.length ? "Les recettes qui respectent tous tes régimes :" : "Choisis ton régime : tu ne verras que les recettes qui te concernent."}
+          {enregistres.length
+            ? "Les recettes qui respectent tes régimes. Touche un régime pour l’activer ou le retirer."
+            : proposes.length
+              ? "Choisis ton régime : tu ne verras que les recettes qui te concernent. Tu peux aussi l’enregistrer dans ton profil."
+              : "Toutes les recettes, adaptées à ta situation :"}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {regimes.map((r) => {
+          {proposes.map((r) => {
             const actif = choisis.includes(r.id);
-            const suivant = r.id === "aucun" ? ["aucun"] : actif ? choisis.filter((c) => c !== r.id) : [...choisis.filter((c) => c !== "aucun"), r.id];
+            const suivant = actif ? choisis.filter((c) => c !== r.id) : [...choisis.filter((c) => c !== "aucun"), r.id];
             return (
               <a
                 key={r.id}

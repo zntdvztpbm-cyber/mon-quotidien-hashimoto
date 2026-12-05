@@ -74,7 +74,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
       )}
 
       <section className="mt-6 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
-        <h2 className="font-titre text-xl font-semibold text-sauge">Tes besoins du jour</h2>
+        <h2 className="font-titre text-xl font-semibold text-sauge">Mes besoins du jour</h2>
         {total && quotidien ? (
           <>
             <p className="mt-2 font-titre text-4xl font-bold">
