@@ -1,4 +1,7 @@
-export type Regime = "sans-lactose" | "sans-gluten" | "vegetarien" | "vegan" | "anti-inflammatoire" | "aucun";
+import type { Regime } from "./recettes";
+
+export type { Regime, Recette } from "./recettes";
+export { recettes, recettesPour } from "./recettes";
 
 export const maladiesChoix: { id: string; label: string; phrase: string }[] = [
   { id: "hashimoto", label: "Hashimoto", phrase: "tu vis avec Hashimoto" },
@@ -56,27 +59,3 @@ export const besoins = [
   { id: "comprendre", label: "Comprendre ma maladie", phrase: "comprendre ta maladie" },
   { id: "suivre", label: "Suivre mes journées", phrase: "suivre tes journées pour voir ce qui t'aide" },
 ];
-
-export type Recette = { titre: string; tags: Regime[]; ingredients: string[]; astuce: string };
-
-export const recettes: Recette[] = [
-  {
-    titre: "Bowl saumon, patate douce, épinards",
-    tags: ["anti-inflammatoire", "sans-gluten", "sans-lactose"],
-    ingredients: ["Saumon 120 g", "Patate douce 150 g", "Épinards 60 g", "Graines de courge 10 g", "Huile d'olive 10 g", "Curcuma 1 g", "Poivre noir 0,5 g", "Sel 1 g", "Citron ½"],
-    astuce: "Saumon + graines de courge : vitamine D + magnésium. Le poivre accompagne le curcuma.",
-  },
-  {
-    titre: "Porridge de sarrasin, banane, noix",
-    tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten"],
-    ingredients: ["Flocons de sarrasin 50 g", "Lait végétal au choix 200 ml", "Banane 100 g", "Noix 15 g", "Graines de chia 5 g", "Cannelle 1 g", "Kiwi 80 g à côté"],
-    astuce: "Sarrasin + kiwi : fer + vitamine C pour mieux absorber le fer.",
-  },
-  {
-    titre: "Curry de lentilles corail et lait de coco",
-    tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten", "anti-inflammatoire"],
-    ingredients: ["Lentilles corail 70 g (sec)", "Lait de coco 100 ml", "Poivron rouge 80 g", "Carotte 60 g", "Oignon 50 g", "Gingembre 5 g", "Curcuma 2 g", "Poivre 0,5 g", "Sel 1,5 g", "Persil frais 5 g"],
-    astuce: "Lentilles + poivron rouge + persil : fer + vitamine C.",
-  },
-  {
-    titre: "
