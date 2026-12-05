@@ -5,6 +5,7 @@ const EMAIL_CONTACT = "occhipintilou.lo@icloud.com";
 
 const inclus = [
   "Les recettes de ton régime, avec l’astuce d’absorption de chacune",
+  "« Puis-je manger ça ? » : un avis vert, orange ou rouge pour tes aliments, avec scan de code-barres, adapté à ta maladie",
   "Ton journal de bord, sans limite : sommeil, repas, énergie, ressenti",
   "Toutes les cartes « Le savais-tu ? » pour comprendre ta maladie",
   "Les nouvelles recettes ajoutées au fil du temps",
@@ -13,11 +14,11 @@ const inclus = [
 const questions = [
   {
     q: "Est-ce que ça marche pour mon cas ?",
-    r: "Les recettes sont classées par régime (sans lactose, sans gluten, végétarien, vegan, anti-inflammatoire). Tu ne vois que celles qui te concernent. Ce contenu accompagne ton quotidien et ne remplace pas le suivi de ton médecin.",
+    r: "Alliée t’accompagne pour Hashimoto, Basedow, la maladie cœliaque, l’intestin irritable, Crohn, la rectocolite, le SOPK, le diabète de type 1 et 2, le lupus, la polyarthrite rhumatoïde et le cancer. Les recettes sont classées par régime (sans lactose, sans gluten, végétarien, vegan, anti-inflammatoire) : tu ne vois que celles qui te concernent. Alliée accompagne ton quotidien, elle ne soigne pas et ne remplace pas le suivi de ton médecin.",
   },
   {
     q: "Combien de temps ça me prend ?",
-    r: "Le journal se remplit en 30 secondes par jour. Les recettes sont pensées pour le quotidien, avec des ingrédients simples.",
+    r: "Le journal se remplit en 30 secondes par jour. Les recettes sont pensées pour le quotidien, avec des ingrédients simples. Pour un aliment ou un produit, tu tapes son nom ou tu scannes le code-barres : l’avis s’affiche en quelques secondes.",
   },
   {
     q: "Et si je veux arrêter ?",
@@ -25,7 +26,7 @@ const questions = [
   },
   {
     q: "À quoi sert exactement ce que je paie ?",
-    r: "À l’accès complet : les recettes de ton régime, le journal de bord sans limite, les cartes explicatives et les nouveautés.",
+    r: "À l’accès complet : les recettes de ton régime, « Puis-je manger ça ? » avec le scan de code-barres, le journal de bord sans limite, les cartes explicatives et les nouveautés.",
   },
 ];
 
@@ -80,7 +81,9 @@ export default async function Offre({ searchParams }: { searchParams: Promise<{ 
         ))}
       </div>
 
-      <p className="mt-10 text-sm leading-relaxed text-brun/70">Ce contenu ne remplace pas le suivi de ton médecin.</p>
+      <p className="mt-10 text-sm leading-relaxed text-brun/70">
+        Alliée accompagne, elle ne soigne pas. Ce contenu ne remplace pas le suivi de ton médecin.
+      </p>
     </main>
   );
 }
