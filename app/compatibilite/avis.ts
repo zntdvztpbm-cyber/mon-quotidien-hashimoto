@@ -13,7 +13,7 @@ import { notes } from "./avis-notes";
 import { lignes2 } from "./avis2-lignes";
 import { notes2a } from "./avis2-notes-a";
 import { notes2b } from "./avis2-notes-b";
-
+import { compotesBase, compotesAutres } from "./compotes";
 export { categories, normaliser };
 export type { Avis, Verdict };
 
@@ -111,7 +111,7 @@ function avis(code: string | undefined, pool: string[], suffixe: string): Avis {
   return [code[0] as Verdict, pool[Number(code.slice(1))] + suffixe];
 }
 
-export const aliments: Aliment[] = [...base, ...nouveaux].map((a) => {
+export const aliments: Aliment[] = [...base, ...nouveaux, ...compotesBase].map((a) => {
   const c = table.get(a.nom) ?? [];
   const d = table2.get(a.nom) ?? [];
   const g = gluten[a.nom] ? " Attention si tu évites le gluten : " + gluten[a.nom] + "." : "";
@@ -126,6 +126,7 @@ export const aliments: Aliment[] = [...base, ...nouveaux].map((a) => {
     sopk: avis(d[2], pool2, ""),
     crohn: avis(d[3], pool2, ""),
     rectocolite: avis(d[4], pool2, ""),
-    cancer: avis(d[5], pool2, ""),
+        cancer: avis(d[5], pool2, ""),
   };
+  return { ...r, ...(compotesAutres[a.nom] ?? {}) };
 });
