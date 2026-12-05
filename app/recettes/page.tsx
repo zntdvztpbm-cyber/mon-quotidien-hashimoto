@@ -1,12 +1,13 @@
 import { lecteur } from "@/lib/acces";
 import { chargerBesoins } from "@/lib/profil";
-import { ACTIVITES, adapter } from "@/lib/besoins";
+import { adapter } from "@/lib/besoins";
 import Verificateur from "../compatibilite/Verificateur";
 import type { SituationId } from "../compatibilite/avis";
 import { regimes, recettesPour } from "../app/donnees";
-import { ajouterActivite, retirerActivite } from "../espace/actions";
 import Verrou, { Bandeau } from "../Verrou";
 import Frigo from "./Frigo";
+import Hydratation from "./Hydratation";
+import { clientAdmin } from "@/lib/supabase";
 
 export const metadata = { title: "Recettes – Alliée" };
 
@@ -14,7 +15,17 @@ const TOUTES: SituationId[] = ["coeliaque", "sii", "hashimoto", "basedow", "lupu
 
 export default async function Recettes({ searchParams }: { searchParams: Promise<{ regime?: string }> }) {
   const { email, abonne, pathologies } = await lecteur();
-  const { profil, activites, total, facteur } = await chargerBesoins(email, pathologies);
+  const { profil, total, facteur } = await chargerBesoins(email, pathologies);
+
+  // Hydratation : environ 1,6 L de boissons par jour pour une femme, 2 L pour un homme (EFSA : 2 L et 2,5 L d'eau au total,
+  // dont environ 20 % apportés par les aliments), plus environ 0,5 L par heure de sport (moyenne de la semaine).
+  const jourParis = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
+  const { data: eau } = email
+    ? await clientAdmin().from("hydratation").select("ml").eq("email", email).eq("jour", jourParis).maybeSingle()
+    : { data: null };
+  const eauBue = Number(eau?.ml) || 0;
+  const minutesSport = profil.sport_seances && profil.sport_minutes ? (profil.sport_seances * profil.sport_minutes) / 7 : 0;
+  const objectifEau = Math.round(((profil.sexe === "homme" ? 2000 : 1600) + (minutesSport / 60) * 500) / 100) * 100;
   const disponibles = TOUTES.filter((id) => pathologies.includes(id));
 
   const { regime } = await searchParams;
@@ -41,43 +52,15 @@ export default async function Recettes({ searchParams }: { searchParams: Promise
         </Verrou>
       </section>
 
-      <section className="mt-10 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
-        <h2 className="font-titre text-xl font-semibold text-sauge">Une activité en plus aujourd&rsquo;hui ?</h2>
-        <p className="mt-1 text-sm leading-relaxed text-brun/70">Ton sport habituel est déjà compté dans ton profil. Ajoute ici seulement ce que tu as fait en plus aujourd&rsquo;hui (une longue marche, une séance supplémentaire…).</p>
-        {activites.length > 0 && (
-          <ul className="mt-2 divide-y divide-sauge/20">
-            {activites.map((a) => (
-              <li key={a.id} className="flex items-center justify-between gap-3 py-2">
-                <span>
-                  {ACTIVITES.find((x) => x.id === a.type)?.label ?? a.type}, {a.minutes} min
-                  <span className="text-sm text-brun/70"> ({a.kcal} kcal)</span>
-                </span>
-                <form action={retirerActivite}>
-                  <input type="hidden" name="id" value={a.id} />
-                  <button type="submit" className="text-sm text-sauge underline">
-                    Retirer
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className="mt-10">
         <Verrou actif={!abonne}>
-          <form action={ajouterActivite} className="mt-3 flex flex-wrap gap-2">
-            <select name="type" required className="min-w-0 flex-1 rounded-xl border border-sauge/40 bg-white px-3 py-3 text-base">
-              {ACTIVITES.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.label}
-                </option>
-              ))}
-            </select>
-            <input name="minutes" inputMode="numeric" placeholder="min" required aria-label="Durée en minutes" className="w-20 rounded-xl border border-sauge/40 bg-white px-3 py-3 text-base" />
-            <button type="submit" className="rounded-xl bg-sauge px-4 py-3 font-semibold text-white">
-              Ajouter
-            </button>
-          </form>
+          <Hydratation initial={eauBue} objectif={objectifEau} actif={abonne} />
         </Verrou>
-      </section>
+        <p className="mt-2 text-xs leading-relaxed text-brun/70">
+          Objectif estimé d&rsquo;après les repères européens (EFSA), en tenant compte de ton sport. Si ton médecin t&rsquo;a
+          demandé de limiter ce que tu bois, suis ses consignes.
+        </p>
+      </div>
 
       <section className="mt-10">
         <h2 className="font-titre text-xl font-semibold text-sauge">Tes recettes</h2>
