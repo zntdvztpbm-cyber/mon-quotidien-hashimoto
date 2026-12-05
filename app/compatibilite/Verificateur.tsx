@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { aliments, categories, normaliser, situations, type SituationId, type Verdict } from "./avis";
 import { trouver } from "./approx";
-
+import Scanner from "./Scanner";
 const style: Record<Verdict, { titre: string; icone: string; carte: string; pastille: string }> = {
   v: {
     titre: "Compatible",
