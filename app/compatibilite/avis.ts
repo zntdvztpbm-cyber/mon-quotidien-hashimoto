@@ -89,4 +89,45 @@ export const situations: { id: SituationId; label: string; aide: string }[] = [
 ];
 
 const nouveaux: AlimentBase[] = [
-  { nom: "Algues (nori, wakamé, kombu)", categorie: "Sauces et condiments", mots: ["nori", "wakamé", "kombu", "sushi", "algue"], coeliaque: ["o", "Nature, elles sont sans gluten, mais les algues assaisonnées ou les préparations du commerce sont à vérifier."], sii: ["v", "Le nori est pauvre
+  { nom: "Algues (nori, wakamé, kombu)", categorie: "Sauces et condiments", mots: ["nori", "wakamé", "kombu", "sushi", "algue"], coeliaque: ["o", "Nature, elles sont sans gluten, mais les algues assaisonnées ou les préparations du commerce sont à vérifier."], sii: ["v", "Le nori est pauvre en FODMAP."] },
+  { nom: "Crevettes et fruits de mer", categorie: "Viandes, poissons, œufs", mots: ["crevette", "moules", "huîtres", "coquillages"], coeliaque: ["v", "Nature. Les beignets et les panures contiennent du gluten."], sii: ["v", "Pauvres en FODMAP."] },
+  { nom: "Sel de table", categorie: "Sauces et condiments", mots: ["sel", "sel iodé", "sel de mer"], coeliaque: ["v", "Naturellement sans gluten."], sii: ["v", "Pauvre en FODMAP."] },
+];
+
+const pool2 = [...notes2a, ...notes2b];
+
+function lire(liste: string[]) {
+  const t = new Map<string, string[]>();
+  for (const l of liste) {
+    const p = l.split("|");
+    t.set(p[0], p.slice(1));
+  }
+  return t;
+}
+const table = lire(lignes);
+const table2 = lire(lignes2);
+
+function avis(code: string | undefined, pool: string[], suffixe: string): Avis {
+  if (!code) return ["v", "Rien de particulier à signaler."];
+  return [code[0] as Verdict, pool[Number(code.slice(1))] + suffixe];
+}
+
+export const aliments: Aliment[] = [...base, ...nouveaux, ...compotesBase].map((a) => {
+  const c = table.get(a.nom) ?? [];
+  const d = table2.get(a.nom) ?? [];
+  const g = gluten[a.nom] ? " Attention si tu évites le gluten : " + gluten[a.nom] + "." : "";
+  const r = {
+    ...a,
+    hashimoto: avis(c[0], notes, g),
+    basedow: avis(c[1], notes, g),
+    lupus: avis(c[2], notes, ""),
+    polyarthrite: avis(c[3], notes, ""),
+    diabete1: avis(d[0], pool2, ""),
+    diabete2: avis(d[1], pool2, ""),
+    sopk: avis(d[2], pool2, ""),
+    crohn: avis(d[3], pool2, ""),
+    rectocolite: avis(d[4], pool2, ""),
+    cancer: avis(d[5], pool2, ""),
+  };
+  return { ...r, ...(compotesAutres[a.nom] ?? {}) };
+});
