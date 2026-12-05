@@ -52,6 +52,9 @@ export default function Accueil() {
         Commencer gratuitement
       </a>
       <p className="mt-3 text-center text-sm">Trois questions, deux minutes, sans carte bancaire.</p>
+      <a href="/espace" className="mt-4 block text-center font-semibold text-sauge underline">
+        Découvrir l&rsquo;appli sans m&rsquo;inscrire
+      </a>
 
       <section className="mt-12">
         <h2 className="font-titre text-xl font-semibold text-sauge">Pour quelle maladie ?</h2>

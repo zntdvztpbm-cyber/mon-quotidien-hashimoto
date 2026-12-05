@@ -1,5 +1,6 @@
 import { clientAdmin } from "@/lib/supabase";
-import { abonneConnecte } from "@/lib/acces";
+import { lecteur } from "@/lib/acces";
+import Verrou, { Bandeau } from "../Verrou";
 import { accepterJournal } from "./actions";
 import FormulaireJournal from "./formulaire";
 
@@ -44,9 +45,9 @@ export default async function Journal({
 }: {
   searchParams: Promise<{ jour?: string; annee?: string }>;
 }) {
-  const { email, consentement } = await abonneConnecte();
+  const { email, abonne, consentement } = await lecteur();
 
-  if (!consentement) {
+  if (abonne && !consentement) {
     return (
       <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
         <h1 className="font-titre text-3xl font-bold leading-tight">Ton journal de bord</h1>
@@ -83,10 +84,12 @@ export default async function Journal({
   const annee = anneeValide(params.annee) ? Number(params.annee) : Number(jourChoisi.slice(0, 4));
 
   const base = clientAdmin();
-  const [{ data: dansLAnnee }, { data: duJour }] = await Promise.all([
-    base.from("journal").select("jour").eq("email", email).gte("jour", `${annee}-01-01`).lte("jour", `${annee}-12-31`),
-    base.from("journal").select("*").eq("email", email).eq("jour", jourChoisi).maybeSingle(),
-  ]);
+  const [{ data: dansLAnnee }, { data: duJour }] = email
+    ? await Promise.all([
+        base.from("journal").select("jour").eq("email", email).gte("jour", `${annee}-01-01`).lte("jour", `${annee}-12-31`),
+        base.from("journal").select("*").eq("email", email).eq("jour", jourChoisi).maybeSingle(),
+      ])
+    : [{ data: [] }, { data: null }];
 
   const remplis = new Set((dansLAnnee ?? []).map((l: Record<string, unknown>) => chaine(l.jour)));
   const ligne = (duJour ?? null) as Record<string, unknown> | null;
@@ -114,6 +117,7 @@ export default async function Journal({
 
   return (
     <main className="mx-auto max-w-3xl px-6 pb-16 pt-10">
+      {!abonne && <Bandeau />}
       <h1 className="font-titre text-3xl font-bold leading-tight">Ton journal de bord</h1>
 
       <section aria-label="Calendrier de l’année" className="mt-6 rounded-2xl border border-sauge/30 bg-white p-4">
@@ -224,7 +228,9 @@ export default async function Journal({
           </p>
         )}
 
-        <FormulaireJournal key={jourChoisi} jour={jourChoisi} valeurs={valeurs} />
+        <Verrou actif={!abonne}>
+          <FormulaireJournal key={jourChoisi} jour={jourChoisi} valeurs={valeurs} />
+        </Verrou>
 
         <p className="mt-10">
           <a href="/espace" className="text-sauge underline">

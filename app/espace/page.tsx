@@ -3,6 +3,8 @@ import { clientAdmin, clientSupabase } from "@/lib/supabase";
 import { ACTIVITES, adapter, facteurPortion, metabolismeBase, profilComplet, type Profil } from "@/lib/besoins";
 import { regimes, gGenes, recettesPour } from "../app/donnees";
 import { ajouterActivite, retirerActivite } from "./actions";
+import { lecteur } from "@/lib/acces";
+import Verrou, { Bandeau } from "../Verrou";
 
 async function deconnecter() {
   "use server";
@@ -23,33 +25,24 @@ function arrondi(n: number) {
 }
 
 export default async function Espace({ searchParams }: { searchParams: Promise<{ regime?: string; profil?: string }> }) {
-  const supabase = await clientSupabase();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user?.email) redirect("/connexion");
-  const email = user.email.toLowerCase();
-
-  const { data: abonnement } = await clientAdmin().from("abonnes").select("statut").eq("email", email).maybeSingle();
-  if (abonnement?.statut !== "actif") redirect("/connexion");
+  const { email, abonne, pathologies } = await lecteur();
 
   // Profil (colonnes ajoutées plus tard : si elles manquent, on continue sans).
-  const { data: profilBrut } = await clientAdmin()
-    .from("abonnes")
-    .select("pathologies, sexe, annee_naissance, taille_cm, poids_kg, nap, regimes")
-    .eq("email", email)
-    .maybeSingle();
+  const { data: profilBrut } = email
+    ? await clientAdmin()
+        .from("abonnes")
+        .select("pathologies, sexe, annee_naissance, taille_cm, poids_kg, nap, regimes")
+        .eq("email", email)
+        .maybeSingle()
+    : { data: { pathologies } };
   const profil = (profilBrut ?? null) as (Profil & { pathologies?: string[]; regimes?: string[] | null }) | null;
   const complet = profilComplet(profil);
   const base = profil ? metabolismeBase(profil) : null;
 
   const jour = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
-  const { data: activitesBrutes } = await clientAdmin()
-    .from("activites")
-    .select("id, type, minutes, kcal")
-    .eq("email", email)
-    .eq("jour", jour)
-    .order("id");
+  const { data: activitesBrutes } = email
+    ? await clientAdmin().from("activites").select("id, type, minutes, kcal").eq("email", email).eq("jour", jour).order("id")
+    : { data: [] };
   const activites = activitesBrutes ?? [];
   const sport = activites.reduce((s, a) => s + (Number(a.kcal) || 0), 0);
   const quotidien = base && complet ? Math.round(base * Number(profil!.nap)) : null;
@@ -63,6 +56,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
+      {!abonne && <Bandeau />}
       <h1 className="font-titre text-3xl font-bold leading-tight">Ton plan</h1>
       {profilOk && (
         <p role="status" className="mt-4 rounded-2xl bg-sauge/15 px-5 py-4 text-lg">
@@ -139,9 +133,11 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
               Renseigne ta taille, ton poids, ton âge et ton activité : je calcule ce dont ton corps a besoin chaque jour
               et j&rsquo;adapte les quantités des recettes à toi.
             </p>
-            <a href="/profil" className="mt-4 block rounded-full bg-sauge px-6 py-4 text-center text-lg font-semibold text-white">
-              Compléter mon profil
-            </a>
+            <Verrou actif={!abonne}>
+              <a href="/profil" className="mt-4 block rounded-full bg-sauge px-6 py-4 text-center text-lg font-semibold text-white">
+                Compléter mon profil
+              </a>
+            </Verrou>
           </>
         )}
       </section>
@@ -173,6 +169,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
       )}
 
       {choisis.length > 0 && (
+        <Verrou actif={!abonne}>
         <div className="mt-4 divide-y divide-sauge/30 border-y border-sauge/30">
           {liste.length === 0 && (
             <p className="py-4 leading-relaxed">
@@ -195,9 +192,11 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
             </details>
           ))}
         </div>
+        </Verrou>
       )}
 
       <h2 className="mt-12 font-titre text-xl font-semibold text-sauge">Le savais-tu ?</h2>
+      <Verrou actif={!abonne}>
       <div className="mt-3 divide-y divide-sauge/30 border-y border-sauge/30">
         {gGenes.slice(0, 4).map((g) => (
           <details key={g.id} className="py-4">
@@ -206,15 +205,22 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
           </details>
         ))}
       </div>
+      </Verrou>
       <a href="/savoir" className="mt-4 block rounded-full border border-sauge px-6 py-4 text-center text-lg font-semibold text-sauge">
         Voir toutes les cartes
       </a>
 
-      <form action={deconnecter} className="mt-12">
-        <button type="submit" className="text-sauge underline">
-          Me déconnecter
-        </button>
-      </form>
+      {abonne ? (
+        <form action={deconnecter} className="mt-12">
+          <button type="submit" className="text-sauge underline">
+            Me déconnecter
+          </button>
+        </form>
+      ) : (
+        <a href="/connexion" className="mt-12 inline-block text-sauge underline">
+          Me connecter
+        </a>
+      )}
       <p className="mt-6 text-sm leading-relaxed text-brun/70">
         Ce contenu ne remplace pas le suivi de ton médecin. Les besoins sont estimés avec la formule de Black et al. :
         pendant une grossesse, une poussée ou un cancer, demande conseil à ton équipe soignante.

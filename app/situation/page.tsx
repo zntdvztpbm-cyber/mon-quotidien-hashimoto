@@ -1,5 +1,5 @@
-import { clientAdmin } from "@/lib/supabase";
-import { abonneConnecte } from "@/lib/acces";
+import { lecteur } from "@/lib/acces";
+import Verrou, { Bandeau } from "../Verrou";
 import { maladies, groupes } from "../savoir/donnees";
 import { enregistrerSituation } from "./actions";
 
@@ -12,18 +12,14 @@ export default async function Situation({
 }: {
   searchParams: Promise<{ erreur?: string; groupe?: string }>;
 }) {
-  const { email } = await abonneConnecte();
+  const { abonne, pathologies } = await lecteur();
   const { erreur, groupe } = await searchParams;
 
-  const { data } = await clientAdmin()
-    .from("abonnes")
-    .select("pathologies")
-    .eq("email", email.toLowerCase())
-    .maybeSingle();
-  const actuelles: string[] = data?.pathologies?.length ? data.pathologies : ["hashimoto"];
+  const actuelles = pathologies;
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
+      {!abonne && <Bandeau />}
       <h1 className="font-titre text-3xl font-bold leading-tight">Ma situation</h1>
       <p className="mt-3 text-lg leading-relaxed">
         Choisis ta maladie : tu ne verras que les cartes « Le savais-tu ? » qui te concernent. Tu peux en choisir
@@ -37,6 +33,7 @@ export default async function Situation({
         </p>
       )}
 
+      <Verrou actif={!abonne}>
       <form action={enregistrerSituation}>
         <div className="mt-6 space-y-3">
           {maladies
@@ -114,6 +111,7 @@ export default async function Situation({
           Enregistrer
         </button>
       </form>
+      </Verrou>
 
       <p className="mt-8">
         <a href="/espace" className="text-sauge underline">

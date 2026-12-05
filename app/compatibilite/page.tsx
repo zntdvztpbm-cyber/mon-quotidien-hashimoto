@@ -1,36 +1,28 @@
-import { abonneConnecte } from "@/lib/acces";
-import { clientAdmin } from "@/lib/supabase";
+import { lecteur } from "@/lib/acces";
+import Verrou, { Bandeau } from "../Verrou";
 import Verificateur from "./Verificateur";
 import type { SituationId } from "./avis";
 
 export const metadata = { title: "Puis-je manger ça ? – Alliée" };
 
 export default async function Compatibilite() {
-  const { email } = await abonneConnecte();
-
-  const { data: profil } = await clientAdmin()
-    .from("abonnes")
-    .select("pathologies")
-    .eq("email", email.toLowerCase())
-    .maybeSingle();
-  const pathologies: string[] = profil?.pathologies?.length ? profil.pathologies : ["hashimoto"];
+  const { abonne, pathologies } = await lecteur();
 
   const disponibles = (["coeliaque", "sii", "hashimoto", "basedow", "lupus", "polyarthrite", "diabete1", "diabete2", "sopk", "crohn", "rectocolite", "cancer"] as SituationId[]).filter((id) => pathologies.includes(id));
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
-      <a href="/savoir" className="text-sm font-semibold text-sauge underline">
-        ← Retour aux cartes
-      </a>
-
-      <h1 className="mt-4 font-titre text-3xl font-bold">Puis-je manger ça ?</h1>
+      {!abonne && <Bandeau />}
+      <h1 className=" font-titre text-3xl font-bold">Puis-je manger ça ?</h1>
       <p className="mt-3 leading-relaxed">
         Tape un aliment et vois tout de suite s&rsquo;il est compatible avec ta situation. Vert : tu peux. Orange : à
         vérifier ou en petite quantité. Rouge : à éviter.
       </p>
 
       {disponibles.length > 0 ? (
-        <Verificateur disponibles={disponibles} />
+        <Verrou actif={!abonne}>
+          <Verificateur disponibles={disponibles} />
+        </Verrou>
       ) : (
         <div className="mt-8 rounded-2xl border border-sauge/30 bg-white px-5 py-5 leading-relaxed">
           <p className="font-semibold">Pas encore disponible pour ta situation</p>

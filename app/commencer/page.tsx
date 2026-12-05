@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { maladiesChoix, regimes, gGenes, besoins, phasesHashimoto, recettesPour } from "../app/donnees";
 
 type Cle = "maladie" | "phase" | "regime" | "gene" | "besoin";
@@ -51,6 +51,11 @@ export default function Commencer() {
   }
 
   const maladie = maladiesChoix.find((m) => m.id === rep.maladie?.[0]);
+
+  // Mémorise la maladie choisie pour l'aperçu de l'appli (onglets visibles avant paiement).
+  useEffect(() => {
+    if (maladie) document.cookie = `alliee_maladie=${maladie.id}; path=/; max-age=2592000; samesite=lax`;
+  }, [maladie]);
   const phase = phasesHashimoto.find((p) => p.id === rep.phase?.[0]);
   const regs = regimes.filter((r) => rep.regime?.includes(r.id));
   const genes = gGenes.filter((g) => rep.gene?.includes(g.id));
@@ -138,6 +143,9 @@ export default function Commencer() {
           className="mt-8 block rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white"
         >
           Voir l’accès complet
+        </a>
+        <a href="/espace" className="mt-3 block rounded-full border-2 border-sauge px-6 py-4 text-center text-lg font-semibold text-sauge">
+          Explorer l’appli d’abord
         </a>
         <button
           onClick={() => {
