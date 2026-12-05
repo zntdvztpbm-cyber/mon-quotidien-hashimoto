@@ -29,3 +29,63 @@ export const cartes = {
   "?": "border-brun/30 bg-white",
 };
 export const icones = { v: "✓", o: "!", r: "✕", "?": "?" };
+
+// Ouvre la caméra et lit le code-barres le plus vite possible : image recadrée, détecteur natif si Safari l'a,
+// sinon ZXing, deux tailles d'image en alternance. Renvoie une fonction pour tout arrêter.
+export async function lancer(v, onTrouve) {
+  const Z = await charger();
+  const hints = new Map();
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E]);
+  const flux = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+    audio: false,
+  });
+  let vivant = true;
+  const stop = () => {
+    vivant = false;
+    flux.getTracks().forEach((t) => t.stop());
+  };
+  v.srcObject = flux;
+  await v.play();
+  let natif = null;
+  try {
+    if ("BarcodeDetector" in window) natif = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+  } catch (e) {}
+  const mf = new Z.MultiFormatReader();
+  mf.setHints(hints);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  let n = 0;
+  const boucle = async () => {
+    if (!vivant) return;
+    if (v.videoWidth) {
+      const sw = v.videoWidth;
+      const sh = v.videoHeight * 0.6;
+      const w = n++ % 2 === 0 ? 800 : 1280;
+      canvas.width = w;
+      canvas.height = Math.round((w * sh) / sw);
+      ctx.drawImage(v, 0, (v.videoHeight - sh) / 2, sw, sh, 0, 0, canvas.width, canvas.height);
+      let texte = null;
+      if (natif) {
+        try {
+          const r = await natif.detect(canvas);
+          if (r && r[0]) texte = r[0].rawValue;
+        } catch (e) {}
+      }
+      if (!texte) {
+        try {
+          const img = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)));
+          texte = mf.decodeWithState(img).getText();
+        } catch (e) {}
+      }
+      if (texte && vivant) {
+        stop();
+        onTrouve(texte);
+        return;
+      }
+    }
+    if (vivant) setTimeout(boucle, 30);
+  };
+  boucle();
+  return stop;
+}
