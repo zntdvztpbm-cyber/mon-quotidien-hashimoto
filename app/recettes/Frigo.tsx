@@ -1,17 +1,48 @@
 "use client";
-// « Mon frigo » : la personne coche ce qu'elle a, l'appli compose jusqu'à 3 repas équilibrés
-// (une protéine, un féculent, des légumes, un dessert), en écartant ce qui est déconseillé pour ses maladies et ses régimes.
+// « Que manger avec ce que j'ai ? » : la personne écrit ce qu'elle a dans son frigo et ses placards,
+// l'appli reconnaît les aliments et crée une recette (une protéine, un féculent, des légumes, un dessert),
+// en écartant ce qui est déconseillé pour ses maladies et ses régimes.
 import { useMemo, useState } from "react";
-import { aliments, type SituationId, type Verdict } from "../compatibilite/avis";
-import { GROUPES, INGREDIENTS, type Ingredient } from "./frigo-donnees";
-
-type Avis = { v: Verdict; note: string; maladie: string };
+import { aliments, normaliser, type SituationId, type Verdict } from "../compatibilite/avis";
+import { trouver } from "../compatibilite/approx";
+import { INGREDIENTS, type Groupe, type Ingredient, type Tag } from "./frigo-donnees";
 
 const NOMS: Record<string, string> = {
   coeliaque: "maladie cœliaque", sii: "intestin irritable", hashimoto: "Hashimoto", basedow: "Basedow", lupus: "lupus",
   polyarthrite: "polyarthrite", diabete1: "diabète de type 1", diabete2: "diabète de type 2", sopk: "SOPK",
   crohn: "Crohn", rectocolite: "rectocolite", cancer: "cancer",
 };
+
+const GROUPE_DE: Record<string, Groupe> = {
+  "Viandes, poissons, œufs": "proteine",
+  "Légumineuses et soja": "proteine",
+  "Céréales et féculents": "feculent",
+  Légumes: "legume",
+  Fruits: "fruit",
+  "Laitages et alternatives": "laitier",
+  "Noix et graines": "extra",
+  "Sauces et condiments": "extra",
+};
+const PORTION: Record<Groupe, number> = { proteine: 120, feculent: 150, legume: 150, fruit: 150, laitier: 100, extra: 10 };
+
+// Transforme un aliment de la liste du vérificateur en ingrédient de recette.
+function versIngredient(nom: string): Ingredient | null {
+  const connu = INGREDIENTS.find((i) => i.ref === nom);
+  if (connu) return connu;
+  const a = aliments.find((x) => x.nom === nom);
+  const groupe = a ? GROUPE_DE[a.categorie] : undefined;
+  if (!a || !groupe) return null;
+  const n = normaliser(nom);
+  const tags: Tag[] = [];
+  if (a.categorie === "Viandes, poissons, œufs") tags.push(/poisson|surimi|crevette/.test(n) ? "poisson" : /oeuf|œuf/.test(n) ? "oeuf" : "viande");
+  if (groupe === "laitier" && !/lait d|lait de|soja|amande|avoine|riz/.test(n)) {
+    tags.push("laitier");
+    if (!/comte|parmesan|emmental|gruyere|cantal|beurre|sans lactose/.test(n)) tags.push("lactose");
+  }
+  if (/lentille|pois chiche|haricot|epinard|tofu|feve/.test(n)) tags.push("fer");
+  if (/poivron|kiwi|orange|citron|fraise|brocoli|tomate|chou|clementine|pamplemousse/.test(n)) tags.push("vitc");
+  return { id: "a-" + n, label: nom, ref: nom, groupe, grammes: PORTION[groupe], tags };
+}
 
 function quantite(i: Ingredient, facteur: number) {
   if (i.grammes === 0) return "";
@@ -24,184 +55,259 @@ function quantite(i: Ingredient, facteur: number) {
   return `${g >= 20 ? Math.round(g / 5) * 5 : Math.round(g)} ${i.unite ?? "g"}`;
 }
 
+const minuscule = (s: string) => s.split(" (")[0].split(" ou ")[0].split(",")[0].toLowerCase();
+const le = (s: string) => article(minuscule(s));
+// Ajoute l'article : « le riz », « la courgette », « les lentilles », « l'aubergine ».
+const FEMININ = /^(courgette|carotte|tomate|aubergine|salade|patate|semoule|pomme|betterave|endive|asperge|viande|volaille|dinde|banane|poire|orange|fraise|mozzarella|feta|truite|sardine|courge|citrouille|polenta|quinoa)/;
+function article(mot: string) {
+  const m = mot.toLowerCase();
+  if (/^(oeuf|œuf)/.test(m)) return "les " + m;
+  if (/s( |$)|x( |$)/.test(m.split(" ")[0] + " ") && !/^(riz|mais|maïs|pois$|ananas)/.test(m)) return "les " + m;
+  if (/^[aeiouyéèêâîôûh]/.test(m)) return "l'" + m;
+  return (FEMININ.test(m) && !/^quinoa/.test(m) ? "la " : "le ") + m;
+}
+const liste = (l: string[]) => (l.length <= 1 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l[l.length - 1]);
+
+// Étapes de préparation selon les ingrédients retenus.
+function etapes(items: Ingredient[]): string[] {
+  const p = items.find((i) => i.groupe === "proteine");
+  const f = items.find((i) => i.groupe === "feculent");
+  const legs = items.filter((i) => i.groupe === "legume");
+  const crus = legs.filter((l) => /salade|concombre|radis|avocat/.test(normaliser(l.label)));
+  const cuits = legs.filter((l) => !crus.includes(l));
+  const out: string[] = [];
+  if (f) {
+    const n = normaliser(f.label);
+    if (/pommes? de terre|patate|potiron/.test(n)) out.push(`Coupe ${le(f.label)} en cubes et fais-les rôtir 25 à 30 minutes au four à 200 °C avec un filet d'huile.`);
+    else if (/pain/.test(n)) out.push(`Fais griller ${le(f.label)} au moment de servir.`);
+    else out.push(`Fais cuire ${le(f.label)} dans une casserole d'eau bouillante, en suivant le temps indiqué sur le paquet.`);
+  }
+  if (cuits.length) out.push(`Coupe ${liste(cuits.map((l) => le(l.label)))} en morceaux et fais-les revenir 8 à 10 minutes à la poêle avec un filet d'huile d'olive, à feu moyen.`);
+  if (p) {
+    const n = normaliser(p.label);
+    if (/oeuf|œuf/.test(n)) out.push("Bats les œufs avec une pincée de sel et de poivre, verse-les sur les légumes et laisse cuire 3 à 4 minutes en omelette.");
+    else if (/lentille|pois chiche|haricot|feve/.test(n)) out.push(`Rince ${le(p.label)}, puis ajoute-les aux légumes 3 minutes pour les réchauffer.`);
+    else if (/tofu/.test(n)) out.push("Coupe le tofu en cubes et fais-le dorer 5 minutes à la poêle, avec un peu de sauce ou d'épices.");
+    else if (/jambon|surimi/.test(n)) out.push(`Coupe ${le(p.label)} en morceaux et ajoute-le au moment de servir.`);
+    else if (/poisson|saumon|crevette|cabillaud/.test(n)) out.push(`Fais cuire ${le(p.label)} à la poêle 3 à 4 minutes par face, ou 12 à 15 minutes au four à 180 °C.`);
+    else out.push(`Fais cuire ${le(p.label)} à la poêle 4 à 6 minutes par face, jusqu'à ce que le cœur soit bien cuit.`);
+  }
+  if (crus.length) out.push(`Prépare ${liste(crus.map((l) => le(l.label)))} en crudités, juste avant de servir.`);
+  out.push("Assemble dans l'assiette et assaisonne avec des herbes, des épices ou un filet de citron plutôt que beaucoup de sel.");
+  const dessert = items.find((i) => i.groupe === "fruit" || i.groupe === "laitier");
+  if (dessert) out.push(`En dessert : ${minuscule(dessert.label)}.`);
+  return out;
+}
+
 export default function Frigo({ situations, regimes, facteur }: { situations: SituationId[]; regimes: string[]; facteur: number }) {
-  const [coches, setCoches] = useState<string[]>([]);
-  const [menus, setMenus] = useState<ReturnType<typeof composer> | null>(null);
+  const [saisie, setSaisie] = useState("");
+  const [choisis, setChoisis] = useState<Ingredient[]>([]);
+  const [inconnus, setInconnus] = useState<string[]>([]);
+  const [idee, setIdee] = useState<number | null>(null);
 
-  // Avis le plus strict parmi les maladies de la personne, pour chaque ingrédient.
-  const avis = useMemo(() => {
-    const ordre = { v: 0, o: 1, r: 2 };
-    const res: Record<string, Avis> = {};
-    for (const i of INGREDIENTS) {
-      const a = aliments.find((x) => x.nom === i.ref);
-      let pire: Avis = { v: "v", note: "", maladie: "" };
-      for (const s of situations) {
-        if (!a) break;
-        const [v, note] = a[s];
-        if (ordre[v] > ordre[pire.v]) pire = { v, note, maladie: NOMS[s] ?? s };
-      }
-      // Régimes choisis : on les applique aussi via l'avis cœliaque (sans gluten) et intestin irritable (sans FODMAP).
-      if (a && regimes.includes("sans-gluten") && a.coeliaque[0] === "r") pire = { v: "r", note: a.coeliaque[1], maladie: "sans gluten" };
-      if (a && regimes.includes("sans-fodmap") && a.sii[0] === "r") pire = { v: "r", note: a.sii[1], maladie: "sans FODMAP" };
-      res[i.id] = pire;
+  function ajouter() {
+    const morceaux = saisie.split(/[,;\n]| et /).map((m) => m.trim()).filter(Boolean);
+    const nouveaux: Ingredient[] = [];
+    const pasTrouves: string[] = [];
+    for (const m of morceaux) {
+      const q = normaliser(m);
+      const exact =
+        aliments.find((a) => normaliser(a.nom) === q || (a.mots ?? []).some((x) => normaliser(x) === q)) ??
+        aliments.find((a) => normaliser(a.nom).includes(q) || (a.mots ?? []).some((x) => normaliser(x).includes(q)));
+      const a = exact ?? trouver(aliments, m)[0];
+      const ing = a ? versIngredient(a.nom) : null;
+      if (!ing) pasTrouves.push(m);
+      else if (!choisis.some((c) => c.id === ing.id) && !nouveaux.some((c) => c.id === ing.id)) nouveaux.push(ing);
     }
-    return res;
-  }, [situations, regimes]);
-
-  function exclu(i: Ingredient) {
-    if (regimes.includes("vegan") && i.tags.some((t) => ["viande", "poisson", "oeuf", "laitier"].includes(t))) return "vegan";
-    if (regimes.includes("vegetarien") && i.tags.some((t) => ["viande", "poisson"].includes(t))) return "végétarien";
-    if (regimes.includes("sans-lactose") && i.tags.includes("lactose")) return "sans lactose";
-    if (avis[i.id]?.v === "r") return avis[i.id].maladie;
-    return null;
+    setChoisis([...choisis, ...nouveaux]);
+    setInconnus(pasTrouves);
+    setSaisie("");
+    setIdee(null);
   }
 
-  function composer(ids: string[]) {
-    const dispo = INGREDIENTS.filter((i) => ids.includes(i.id) && !exclu(i));
-    const de = (g: string) => dispo.filter((i) => i.groupe === g);
+  // Avis le plus strict parmi les maladies de la personne, et régimes appliqués.
+  function avisDe(i: Ingredient): { v: Verdict; note: string; raison: string } {
+    const a = aliments.find((x) => x.nom === i.ref);
+    const ordre = { v: 0, o: 1, r: 2 };
+    let pire = { v: "v" as Verdict, note: "", raison: "" };
+    if (!a) return pire;
+    for (const s of situations) {
+      const [v, note] = a[s];
+      if (ordre[v] > ordre[pire.v]) pire = { v, note, raison: NOMS[s] ?? s };
+    }
+    if (regimes.includes("sans-gluten") && a.coeliaque[0] === "r") pire = { v: "r", note: a.coeliaque[1], raison: "sans gluten" };
+    if (regimes.includes("sans-fodmap") && a.sii[0] === "r") pire = { v: "r", note: a.sii[1], raison: "sans FODMAP" };
+    if (regimes.includes("vegan") && i.tags.some((t) => ["viande", "poisson", "oeuf", "laitier"].includes(t))) pire = { v: "r", note: "", raison: "vegan" };
+    if (regimes.includes("vegetarien") && i.tags.some((t) => ["viande", "poisson"].includes(t))) pire = { v: "r", note: "", raison: "végétarien" };
+    if (regimes.includes("sans-lactose") && i.tags.includes("lactose")) pire = { v: "r", note: "", raison: "sans lactose" };
+    return pire;
+  }
+
+  const recettes = useMemo(() => {
+    const ok = choisis.filter((i) => avisDe(i).v !== "r");
+    const de = (g: Groupe) => ok.filter((i) => i.groupe === g);
     const proteines = de("proteine");
     const feculents = de("feculent");
     const legumes = de("legume");
     const desserts = [...de("fruit"), ...de("laitier")];
     const extras = de("extra");
-    if (proteines.length + legumes.length + feculents.length < 2) return [];
-
-    const tag = (l: Ingredient[], t: string) => l.some((i) => i.tags.includes(t as never));
+    if (proteines.length + feculents.length + legumes.length < 2) return [];
+    const a = (l: Ingredient[], t: Tag) => l.some((i) => i.tags.includes(t));
+    const paires: Ingredient[][] = legumes.length < 2 ? [legumes] : legumes.flatMap((x, k) => legumes.slice(k + 1).map((y) => [x, y]));
     const combos: { score: number; items: Ingredient[] }[] = [];
-    for (const p of proteines.length ? proteines : [null]) {
-      for (const f of feculents.length ? feculents : [null]) {
-        const legs: Ingredient[][] = legumes.length < 2 ? [legumes] : legumes.flatMap((a, x) => legumes.slice(x + 1).map((b) => [a, b]));
-        for (const leg of legs) {
+    for (const p of proteines.length ? proteines : [null])
+      for (const f of feculents.length ? feculents : [null])
+        for (const leg of paires)
           for (const d of desserts.length ? desserts : [null]) {
             const items = [p, f, ...leg, d].filter(Boolean) as Ingredient[];
-            let score = 0;
-            if (p) score += 3;
-            if (f) score += 2;
-            score += leg.length * 2;
-            if (tag(items, "fer") && (tag(items, "vitc") || extras.some((e) => e.tags.includes("vitc")))) score += 3;
-            if (tag(items, "vitd") && (tag(items, "magnesium") || tag(items, "calcium") || extras.some((e) => e.tags.includes("magnesium")))) score += 2;
-            if (regimes.includes("anti-inflammatoire") && tag(items, "omega3")) score += 2;
-            score -= items.filter((i) => avis[i.id]?.v === "o").length;
+            let score = (p ? 3 : 0) + (f ? 2 : 0) + leg.length * 2;
+            if (a(items, "fer") && (a(items, "vitc") || a(extras, "vitc"))) score += 3;
+            if (a(items, "vitd") && (a(items, "magnesium") || a(items, "calcium") || a(extras, "magnesium"))) score += 2;
+            if (regimes.includes("anti-inflammatoire") && a(items, "omega3")) score += 2;
+            score -= items.filter((i) => avisDe(i).v === "o").length;
             combos.push({ score, items });
           }
-        }
-      }
-    }
-    combos.sort((a, b) => b.score - a.score);
-
-    // Trois menus différents : une protéine (ou un féculent) différente à chaque fois.
-    const choisis: typeof combos = [];
-    const legumesDe = (c: (typeof combos)[number]) => c.items.filter((i) => i.groupe === "legume").map((i) => i.id).join();
+    combos.sort((x, y) => y.score - x.score);
+    const retenues: typeof combos = [];
+    const cle = (c: (typeof combos)[number]) => c.items.filter((i) => i.groupe !== "fruit" && i.groupe !== "laitier").map((i) => i.id).join();
     for (const c of combos) {
-      const cle = c.items[0]?.id;
-      if (choisis.some((x) => x.items[0]?.id === cle || (legumes.length > 2 && legumesDe(x) === legumesDe(c)))) continue;
-      choisis.push(c);
-      if (choisis.length === 3) break;
+      if (retenues.some((r) => cle(r) === cle(c))) continue;
+      retenues.push(c);
+      if (retenues.length === 5) break;
     }
-
-    return choisis.map(({ items }) => {
-      const tout = [...items, ...extras.filter((e) => e.id !== "noix" || regimes.includes("anti-inflammatoire"))];
+    return retenues.map(({ items }) => {
+      const tout = [...items, ...extras];
       const pourquoi: string[] = [];
-      if (tag(tout, "fer") && tag(tout, "vitc"))
-        pourquoi.push("Fer + vitamine C : la vitamine C aide ton corps à absorber le fer, surtout celui des végétaux. Mange-les au même repas, et garde le thé ou le café pour plus tard.");
-      if (tag(tout, "vitd") && (tag(tout, "magnesium") || tag(tout, "calcium")))
-        pourquoi.push("Vitamine D + magnésium ou calcium : le magnésium aide à activer la vitamine D, qui aide à son tour à absorber le calcium. Bon pour tes os.");
-      if (tag(tout, "omega3")) pourquoi.push("Oméga-3 : ces bonnes graisses font partie d'une alimentation de type méditerranéen, recommandée dans les maladies inflammatoires.");
-      const vigilance = tout.filter((i) => avis[i.id]?.v === "o").map((i) => `${i.label} : ${avis[i.id].note}`);
-      const principal = items.filter((i) => i.groupe !== "fruit" && i.groupe !== "laitier");
+      if (a(tout, "fer") && a(tout, "vitc")) pourquoi.push("Fer + vitamine C : la vitamine C aide ton corps à absorber le fer, surtout celui des végétaux. Mange-les au même repas, et garde le thé ou le café pour plus tard.");
+      if (a(tout, "vitd") && (a(tout, "magnesium") || a(tout, "calcium"))) pourquoi.push("Vitamine D + magnésium ou calcium : le magnésium aide à activer la vitamine D, qui aide à son tour à absorber le calcium. Bon pour tes os.");
+      if (a(tout, "omega3")) pourquoi.push("Oméga-3 : ces bonnes graisses font partie d'une alimentation de type méditerranéen, recommandée dans les maladies inflammatoires.");
+      const plat = items.filter((i) => i.groupe !== "fruit" && i.groupe !== "laitier").map((i) => minuscule(i.label));
       return {
-        titre: principal.map((i) => i.label.split(" (")[0].toLowerCase()).join(", ").replace(/^./, (c) => c.toUpperCase()),
+        titre: "Assiette " + liste(plat),
         lignes: tout,
+        etapes: etapes(items),
         pourquoi,
-        vigilance,
+        vigilance: tout.filter((i) => avisDe(i).v === "o" && avisDe(i).note).map((i) => `${i.label} : ${avisDe(i).note}`),
       };
     });
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [choisis, situations, regimes]);
 
-  const ecartes = INGREDIENTS.filter((i) => coches.includes(i.id) && exclu(i));
+  const ecartes = choisis.filter((i) => avisDe(i).v === "r");
+  const r = idee !== null && recettes.length ? recettes[idee % recettes.length] : null;
 
   return (
     <div className="mt-3">
-      <p className="leading-relaxed text-brun/80">Coche ce que tu as sous la main : je te propose un repas équilibré, adapté à ta situation.</p>
-      {GROUPES.map((g) => (
-        <fieldset key={g.id} className="mt-4">
-          <legend className="font-semibold">{g.titre}</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {INGREDIENTS.filter((i) => i.groupe === g.id).map((i) => {
-              const actif = coches.includes(i.id);
-              return (
-                <button
-                  key={i.id}
-                  type="button"
-                  aria-pressed={actif}
-                  onClick={() => {
-                    setMenus(null);
-                    setCoches(actif ? coches.filter((c) => c !== i.id) : [...coches, i.id]);
-                  }}
-                  className={`rounded-full border px-4 py-2 text-sm ${actif ? "border-sauge bg-sauge font-semibold text-white" : "border-sauge/40 bg-white"}`}
-                >
-                  {i.label}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      ))}
+      <label htmlFor="frigo" className="block font-semibold">
+        Qu&rsquo;as-tu dans ton frigo et tes placards ?
+      </label>
+      <div className="mt-2 flex gap-2">
+        <input
+          id="frigo"
+          value={saisie}
+          onChange={(e) => setSaisie(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              ajouter();
+            }
+          }}
+          placeholder="Ex. : poulet, riz, courgette, citron"
+          className="min-w-0 flex-1 rounded-2xl border border-sauge/40 bg-white px-4 py-3 text-lg"
+        />
+        <button type="button" onClick={ajouter} disabled={!saisie.trim()} className="rounded-2xl bg-sauge px-4 py-3 font-semibold text-white disabled:opacity-40">
+          Ajouter
+        </button>
+      </div>
+      <p className="mt-1 text-sm text-brun/70">Sépare les aliments par des virgules, ou ajoute-les un par un.</p>
+
+      {inconnus.length > 0 && <p className="mt-2 text-sm text-brun/80">Je ne connais pas encore : {inconnus.join(", ")}.</p>}
+
+      {choisis.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-2" aria-label="Tes ingrédients">
+          {choisis.map((i) => (
+            <li key={i.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setChoisis(choisis.filter((c) => c.id !== i.id));
+                  setIdee(null);
+                }}
+                aria-label={`Retirer ${i.label}`}
+                className={`rounded-full border px-3 py-1.5 text-sm ${avisDe(i).v === "r" ? "border-brun/20 text-brun/50 line-through" : "border-sauge bg-sauge/10"}`}
+              >
+                {i.label} ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <button
         type="button"
-        onClick={() => setMenus(composer(coches))}
-        disabled={coches.length < 2}
-        className="mt-6 block w-full rounded-full bg-sauge px-6 py-4 text-lg font-semibold text-white disabled:opacity-40"
+        onClick={() => setIdee(idee === null ? 0 : idee + 1)}
+        disabled={choisis.length < 2}
+        className="mt-5 block w-full rounded-full bg-sauge px-6 py-4 text-lg font-semibold text-white disabled:opacity-40"
       >
-        Composer mon repas
+        {idee === null ? "Créer ma recette" : "Une autre idée"}
       </button>
 
-      {menus && (
-        <div className="mt-6 space-y-4" role="status">
+      {idee !== null && (
+        <div className="mt-5" role="status">
           {ecartes.length > 0 && (
-            <p className="rounded-2xl bg-creme px-4 py-3 text-sm leading-relaxed">
-              Je n&rsquo;ai pas utilisé : {ecartes.map((i) => `${i.label.toLowerCase()} (${exclu(i)})`).join(", ")}.
+            <p className="mb-3 rounded-2xl bg-creme px-4 py-3 text-sm leading-relaxed">
+              Je n&rsquo;ai pas utilisé : {ecartes.map((i) => `${minuscule(i.label)} (${avisDe(i).raison})`).join(", ")}.
             </p>
           )}
-          {menus.length === 0 && (
+          {!r ? (
             <p className="rounded-2xl border border-sauge/30 bg-white px-5 py-4 leading-relaxed">
-              Il me faut un peu plus d&rsquo;ingrédients compatibles : coche au moins une protéine, un féculent ou un légume.
+              Il me faut un peu plus d&rsquo;ingrédients compatibles : ajoute au moins une protéine, un féculent ou un légume.
             </p>
-          )}
-          {menus.map((m, n) => (
-            <article key={n} className="rounded-2xl border border-sauge/30 bg-white px-5 py-5">
-              <h3 className="font-titre text-xl font-semibold">{m.titre}</h3>
-              <ul className="mt-2 list-inside list-disc leading-relaxed">
-                {m.lignes.map((i) => (
+          ) : (
+            <article className="rounded-2xl border border-sauge/30 bg-white px-5 py-5">
+              <h3 className="font-titre text-xl font-semibold">{r.titre}</h3>
+              <h4 className="mt-3 font-semibold">Ingrédients</h4>
+              <ul className="mt-1 list-inside list-disc leading-relaxed">
+                {r.lignes.map((i) => (
                   <li key={i.id}>
-                    {i.label} {quantite(i, facteur) && <span className="text-brun/70">: {quantite(i, facteur)}</span>}
-                    {(i.groupe === "fruit" || i.groupe === "laitier") && <span className="text-brun/70"> (en dessert)</span>}
+                    {i.label}
+                    {quantite(i, facteur) && <span className="text-brun/70"> : {quantite(i, facteur)}</span>}
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-sm leading-relaxed">
-                Fais cuire les légumes à la poêle ou à la vapeur avec un filet d&rsquo;huile, la protéine à la poêle ou au four,
-                et sers avec le féculent. Assaisonne avec des herbes et des épices plutôt que beaucoup de sel.
-              </p>
-              {m.pourquoi.length > 0 && (
-                <div className="mt-3 text-sm leading-relaxed">
+              <h4 className="mt-4 font-semibold">Préparation</h4>
+              <ol className="mt-1 list-inside list-decimal space-y-1 leading-relaxed">
+                {r.etapes.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ol>
+              {r.pourquoi.length > 0 && (
+                <div className="mt-4 text-sm leading-relaxed">
                   <p className="font-semibold">Pourquoi cette association :</p>
-                  {m.pourquoi.map((t) => (
-                    <p key={t} className="mt-1">{t}</p>
+                  {r.pourquoi.map((t) => (
+                    <p key={t} className="mt-1">
+                      {t}
+                    </p>
                   ))}
                 </div>
               )}
-              {m.vigilance.length > 0 && (
-                <div className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed">
+              {r.vigilance.length > 0 && (
+                <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed">
                   <p className="font-semibold">À surveiller :</p>
-                  {m.vigilance.map((t) => (
-                    <p key={t} className="mt-1">{t}</p>
+                  {r.vigilance.map((t) => (
+                    <p key={t} className="mt-1">
+                      {t}
+                    </p>
                   ))}
                 </div>
+              )}
+              {recettes.length > 1 && (
+                <p className="mt-4 text-sm text-brun/70">
+                  Idée {(idee % recettes.length) + 1} sur {recettes.length} avec tes ingrédients.
+                </p>
               )}
             </article>
-          ))}
+          )}
         </div>
       )}
     </div>
