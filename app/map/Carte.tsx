@@ -36,9 +36,15 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
   const [lieux, setLieux] = useState<Lieu[]>([]);
   const [etat, setEtat] = useState<"zoom" | "chargement" | "ok" | "erreur">("zoom");
   const [choisi, setChoisi] = useState<Lieu | null>(null);
+  // Seuls les régimes du profil sont proposés ; sans régime enregistré, on montre tout.
+  const regimesProposes = useMemo(() => {
+    const miens = REGIMES_LIEUX.filter((r) => regimesProfil.includes(r.id));
+    return miens.length ? miens : REGIMES_LIEUX;
+  }, [regimesProfil]);
   const [filtreRegimes, setFiltreRegimes] = useState<string[]>(() =>
-    regimesProfil.filter((r) => REGIMES_LIEUX.some((x) => x.id === r)),
+    REGIMES_LIEUX.filter((r) => regimesProfil.includes(r.id)).map((r) => r.id),
   );
+  const [vue, setVue] = useState<[number, number, number, number] | null>(null);
   const [filtreTypes, setFiltreTypes] = useState<string[]>([]);
   const [specialises, setSpecialises] = useState(false);
   const [recherche, setRecherche] = useState("");
@@ -86,7 +92,17 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         }
       }, 400);
     };
-    m.on("moveend", charger);
+    m.on("moveend", () => {
+      const b = m.getBounds();
+      setVue([b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]);
+      charger();
+    });
+    // À l'ouverture : on se place directement là où se trouve la personne.
+    navigator.geolocation?.getCurrentPosition(
+      (p) => m.jumpTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 14 }),
+      () => setMessage("Autorise la localisation pour arriver directement autour de toi, ou cherche ta ville."),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+    );
     m.on("click", (e) => {
       if (!modeAjout.current) return;
       const pos = { lat: e.lngLat.lat, lon: e.lngLat.lng };
@@ -114,6 +130,11 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         return regs.some((r) => l.regimes[r] && (!specialises || l.regimes[r] === "100"));
       }),
     [lieux, filtreRegimes, filtreTypes, specialises],
+  );
+
+  const dansLaVue = useMemo(
+    () => (vue ? visibles.filter((l) => l.lat >= vue[0] && l.lat <= vue[2] && l.lon >= vue[1] && l.lon <= vue[3]).length : visibles.length),
+    [visibles, vue],
   );
 
   // --- Marqueurs
@@ -228,7 +249,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       <div className="mt-4">
         <p className="font-semibold">Régimes</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {REGIMES_LIEUX.map((r) => (
+          {regimesProposes.map((r) => (
             <button key={r.id} type="button" className={puce(filtreRegimes.includes(r.id))} onClick={() => setFiltreRegimes((x) => bascule(x, r.id))}>
               {r.label}
             </button>
@@ -248,7 +269,11 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         </div>
         {etat === "ok" && (
           <p className="mt-3 text-sm text-brun/70">
-            {visibles.length ? `${visibles.length} lieu${visibles.length > 1 ? "x" : ""} sur cette zone.` : "Aucun lieu avec ces filtres sur cette zone."}
+            {dansLaVue
+              ? `${dansLaVue} lieu${dansLaVue > 1 ? "x" : ""} sur la carte.`
+              : visibles.length
+                ? "Aucun lieu sur cette partie de la carte. Dézoome un peu pour voir ceux d'à côté."
+                : "Aucun lieu avec ces filtres ici. Dézoome un peu, ou ajoute un lieu que tu connais."}
           </p>
         )}
       </div>
