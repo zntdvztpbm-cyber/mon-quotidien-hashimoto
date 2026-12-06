@@ -97,6 +97,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
 
     let minuteur: ReturnType<typeof setTimeout> | undefined;
     let requete: AbortController | undefined;
+    let essais = 0;
     const charger = () => {
       clearTimeout(minuteur);
       minuteur = setTimeout(async () => {
@@ -117,6 +118,11 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
           if (json.tropLarge) return setEtat("zoom");
           setLieux(json.lieux);
           setEtat(json.indisponible && !json.lieux.length ? "erreur" : "ok");
+          // Serveurs OpenStreetMap saturés : on réessaie tout seul, deux fois au plus.
+          if (json.indisponible && essais < 2) {
+            essais++;
+            minuteur = setTimeout(() => charger(), 6000);
+          } else if (!json.indisponible) essais = 0;
         } catch (e) {
           if ((e as Error).name !== "AbortError") setEtat("erreur");
         }
@@ -251,7 +257,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
           <p className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-white/95 px-3 py-2 text-sm shadow">
             {etat === "zoom" && "Zoome sur une ville, ou cherche-la, pour voir les lieux."}
             {etat === "chargement" && "Je cherche les lieux autour…"}
-            {etat === "erreur" && "La carte des lieux ne répond pas pour l'instant. Réessaie dans un moment."}
+            {etat === "erreur" && "Les serveurs d'OpenStreetMap sont chargés. Je réessaie…"}
           </p>
         )}
       </div>
