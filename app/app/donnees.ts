@@ -132,7 +132,7 @@ export const gGenes: Gene[] = [
     id: "palpitations",
     label: "Les palpitations, la nervosité ou la sensation de chaleur",
     phrase: "les palpitations et la nervosité",
-    carte: "Palpitations, nervosité et sensation de chaleur peuvent venir du stress, du manque de sommeil ou de la caféine (café, thé, sodas, boissons énergisantes), qu'il vaut mieux limiter quand elles apparaissent. Parles-en à ton médecin : une simple prise de sang permet aussi de vérifier la thyroïde. Des palpitations fortes ou un essoufflement demandent un avis médical rapide.",
+    carte: "Palpitations, nervosité et sensation de chaleur peuvent venir du stress, du manque de sommeil ou de la caféine (café, thé, sodas, boissons énergisantes), qui les accentue chez certaines personnes. Parles-en à ton médecin : une simple prise de sang permet aussi de vérifier la thyroïde. Des palpitations fortes ou un essoufflement demandent un avis médical rapide.",
     variantes: [
       {
         pour: THYROIDE,
@@ -144,7 +144,7 @@ export const gGenes: Gene[] = [
     id: "froid",
     label: "La frilosité, la peau sèche ou la chute de cheveux",
     phrase: "la frilosité, la peau sèche et la chute de cheveux",
-    carte: "Frilosité, peau sèche et chute de cheveux peuvent venir d'un manque de fer, d'une alimentation trop restreinte ou d'une thyroïde qui ralentit. Une prise de sang chez ton médecin permet de faire le point.",
+    carte: "Frilosité, peau sèche et chute de cheveux peuvent venir d'un manque de fer ou de zinc, d'une alimentation trop restreinte ou d'une thyroïde qui ralentit. Une prise de sang chez ton médecin permet de faire le point.",
     variantes: [
       {
         pour: ["hashimoto"],
@@ -152,7 +152,7 @@ export const gGenes: Gene[] = [
       },
       {
         pour: ["coeliaque"],
-        texte: "Avec la maladie cœliaque, l'intestin abîmé absorbe moins bien le fer et d'autres nutriments, ce qui peut jouer sur la fatigue, la peau et les cheveux. Un régime sans gluten strict aide l'intestin à se réparer. Une prise de sang chez ton médecin permet de vérifier s'il te manque quelque chose.",
+        texte: "Avec la maladie cœliaque, l'intestin abîmé absorbe moins bien le fer et la vitamine B9, ce qui peut jouer sur la fatigue, la peau et les cheveux. Un régime sans gluten strict aide l'intestin à se réparer. Une prise de sang chez ton médecin permet de vérifier s'il te manque quelque chose.",
       },
     ],
   },
