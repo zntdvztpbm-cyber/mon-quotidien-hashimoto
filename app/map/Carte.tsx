@@ -5,12 +5,42 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Verrou from "../Verrou";
 import { REGIMES_LIEUX, TYPES_LIEUX, type Lieu } from "@/lib/lieux";
-import { ajouterLieu, chargerAvis, envoyerAvis, supprimerAvis, type Avis } from "./actions";
+import { ajouterLieu, chargerAvis, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
 const SAUGE = "#4f6b57";
 const BRUN = "#2e2622";
 const TERRACOTTA = "#a85a38";
 const ZOOM_MIN = 10;
+
+// Icônes dessinées au trait, une par type de lieu (affichées tant qu'il n'y a pas de photo).
+const ICONES: Record<string, string> = {
+  restaurant: '<path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v5M9 3v5M16 21V3c2.5 1 3.5 4 3.5 7s-1.5 4-3.5 4"/>',
+  cafe: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/>',
+  bar: '<path d="M5 4h14l-7 8-7-8zM12 12v8M8 20h8"/>',
+  boulangerie: '<path d="M3 15c0-4.5 4-8 9-8s9 3.5 9 8c0 1.5-1 2-2 2H5c-1 0-2-.5-2-2zM9 8l1.5 9M15 8l-1.5 9"/>',
+  patisserie: '<path d="M4 20h16M5 20v-6h14v6M5 14c0-2 1.5-3 3.5-3h7c2 0 3.5 1 3.5 3M12 11V7M12 7c-1 0-1.5-1-1-2l1-2 1 2c.5 1 0 2-1 2z"/>',
+  glacier: '<path d="M8 11l4 10 4-10M7 11a5 5 0 0 1 10 0z"/>',
+  rapide: '<path d="M4 10a8 5 0 0 1 16 0zM4 13h16M5 16h14a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/>',
+};
+const icone = (type: string, couleur: string) =>
+  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="${couleur}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES[type] ?? ICONES.restaurant}</svg>`;
+
+// Bulle en forme de repère de carte, avec la photo de la devanture (ou l'icône) au milieu.
+function bulle(l: Lieu) {
+  const cent = Object.values(l.regimes).includes("100");
+  const couleur = cent ? BRUN : SAUGE;
+  const el = document.createElement("button");
+  el.type = "button";
+  el.setAttribute("aria-label", l.nom);
+  el.style.cssText = "width:46px;height:56px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))";
+  const contour = l.avis?.soucis ? TERRACOTTA : couleur;
+  const milieu = l.photo
+    ? `<img src="${l.photo}" alt="" style="width:100%;height:100%;object-fit:cover" loading="lazy"/>`
+    : `<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center">${icone(l.type, couleur)}</span>`;
+  el.innerHTML = `<svg viewBox="0 0 46 56" width="46" height="56" style="position:absolute;inset:0"><path d="M23 55C23 55 3 33 3 21a20 20 0 0 1 40 0c0 12-20 34-20 34z" fill="${contour}"/></svg><span style="position:absolute;left:6px;top:4px;width:34px;height:34px;border-radius:50%;overflow:hidden;background:#fff">${milieu}</span>`;
+  el.style.position = "relative";
+  return el;
+}
 
 const puce = (actif: boolean) =>
   `rounded-full border px-3 py-1.5 text-sm ${actif ? "border-sauge bg-sauge text-white" : "border-sauge/40 bg-white text-sauge"}`;
@@ -143,26 +173,12 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
     if (!m) return;
     marqueurs.current.forEach((x) => x.remove());
     marqueurs.current = visibles.map((l) => {
-      const cent = Object.values(l.regimes).includes("100");
-      const el = document.createElement("button");
-      el.type = "button";
-      el.setAttribute("aria-label", l.nom);
-      const taille = cent ? 22 : 16;
-      Object.assign(el.style, {
-        width: taille + "px",
-        height: taille + "px",
-        borderRadius: "50%",
-        background: cent ? BRUN : SAUGE,
-        border: "2px solid white",
-        boxShadow: l.avis?.soucis ? `0 0 0 3px ${TERRACOTTA}` : "0 1px 3px rgba(0,0,0,.35)",
-        cursor: "pointer",
-        padding: "0",
-      });
+      const el = bulle(l);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         setChoisi(l);
       });
-      return new maplibregl.Marker({ element: el }).setLngLat([l.lon, l.lat]).addTo(m);
+      return new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([l.lon, l.lat]).addTo(m);
     });
   }, [visibles]);
 
@@ -243,7 +259,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-brun/70">
         <span><span className="mr-1 inline-block h-3 w-3 rounded-full align-middle" style={{ background: SAUGE }} />Propose des options</span>
         <span><span className="mr-1 inline-block h-3 w-3 rounded-full align-middle" style={{ background: BRUN }} />100 % spécialisé</span>
-        <span><span className="mr-1 inline-block h-3 w-3 rounded-full align-middle" style={{ boxShadow: `0 0 0 2px ${TERRACOTTA}` }} />Souci signalé dans un avis</span>
+        <span><span className="mr-1 inline-block h-3 w-3 rounded-full align-middle" style={{ background: TERRACOTTA }} />Souci signalé dans un avis</span>
       </p>
 
       <div className="mt-4">
@@ -310,6 +326,36 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
 function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne: boolean; pseudo: string; fermer: () => void; apres: () => void }) {
   const [avis, setAvis] = useState<Avis[] | null>(null);
   const [ecrire, setEcrire] = useState(false);
+  const [photo, setPhoto] = useState(lieu.photo);
+  const [envoi, setEnvoi] = useState("");
+
+  async function choisirPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const fichier = e.target.files?.[0];
+    e.target.value = "";
+    if (!fichier) return;
+    setEnvoi("Envoi de la photo…");
+    try {
+      const image = await createImageBitmap(fichier);
+      const echelle = Math.min(1, 900 / Math.max(image.width, image.height));
+      const toile = document.createElement("canvas");
+      toile.width = Math.round(image.width * echelle);
+      toile.height = Math.round(image.height * echelle);
+      toile.getContext("2d")!.drawImage(image, 0, 0, toile.width, toile.height);
+      const blob = await new Promise<Blob | null>((ok) => toile.toBlob(ok, "image/jpeg", 0.8));
+      if (!blob) throw new Error();
+      const f = new FormData();
+      f.set("lieu", lieu.cle);
+      f.set("photo", new File([blob], "devanture.jpg", { type: "image/jpeg" }));
+      const r = await envoyerPhoto(f);
+      setEnvoi(r.message);
+      if (r.ok && r.url) {
+        setPhoto(r.url);
+        apres();
+      }
+    } catch {
+      setEnvoi("La photo n'a pas pu être lue. Essaie avec une autre.");
+    }
+  }
   const recharger = () => chargerAvis(lieu.cle).then(setAvis, () => setAvis([]));
   useEffect(() => {
     recharger();
@@ -321,7 +367,11 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
   const itineraire = `https://maps.apple.com/?daddr=${lieu.lat},${lieu.lon}`;
 
   return (
-    <section id="fiche-lieu" className="mt-5 scroll-mt-4 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
+    <section id="fiche-lieu" className="mt-5 scroll-mt-4 overflow-hidden rounded-2xl border border-sauge/30 bg-white px-5 py-5">
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt={`Devanture de ${lieu.nom}`} className="-mx-5 -mt-5 mb-4 h-48 w-[calc(100%+2.5rem)] max-w-none object-cover" />
+      )}
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-brun/60">{nomType(lieu.type)}</p>
@@ -345,6 +395,15 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
         {lieu.site && <a href={lieu.site.startsWith("http") ? lieu.site : "https://" + lieu.site} target="_blank" rel="noreferrer" className="text-sauge underline">Site</a>}
         {lieu.tel && <a href={`tel:${lieu.tel.replace(/\s/g, "")}`} className="text-sauge underline">Appeler</a>}
       </p>
+
+      <Verrou actif={!abonne}>
+        <label className="mt-4 inline-block cursor-pointer text-sm font-semibold text-sauge underline">
+          {photo ? "Changer la photo de la devanture" : "Ajouter une photo de la devanture"}
+          <input type="file" accept="image/*" onChange={choisirPhoto} className="sr-only" />
+        </label>
+      </Verrou>
+      {envoi && <p className="mt-1 text-sm text-brun/70">{envoi}</p>}
+      {!photo && !envoi && <p className="mt-1 text-xs text-brun/60">Photographie la devanture, sans personne reconnaissable.</p>}
 
       <h3 className="mt-5 font-semibold">Avis des membres</h3>
       {avis === null && <p className="mt-1 text-sm text-brun/60">Chargement…</p>}

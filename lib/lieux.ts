@@ -15,6 +15,7 @@ export type Lieu = {
   horaires?: string;
   source: "osm" | "membre";
   avis?: { nombre: number; moyenne: number; soucis: number };
+  photo?: string;
 };
 
 export const REGIMES_LIEUX: { id: string; label: string; osm?: string }[] = [

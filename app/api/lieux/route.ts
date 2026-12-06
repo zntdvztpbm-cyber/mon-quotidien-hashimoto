@@ -59,7 +59,12 @@ export async function GET(req: Request) {
   ];
 
   if (lieux.length) {
-    const { data } = await admin.from("lieux_avis").select("lieu, note, souci").in("lieu", lieux.map((l) => l.cle));
+    const cles = lieux.map((l) => l.cle);
+    const [{ data }, photos] = await Promise.all([
+      admin.from("lieux_avis").select("lieu, note, souci").in("lieu", cles),
+      admin.from("lieux_photos").select("lieu, url").in("lieu", cles),
+    ]);
+    const photo = new Map((photos.data ?? []).map((p) => [p.lieu as string, p.url as string]));
     const resume = new Map<string, { nombre: number; total: number; soucis: number }>();
     for (const a of data ?? []) {
       const r = resume.get(a.lieu) ?? { nombre: 0, total: 0, soucis: 0 };
@@ -71,6 +76,8 @@ export async function GET(req: Request) {
     for (const l of lieux) {
       const r = resume.get(l.cle);
       if (r) l.avis = { nombre: r.nombre, moyenne: Math.round((r.total / r.nombre) * 10) / 10, soucis: r.soucis };
+      const ph = photo.get(l.cle);
+      if (ph) l.photo = ph;
     }
   }
 

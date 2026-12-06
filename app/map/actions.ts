@@ -87,3 +87,20 @@ export async function ajouterLieu(_: unknown, f: FormData): Promise<{ ok: boolea
   if (error || !data) return { ok: false, message: "Le lieu n'a pas pu être ajouté. Réessaie dans un instant." };
   return { ok: true, message: "Merci, le lieu est ajouté à la carte.", cle: "m:" + data.id };
 }
+
+// Photo de la devanture : une par lieu, la plus récente remplace l'ancienne.
+export async function envoyerPhoto(f: FormData): Promise<{ ok: boolean; message: string; url?: string }> {
+  const { email, abonne } = await lecteur();
+  if (!email || !abonne) return { ok: false, message: "Connecte-toi pour ajouter une photo." };
+  const lieu = propre(f.get("lieu"), 60);
+  const photo = f.get("photo");
+  if (!cleValide(lieu)) return { ok: false, message: "Lieu introuvable." };
+  if (!(photo instanceof File) || photo.type !== "image/jpeg" || photo.size > 900_000) return { ok: false, message: "La photo n'a pas pu être lue. Essaie avec une autre." };
+  const admin = clientAdmin();
+  const chemin = `${lieu.replace(":", "_")}/${Date.now()}.jpg`;
+  const { error } = await admin.storage.from("devantures").upload(chemin, Buffer.from(await photo.arrayBuffer()), { contentType: "image/jpeg" });
+  if (error) return { ok: false, message: "La photo n'a pas pu être envoyée. Réessaie dans un instant." };
+  const url = admin.storage.from("devantures").getPublicUrl(chemin).data.publicUrl;
+  await admin.from("lieux_photos").upsert({ lieu, url, email, cree_le: new Date().toISOString() }, { onConflict: "lieu" });
+  return { ok: true, message: "Merci, la photo est ajoutée.", url };
+}
