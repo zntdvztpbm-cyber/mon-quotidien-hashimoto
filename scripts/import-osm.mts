@@ -5,7 +5,7 @@ import { createInterface } from "node:readline";
 import { depuisOsm, type Lieu } from "../lib/lieux.ts";
 
 const [fichier] = process.argv.slice(2);
-const URL_SB = process.env.SUPABASE_URL!;
+const URL_SB = (process.env.SUPABASE_URL ?? "").trim().replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
 const CLE = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 if (!fichier || !URL_SB || !CLE) throw new Error("Usage : SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… tsx scripts/import-osm.mts lieux.geojsonseq");
 
