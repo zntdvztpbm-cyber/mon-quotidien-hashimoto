@@ -37,8 +37,9 @@ function bulle(l: Lieu) {
   const milieu = l.photo
     ? `<img src="${l.photo}" alt="" style="width:100%;height:100%;object-fit:cover" loading="lazy"/>`
     : `<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center">${icone(l.type, couleur)}</span>`;
-  el.innerHTML = `<svg viewBox="0 0 46 56" width="46" height="56" style="position:absolute;inset:0"><path d="M23 55C23 55 3 33 3 21a20 20 0 0 1 40 0c0 12-20 34-20 34z" fill="${contour}"/></svg><span style="position:absolute;left:6px;top:4px;width:34px;height:34px;border-radius:50%;overflow:hidden;background:#fff">${milieu}</span>`;
-  el.style.position = "relative";
+  // Le bouton lui-même garde le positionnement de la carte (position absolue) : on n'y touche pas,
+  // sinon les repères glissent quand on zoome. Le contenu est placé dans un bloc intérieur.
+  el.innerHTML = `<span style="position:relative;display:block;width:46px;height:56px"><svg viewBox="0 0 46 56" width="46" height="56" style="position:absolute;inset:0"><path d="M23 55C23 55 3 33 3 21a20 20 0 0 1 40 0c0 12-20 34-20 34z" fill="${contour}"/></svg><span style="position:absolute;left:6px;top:4px;width:34px;height:34px;border-radius:50%;overflow:hidden;background:#fff">${milieu}</span></span>`;
   return el;
 }
 
