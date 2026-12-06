@@ -355,7 +355,10 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         // Zoom juste assez pour séparer ces lieux.
         const lats = g.map((l) => l.lat);
         const lons = g.map((l) => l.lon);
-        m.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 70, maxZoom: 17, duration: 700 });
+        // (au moins 2 niveaux de zoom de plus, sinon la bulle semble ne rien faire).
+        const camera = m.cameraForBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 60 });
+        const zoom = Math.min(18, Math.max(m.getZoom() + 2, camera?.zoom ?? 0));
+        m.flyTo({ center: [lon, lat], zoom, duration: 700 });
       });
       return new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(m);
     });
