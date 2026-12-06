@@ -57,5 +57,6 @@ import { cartes4 } from "./cartes4";
 import { cartes5 } from "./cartes5";
 import { cartes6 } from "./cartes6";
 import { cartes7 } from "./cartes7";
+import { cartes8 } from "./cartes8";
 
-export const cartes: Carte[] = [...cartes1, ...cartes2, ...cartes3, ...cartes4, ...cartes5, ...cartes6, ...cartes7];
+export const cartes: Carte[] = [...cartes1, ...cartes2, ...cartes3, ...cartes4, ...cartes5, ...cartes6, ...cartes7, ...cartes8];

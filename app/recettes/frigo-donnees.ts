@@ -163,7 +163,19 @@ export const PLACARD_SUCRE: Ingredient[] = [
   { id: "myrtilles", label: "Myrtilles", ref: "Myrtille", groupe: "fruit", grammes: 125, tags: [] },
 ];
 
+export const FARINES_AUTRES: Ingredient[] = [
+  { id: "farine-riz", label: "Farine de riz", ref: "Riz", groupe: "extra", grammes: 0, tags: [] },
+  { id: "farine-sarrasin", label: "Farine de sarrasin", ref: "Sarrasin", groupe: "extra", grammes: 0, tags: ["fer", "magnesium"] },
+  { id: "farine-mais", label: "Farine de maïs", ref: "Maïs et polenta", groupe: "extra", grammes: 0, tags: [] },
+  { id: "farine-pois-chiche", label: "Farine de pois chiche", ref: "Pois chiches", groupe: "extra", grammes: 0, tags: ["fer"] },
+  { id: "farine-epeautre", label: "Farine d'épeautre", ref: "Farine de blé", groupe: "extra", grammes: 0, tags: [] },
+  { id: "farine-sans-gluten", label: "Farine sans gluten", ref: "Riz", groupe: "extra", grammes: 0, tags: [] },
+];
+
 export const SYNONYMES_SUCRE: Record<string, string> = {
+  "farine de riz": "farine-riz", "farine de sarrasin": "farine-sarrasin", "farine de ble noir": "farine-sarrasin", "farine de mais": "farine-mais",
+  "farine de pois chiche": "farine-pois-chiche", "farine de pois chiches": "farine-pois-chiche", "farine d epeautre": "farine-epeautre",
+  "farine sans gluten": "farine-sans-gluten", "mix sans gluten": "farine-sans-gluten", "farine de ble": "farine", "farine complete": "farine", "farine t45": "farine", "farine t55": "farine", "farine t65": "farine",
   sucre: "sucre", "sucre roux": "sucre", "sucre blanc": "sucre", cassonade: "sucre", "sucre en poudre": "sucre", "sucre glace": "sucre",
   levure: "levure", "levure chimique": "levure", "poudre a lever": "levure", bicarbonate: "levure",
   lait: "lait", "lait demi ecreme": "lait", "lait entier": "lait", "lait ecreme": "lait",

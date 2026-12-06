@@ -518,7 +518,7 @@ export const cartes1: Carte[] = [
     ],
     "theme": "micro",
     "titre": "Ton traitement et tes repas",
-    "texte": "La lévothyroxine s'absorbe mieux à jeun. Le café, le calcium, le fer, certains compléments et le soja peuvent en réduire l'absorption. On conseille souvent de la prendre à jeun, avec de l'eau, puis d'attendre avant de manger ou de boire un café, et d'espacer de plusieurs heures les compléments de calcium ou de fer. Suis toujours les consignes de ton médecin ou de ton pharmacien, c'est eux qui connaissent ton traitement."
+    "texte": "Prends ta lévothyroxine le matin, à jeun, avec un verre d'eau. Attends ensuite une heure avant de manger ou de boire un café ou un thé. Certains aliments et compléments gênent son absorption : le café, le thé, les fibres, le soja et les compléments (fer, calcium, magnésium…). Pour tes compléments, garde-les pour plus tard dans la journée : au moins 4 heures après ton traitement, et 2 heures après un repas. Le plus important : prends-le chaque jour dans les mêmes conditions, et suis les consignes de ton médecin ou de ton pharmacien."
   },
   {
     "id": "m2",
@@ -621,7 +621,7 @@ export const cartes1: Carte[] = [
     ],
     "theme": "analyses",
     "titre": "Ne change jamais ton traitement seule",
-    "texte": "Ne modifie pas et n'arrête pas ta lévothyroïde ni aucun autre médicament sans l'avis de ton médecin, même si tu te sens mieux. L'alimentation et le mode de vie accompagnent ton traitement, ils ne le remplacent pas."
+    "texte": "Ne modifie pas et n'arrête pas ta lévothyroxine ni aucun autre médicament sans l'avis de ton médecin, même si tu te sens mieux. L'alimentation et le mode de vie accompagnent ton traitement, ils ne le remplacent pas."
   },
   {
     "id": "p1",

@@ -5,11 +5,11 @@
 import { useMemo, useState } from "react";
 import { aliments, normaliser, type SituationId, type Verdict } from "../compatibilite/avis";
 import { trouver } from "../compatibilite/approx";
-import { AROMATES, INGREDIENTS, PLACARD_SUCRE, SYNONYMES, SYNONYMES_SUCRE, type Groupe, type Ingredient, type Tag } from "./frigo-donnees";
+import { AROMATES, FARINES_AUTRES, INGREDIENTS, PLACARD_SUCRE, SYNONYMES, SYNONYMES_SUCRE, type Groupe, type Ingredient, type Tag } from "./frigo-donnees";
 import { chercherDansBanque, SIGNE_SALE, SIGNE_SUCRE, type Correspondance } from "./banque";
 import { creerRecettes, court } from "./modeles";
 
-const TOUS = [...INGREDIENTS, ...AROMATES, ...PLACARD_SUCRE];
+const TOUS = [...INGREDIENTS, ...AROMATES, ...PLACARD_SUCRE, ...FARINES_AUTRES];
 const SYN: Record<string, string> = { ...SYNONYMES, ...SYNONYMES_SUCRE };
 
 // Nettoie ce que la personne tape : « 2 filets de poulet bio » → « poulet ».

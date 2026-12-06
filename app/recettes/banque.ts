@@ -16,9 +16,11 @@ export type RecetteBanque = {
   remplacements?: Record<string, string[]>; // propres à la recette, prioritaires sur la table générale
 };
 
-const FRUITS = ["pomme", "poire", "banane", "fraises", "kiwi", "orange", "clementine", "fruits-rouges", "cerises", "abricots", "mangue", "ananas", "myrtilles"];
+const FRUITS: string[] = ["pomme", "poire", "banane", "fraises", "kiwi", "orange", "clementine", "fruits-rouges", "cerises", "abricots", "mangue", "ananas", "myrtilles"];
 const FRUITS_CUISSON = ["pomme", "poire", "abricots", "cerises", "fruits-rouges", "myrtilles", "banane", "mangue"];
 const LAIT = ["lait", "lait-vegetal"];
+// Toutes les farines conviennent : la personne garde celle qu'elle a (riz, sarrasin… pour le sans gluten).
+const FARINES = ["farine", "farine-riz", "farine-sarrasin", "farine-mais", "farine-pois-chiche", "farine-epeautre", "farine-sans-gluten"];
 
 // Remplacements généraux, par ingrédient. Le premier ingrédient cité entre crochets permet de repérer
 // si la personne a déjà le remplaçant chez elle.
@@ -71,7 +73,7 @@ export const BANQUE: RecetteBanque[] = [
     type: "sucre",
     portions: "environ 8 crêpes",
     elements: [
-      { ids: ["farine"], texte: "125 g de farine" },
+      { ids: FARINES, texte: "125 g de farine" },
       { ids: ["oeufs"], texte: "2 œufs" },
       { ids: LAIT, texte: "250 ml de lait" },
       { ids: ["sucre"], texte: "1 cuillère à soupe de sucre", option: true },
@@ -98,35 +100,19 @@ export const BANQUE: RecetteBanque[] = [
     type: "sucre",
     portions: "environ 8 pancakes",
     elements: [
-      { ids: ["farine"], texte: "125 g de farine" },
+      { ids: FARINES, texte: "125 g de farine" },
       { ids: ["oeufs"], texte: "1 œuf" },
       { ids: LAIT, texte: "150 ml de lait" },
       { ids: ["levure"], texte: "1 cuillère à café de levure chimique" },
-      { ids: ["sucre"], texte: "1 cuillère à soupe de sucre", option: true },
-      { ids: FRUITS, texte: "des fruits pour servir", option: true },
+      { ids: ["sucre", "miel", "sirop-erable"], texte: "1 cuillère à soupe de sucre ou de miel", option: true },
+      { ids: FRUITS, texte: "des fruits : une banane écrasée dans la pâte, ou des fruits frais pour servir", option: true },
+      { ids: ["cannelle", "vanille"], texte: "un peu de cannelle ou de vanille", option: true },
     ],
     etapes: [
       "Mélange la farine, la levure et le sucre.",
-      "Ajoute l'œuf puis le lait petit à petit, en fouettant jusqu'à une pâte épaisse et lisse.",
+      "Ajoute l'œuf puis le lait petit à petit, en fouettant jusqu'à une pâte épaisse et lisse. Si tu as une banane, écrase-la et ajoute-la à la pâte : elle apporte du moelleux et permet de mettre moins de sucre.",
       "Verse une petite louche de pâte dans une poêle chaude légèrement graissée. Retourne quand des bulles apparaissent, environ 2 minutes.",
       "Sers avec des fruits frais.",
-    ],
-  },
-  {
-    id: "pancakes-banane",
-    titre: "Pancakes banane-œufs",
-    type: "sucre",
-    portions: "1 personne",
-    elements: [
-      { ids: ["banane"], texte: "1 banane bien mûre" },
-      { ids: ["oeufs"], texte: "2 œufs" },
-      { ids: ["cannelle"], texte: "un peu de cannelle", option: true },
-      { ids: ["avoine"], texte: "2 cuillères à soupe de flocons d'avoine", option: true },
-    ],
-    etapes: [
-      "Écrase la banane à la fourchette, puis mélange-la avec les œufs (et les flocons d'avoine).",
-      "Verse de petites portions dans une poêle chaude légèrement graissée.",
-      "Fais cuire 1 à 2 minutes de chaque côté, à feu doux : ces pancakes sont fragiles.",
     ],
   },
   {
@@ -154,7 +140,7 @@ export const BANQUE: RecetteBanque[] = [
     portions: "6 parts (le pot de yaourt sert de mesure)",
     elements: [
       { ids: ["yaourt"], texte: "1 yaourt nature" },
-      { ids: ["farine"], texte: "3 pots de farine" },
+      { ids: FARINES, texte: "3 pots de farine" },
       { ids: ["oeufs"], texte: "3 œufs" },
       { ids: ["sucre"], texte: "1 pot et demi de sucre" },
       { ids: ["huile"], texte: "½ pot d'huile" },
@@ -194,7 +180,7 @@ export const BANQUE: RecetteBanque[] = [
     portions: "4 personnes",
     elements: [
       { ids: FRUITS_CUISSON, texte: "500 g de fruits (pommes, poires, fruits rouges…)" },
-      { ids: ["farine", "avoine"], texte: "60 g de farine ou de flocons d'avoine" },
+      { ids: [...FARINES, "avoine"], texte: "60 g de farine ou de flocons d'avoine" },
       { ids: ["beurre"], texte: "50 g de beurre" },
       { ids: ["sucre"], texte: "40 g de sucre" },
       { ids: ["cannelle"], texte: "un peu de cannelle", option: true },
@@ -231,7 +217,7 @@ export const BANQUE: RecetteBanque[] = [
       { ids: ["cerises", "poire", "abricots", "fruits-rouges", "pomme"], texte: "400 g de fruits (cerises, poires, abricots…)" },
       { ids: ["oeufs"], texte: "3 œufs" },
       { ids: LAIT, texte: "250 ml de lait" },
-      { ids: ["farine"], texte: "60 g de farine" },
+      { ids: FARINES, texte: "60 g de farine" },
       { ids: ["sucre"], texte: "50 g de sucre" },
     ],
     etapes: [
@@ -287,7 +273,7 @@ export const BANQUE: RecetteBanque[] = [
     type: "sucre",
     portions: "6 muffins",
     elements: [
-      { ids: ["farine"], texte: "150 g de farine" },
+      { ids: FARINES, texte: "150 g de farine" },
       { ids: ["oeufs"], texte: "1 œuf" },
       { ids: LAIT, texte: "100 ml de lait" },
       { ids: ["sucre"], texte: "60 g de sucre" },
@@ -308,7 +294,7 @@ export const BANQUE: RecetteBanque[] = [
     type: "sucre",
     portions: "1 personne",
     elements: [
-      { ids: ["farine"], texte: "30 g de farine" },
+      { ids: FARINES, texte: "30 g de farine" },
       { ids: ["cacao", "chocolat"], texte: "1 cuillère à soupe de cacao (ou 20 g de chocolat fondu)" },
       { ids: ["oeufs"], texte: "1 œuf" },
       { ids: LAIT, texte: "3 cuillères à soupe de lait" },
