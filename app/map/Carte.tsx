@@ -10,7 +10,10 @@ import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, sig
 const SAUGE = "#4f6b57";
 const BRUN = "#2e2622";
 const TERRACOTTA = "#a85a38";
-const ZOOM_MIN = 11;
+// À partir de ce zoom, les vrais lieux sont chargés et regroupés à l'écran quand ils se chevauchent.
+const ZOOM_MIN = 9;
+// Au-delà de ce zoom, chaque lieu a sa bulle, sans regroupement.
+const ZOOM_SANS_GROUPE = 15;
 
 // Icônes dessinées au trait, une par type de lieu (affichées tant qu'il n'y a pas de photo).
 const ICONES: Record<string, string> = {
@@ -163,7 +166,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       const avant = detaille;
       detaille = m.getZoom() >= ZOOM_MIN;
       if (detaille && !avant) {
-        const [s, w, n, e] = zoneEcran(0.75);
+        const [s, w, n, e] = zoneEcran(0.2);
         const deja = depuisMemoire(casesDe(s, w, n, e));
         if (deja.length) {
           setGrappes([]);
@@ -195,12 +198,12 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
             setLieux([]);
             setGrappes(json.grappes ?? []);
             setEtat("zoom");
-            // Préparation : à partir d'un zoom moyen, on charge déjà les lieux de l'écran en arrière-plan,
+            // Préparation : juste avant le seuil, on charge déjà les lieux de l'écran en arrière-plan,
             // pour qu'ils apparaissent tout de suite quand on zoome.
-            if (z >= 9) {
+            if (z >= ZOOM_MIN - 1) {
               const [s, w, n, e] = zoneEcran(0);
               const cles = casesDe(s, w, n, e);
-              if (cles.length <= 120) await remplir(cles, requete.signal).catch(() => {});
+              if (cles.length <= 250) await remplir(cles, requete.signal).catch(() => {});
             }
           } catch (e) {
             if ((e as Error).name !== "AbortError") setEtat("erreur");
@@ -208,7 +211,8 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
           return;
         }
         // Zoom détaillé : on montre tout de suite ce qui est en mémoire, puis on complète.
-        const [s, w, n, e] = zoneEcran(0.75);
+        // Marge autour de l'écran : grande quand on est près, petite quand on voit toute une ville.
+        const [s, w, n, e] = zoneEcran(z >= 12 ? 0.75 : 0.2);
         const cles = casesDe(s, w, n, e);
         const deja = depuisMemoire(cles);
         setGrappes([]);
@@ -305,7 +309,54 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       });
       return;
     }
-    marqueurs.current = visibles.map((l) => {
+    // Regroupement à l'écran : les lieux qui se chevauchent forment une bulle avec leur nombre,
+    // placée exactement au milieu de ces lieux. Un lieu seul garde sa propre bulle.
+    const z = m.getZoom();
+    const groupes: Lieu[][] = [];
+    if (z < ZOOM_SANS_GROUPE) {
+      // Chaque lieu rejoint le groupe le plus proche à moins de 50 pixels, sinon il en crée un.
+      const centres: { x: number; y: number; g: Lieu[] }[] = [];
+      for (const l of visibles) {
+        const p = m.project([l.lon, l.lat]);
+        let meilleur: (typeof centres)[number] | null = null;
+        let distance = 50;
+        for (const c of centres) {
+          const d = Math.hypot(c.x - p.x, c.y - p.y);
+          if (d < distance) {
+            distance = d;
+            meilleur = c;
+          }
+        }
+        if (meilleur) {
+          meilleur.g.push(l);
+          const k = meilleur.g.length;
+          meilleur.x += (p.x - meilleur.x) / k;
+          meilleur.y += (p.y - meilleur.y) / k;
+        } else centres.push({ x: p.x, y: p.y, g: [l] });
+      }
+      for (const c of centres) groupes.push(c.g);
+    } else for (const l of visibles) groupes.push([l]);
+    const nombres = groupes.filter((g) => g.length > 1).map((g) => {
+      const lat = g.reduce((a, l) => a + l.lat, 0) / g.length;
+      const lon = g.reduce((a, l) => a + l.lon, 0) / g.length;
+      const n = g.length;
+      const taille = Math.round(Math.min(60, 30 + Math.log10(n) * 14));
+      const el = document.createElement("button");
+      el.type = "button";
+      el.setAttribute("aria-label", `${n} lieux, zoomer`);
+      el.textContent = String(n);
+      el.style.cssText = `width:${taille}px;height:${taille}px;border-radius:50%;background:${SAUGE};color:#fff;font-weight:600;font-size:13px;border:3px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;padding:0`;
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        // Zoom juste assez pour séparer ces lieux.
+        const lats = g.map((l) => l.lat);
+        const lons = g.map((l) => l.lon);
+        m.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 70, maxZoom: 17, duration: 700 });
+      });
+      return new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(m);
+    });
+    const seuls = groupes.filter((g) => g.length === 1).map((g) => g[0]);
+    marqueurs.current = [...nombres, ...seuls.map((l) => {
       const el = bulle(l);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -329,8 +380,8 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         });
       });
       return new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([l.lon, l.lat]).addTo(m);
-    });
-  }, [visibles, grappes, filtreRegimes, filtreTypes, specialises]);
+    })];
+  }, [visibles, grappes, filtreRegimes, filtreTypes, specialises, vue]);
 
   useEffect(() => {
     // Fiche ouverte : la page derrière ne défile plus.
