@@ -87,6 +87,13 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
     REGIMES_LIEUX.filter((r) => regimesProfil.includes(r.id)).map((r) => r.id),
   );
   const [vue, setVue] = useState<[number, number, number, number] | null>(null);
+  // Les régimes choisis sont envoyés au serveur, qui ne renvoie que les lieux utiles (réponse plus légère).
+  const regimesRef = useRef(filtreRegimes);
+  useEffect(() => {
+    if (regimesRef.current.join() === filtreRegimes.join()) return;
+    regimesRef.current = filtreRegimes;
+    carte.current?.fire("moveend");
+  }, [filtreRegimes]);
   const [filtreTypes, setFiltreTypes] = useState<string[]>([]);
   const [specialises, setSpecialises] = useState(false);
   const [recherche, setRecherche] = useState("");
@@ -146,7 +153,10 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
             Math.ceil((b.getNorth() + dLat) * 1e4) / 1e4,
             Math.ceil((b.getEast() + dLon) * 1e4) / 1e4,
           ];
-          const r = await fetch(`/api/lieux?bbox=${zone.join(",")}`, {
+          // Arrondi à la grille de 0,02° : deux recherches voisines partagent la même réponse en cache.
+          const g = (x: number, haut: boolean) => +((haut ? Math.ceil(x / 0.02) : Math.floor(x / 0.02)) * 0.02).toFixed(2);
+          const grille = [g(zone[0], false), g(zone[1], false), g(zone[2], true), g(zone[3], true)];
+          const r = await fetch(`/api/lieux?bbox=${grille.join(",")}&regimes=${encodeURIComponent(regimesRef.current.join(","))}`, {
             signal: requete.signal,
           });
           const json = (await r.json()) as { lieux: Lieu[]; indisponible?: boolean; tropLarge?: boolean };
@@ -161,7 +171,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         } catch (e) {
           if ((e as Error).name !== "AbortError") setEtat("erreur");
         }
-      }, 400);
+      }, 150);
     };
     m.on("moveend", () => {
       const b = m.getBounds();
@@ -276,8 +286,9 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
     const r = await fetch(`/api/ville?q=${encodeURIComponent(recherche)}`).then((x) => x.json());
     if (!r.trouve) return setMessage("Je ne trouve pas ce lieu. Essaie avec le nom de la ville.");
     const [w, s, e2, n] = r.bbox as number[];
-    if (n - s > 0.05 || e2 - w > 0.05) carte.current?.flyTo({ center: [r.lon, r.lat], zoom: 13 });
-    else carte.current?.fitBounds([[w, s], [e2, n]], { maxZoom: 16, padding: 20 });
+    // Changement de ville : on y va directement, sans longue animation, pour que les lieux arrivent vite.
+    if (n - s > 0.05 || e2 - w > 0.05) carte.current?.jumpTo({ center: [r.lon, r.lat], zoom: 13 });
+    else carte.current?.fitBounds([[w, s], [e2, n]], { maxZoom: 16, padding: 20, duration: 400 });
   }
 
   function autourDeMoi() {

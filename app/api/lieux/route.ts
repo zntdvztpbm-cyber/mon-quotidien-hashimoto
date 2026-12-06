@@ -44,6 +44,18 @@ async function depuisOpenStreetMap(s: number, w: number, n: number, e: number): 
   }
 }
 
+const CARRES = new Map<string, { lieux: Lieu[]; maj: number; lu: number }>();
+if (CARRES.size > 3000) CARRES.clear();
+
+let memoireAjouts: { quand: number; carte: Map<string, Lieu["regimes"]> } | null = null;
+async function regimesAjoutes() {
+  if (memoireAjouts && Date.now() - memoireAjouts.quand < 60 * 1000) return memoireAjouts.carte;
+  const { data } = await clientAdmin().from("lieux_infos").select("lieu, regimes").not("regimes", "is", null).limit(10000);
+  const carte = new Map((data ?? []).map((d) => [d.lieu as string, d.regimes as Lieu["regimes"]]));
+  memoireAjouts = { quand: Date.now(), carte };
+  return carte;
+}
+
 // --- Carte dézoomée : des bulles avec un nombre, regroupées par grandes zones.
 let memoireResumes: { quand: number; lignes: { i: number; j: number; r: Resume }[] } | null = null;
 
@@ -103,8 +115,21 @@ export async function GET(req: Request) {
   if (cases.length > 400) return NextResponse.json({ tropLarge: true, lieux: [] });
 
   const admin = clientAdmin();
-  const { data: enCache } = await admin.from("osm_cases").select("cle, lieux, maj").in("cle", cases.map((c) => c.cle));
-  const memoire = new Map((enCache ?? []).map((c) => [c.cle as string, { lieux: c.lieux as Lieu[], maj: new Date(c.maj).getTime() }]));
+  // Les carrés déjà lus restent 10 minutes en mémoire du serveur : pas besoin de les relire dans la base.
+  const memoire = new Map<string, { lieux: Lieu[]; maj: number }>();
+  for (const c of cases) {
+    const m = CARRES.get(c.cle);
+    if (m && Date.now() - m.lu < 10 * 60 * 1000) memoire.set(c.cle, m);
+  }
+  const aLire = cases.filter((c) => !memoire.has(c.cle)).map((c) => c.cle);
+  for (let k = 0; k < aLire.length; k += 60) {
+    const { data } = await admin.from("osm_cases").select("cle, lieux, maj").in("cle", aLire.slice(k, k + 60));
+    for (const c of data ?? []) {
+      const v = { lieux: c.lieux as Lieu[], maj: new Date(c.maj).getTime(), lu: Date.now() };
+      memoire.set(c.cle as string, v);
+      CARRES.set(c.cle as string, v);
+    }
+  }
   const aCharger = cases.filter((c) => !memoire.has(c.cle) || Date.now() - memoire.get(c.cle)!.maj > FRAIS);
 
   let indisponible = false;
@@ -116,7 +141,10 @@ export async function GET(req: Request) {
       const parCase = new Map<string, Lieu[]>(aCharger.map((c) => [c.cle, []]));
       for (const l of trouves) parCase.get(cleCase(l.lat, l.lon))?.push(l);
       const maj = new Date().toISOString();
-      for (const [cle, lieux] of parCase) memoire.set(cle, { lieux, maj: Date.now() });
+      for (const [cle, lieux] of parCase) {
+        memoire.set(cle, { lieux, maj: Date.now() });
+        CARRES.set(cle, { lieux, maj: Date.now(), lu: Date.now() });
+      }
       await admin.from("osm_cases").upsert([...parCase].map(([cle, lieux]) => ({ cle, lieux, resume: resumer(lieux), maj })));
     } else {
       // Serveurs saturés : on montre ce qu'on a déjà, même ancien.
@@ -137,7 +165,7 @@ export async function GET(req: Request) {
       .limit(1000),
   ]);
 
-  const lieux: Lieu[] = [
+  const tous: Lieu[] = [
     ...osm,
     ...((membres.data ?? []) as { id: string; nom: string; type: string; lat: number; lon: number; regimes: Lieu["regimes"]; adresse: string | null }[]).map((m) => ({
       cle: "m:" + m.id,
@@ -150,6 +178,17 @@ export async function GET(req: Request) {
       source: "membre" as const,
     })),
   ];
+
+  // Régimes ajoutés par les membres (peu nombreux : gardés une minute en mémoire), puis tri :
+  // seulement la zone demandée et, si on les précise, les régimes voulus. La réponse reste légère.
+  const ajouts = await regimesAjoutes();
+  const voulus = (params.get("regimes") ?? "").split(",").filter(Boolean);
+  const lieux = tous.filter((l) => {
+    if (l.lat < s || l.lat > n || l.lon < w || l.lon > e) return false;
+    const ajout = ajouts.get(l.cle);
+    if (ajout) l.regimes = { ...l.regimes, ...ajout };
+    return !voulus.length || voulus.some((r) => l.regimes[r]);
+  });
 
   if (lieux.length) {
     const cles = lieux.map((l) => l.cle);
@@ -189,6 +228,6 @@ export async function GET(req: Request) {
   // On ne garde pas en cache une réponse incomplète (serveur OpenStreetMap indisponible).
   return NextResponse.json(
     { lieux, indisponible },
-    { headers: { "Cache-Control": "no-store" } },
+    { headers: { "Cache-Control": indisponible ? "no-store" : "public, s-maxage=60, stale-while-revalidate=300" } },
   );
 }
