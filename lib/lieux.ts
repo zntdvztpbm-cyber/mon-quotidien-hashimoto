@@ -158,3 +158,11 @@ export function compter(c: Record<string, number>, regimes: string[], types: str
   }
   return n;
 }
+
+// Choix proposés aux membres quand OpenStreetMap ne connaît pas la cuisine d'un lieu.
+export const CUISINES_CHOIX = [
+  "française", "italienne", "pizzas", "méditerranéenne", "libanaise", "marocaine", "grecque", "turque", "espagnole",
+  "japonaise", "chinoise", "vietnamienne", "thaïlandaise", "coréenne", "indienne", "asiatique", "fusion",
+  "mexicaine", "américaine", "burgers", "africaine", "antillaise", "brunch", "crêpes", "poke bowls", "salades",
+  "sandwichs", "healthy", "café", "pâtisseries", "boulangerie", "glaces",
+];

@@ -4,8 +4,8 @@ import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Verrou from "../Verrou";
-import { REGIMES_LIEUX, TYPES_LIEUX, compter, type Lieu } from "@/lib/lieux";
-import { ajouterLieu, chargerAvis, enregistrerInstagram, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
+import { CUISINES_CHOIX, REGIMES_LIEUX, TYPES_LIEUX, compter, type Lieu } from "@/lib/lieux";
+import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
 const SAUGE = "#4f6b57";
 const BRUN = "#2e2622";
@@ -383,16 +383,18 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
   const [avis, setAvis] = useState<Avis[] | null>(null);
   const [ecrire, setEcrire] = useState(false);
   const [photo, setPhoto] = useState(lieu.photo);
-  // Type de cuisine ; à défaut, celui qu'indique un lieu 100 % spécialisé.
-  const cuisine = lieu.cuisine?.length
-    ? lieu.cuisine.join(", ")
-    : lieu.regimes.vegan === "100"
-      ? "vegan"
-      : lieu.regimes.vegetarien === "100"
-        ? "végétarienne"
-        : lieu.regimes["sans-gluten"] === "100"
-          ? "100 % sans gluten"
-          : null;
+  // Type de cuisine : celui d'OpenStreetMap, sinon celui qu'un membre a indiqué.
+  const [cuisine, setCuisine] = useState(lieu.cuisine?.length ? lieu.cuisine.join(", ") : null);
+  const [msgCuisine, setMsgCuisine] = useState("");
+  async function choisirCuisine(valeur: string) {
+    if (!valeur) return;
+    const r = await enregistrerCuisine(lieu.cle, valeur);
+    setMsgCuisine(r.message);
+    if (r.ok) {
+      setCuisine(valeur);
+      apres();
+    }
+  }
   const [instagram, setInstagram] = useState(lieu.instagram);
   const [saisieInsta, setSaisieInsta] = useState<string | null>(null);
   const [msgInsta, setMsgInsta] = useState("");
@@ -469,7 +471,26 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
           ×
         </button>
       </div>
-      {cuisine && <p className="mt-1 text-lg text-brun/80">Cuisine {cuisine}</p>}
+      {cuisine ? (
+        <p className="mt-1 text-lg text-brun/80">Cuisine {cuisine}</p>
+      ) : (
+        <Verrou actif={!abonne}>
+          <label className="mt-2 flex items-center gap-2 text-sm text-brun/70">
+            Type de cuisine non renseigné.
+            <select defaultValue="" onChange={(e) => choisirCuisine(e.target.value)} aria-label="Indiquer le type de cuisine" className="rounded-xl border border-sauge/40 bg-white px-2 py-1 font-semibold text-sauge">
+              <option value="" disabled>
+                L&rsquo;indiquer
+              </option>
+              {CUISINES_CHOIX.map((c) => (
+                <option key={c} value={c}>
+                  {c[0].toUpperCase() + c.slice(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </Verrou>
+      )}
+      {msgCuisine && <p className="mt-1 text-sm text-brun/70">{msgCuisine}</p>}
 
       <div className="mt-4 flex flex-wrap gap-2">
         {Object.entries(lieu.regimes).map(([r, n]) => (

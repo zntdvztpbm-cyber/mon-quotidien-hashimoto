@@ -2,7 +2,7 @@
 
 import { clientAdmin } from "@/lib/supabase";
 import { lecteur } from "@/lib/acces";
-import { REGIMES_LIEUX, TYPES_LIEUX, nettoyerInstagram, type Niveau } from "@/lib/lieux";
+import { CUISINES_CHOIX, REGIMES_LIEUX, TYPES_LIEUX, nettoyerInstagram, type Niveau } from "@/lib/lieux";
 
 export type Avis = { id: string; pseudo: string; avatar: string | null; note: number; regimes: string[]; souci: boolean; texte: string; date: string; mien: boolean };
 
@@ -118,4 +118,14 @@ export async function enregistrerInstagram(lieu: string, valeur: string): Promis
   const { error } = await clientAdmin().from("lieux_infos").upsert({ lieu, instagram, email, cree_le: new Date().toISOString() }, { onConflict: "lieu" });
   if (error) return { ok: false, message: "Ça n'a pas fonctionné. Réessaie dans un instant." };
   return { ok: true, message: "Merci, c'est ajouté.", instagram };
+}
+
+// Type de cuisine du lieu, choisi par un membre quand OpenStreetMap ne le connaît pas.
+export async function enregistrerCuisine(lieu: string, cuisine: string): Promise<{ ok: boolean; message: string }> {
+  const { email, abonne } = await lecteur();
+  if (!email || !abonne) return { ok: false, message: "Connecte-toi pour indiquer la cuisine." };
+  if (!cleValide(lieu) || !CUISINES_CHOIX.includes(cuisine)) return { ok: false, message: "Choisis un type de cuisine." };
+  const { error } = await clientAdmin().from("lieux_infos").upsert({ lieu, cuisine, email }, { onConflict: "lieu" });
+  if (error) return { ok: false, message: "Ça n'a pas fonctionné. Réessaie dans un instant." };
+  return { ok: true, message: "Merci, c'est ajouté." };
 }

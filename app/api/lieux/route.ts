@@ -150,9 +150,9 @@ export async function GET(req: Request) {
     const [avisListe, photosListe, infosListe] = await Promise.all([
       Promise.all(paquets.map((pq) => admin.from("lieux_avis").select("lieu, note, souci").in("lieu", pq))),
       Promise.all(paquets.map((pq) => admin.from("lieux_photos").select("lieu, url").in("lieu", pq))),
-      Promise.all(paquets.map((pq) => admin.from("lieux_infos").select("lieu, instagram").in("lieu", pq))),
+      Promise.all(paquets.map((pq) => admin.from("lieux_infos").select("lieu, instagram, cuisine").in("lieu", pq))),
     ]);
-    const insta = new Map(infosListe.flatMap((r) => r.data ?? []).map((p) => [p.lieu as string, p.instagram as string]));
+    const infos = new Map(infosListe.flatMap((r) => r.data ?? []).map((p) => [p.lieu as string, p as { instagram: string | null; cuisine: string | null }]));
     const data = avisListe.flatMap((r) => r.data ?? []);
     const photo = new Map(photosListe.flatMap((r) => r.data ?? []).map((p) => [p.lieu as string, p.url as string]));
     const resume = new Map<string, { nombre: number; total: number; soucis: number }>();
@@ -168,8 +168,9 @@ export async function GET(req: Request) {
       if (r) l.avis = { nombre: r.nombre, moyenne: Math.round((r.total / r.nombre) * 10) / 10, soucis: r.soucis };
       const ph = photo.get(l.cle);
       if (ph) l.photo = ph;
-      const ig = insta.get(l.cle);
-      if (ig) l.instagram = ig;
+      const info = infos.get(l.cle);
+      if (info?.instagram) l.instagram = info.instagram;
+      if (info?.cuisine && !l.cuisine?.length) l.cuisine = [info.cuisine];
     }
   }
 
