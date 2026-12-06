@@ -364,6 +364,20 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         ) : (
           <FormLieu
             position={ajout === "attente" ? null : ajout}
+            existants={lieux}
+            ouvrir={(l) => {
+              finirAjout();
+              setChoisi(l);
+            }}
+            placer={(pos) => {
+              const m = carte.current;
+              if (!m) return;
+              repere.current?.remove();
+              repere.current = new maplibregl.Marker({ color: TERRACOTTA }).setLngLat([pos.lon, pos.lat]).addTo(m);
+              setAjout(pos);
+              setMessage("");
+              m.flyTo({ center: [pos.lon, pos.lat], zoom: 17 });
+            }}
             annuler={finirAjout}
             fini={() => {
               finirAjout();
@@ -710,8 +724,45 @@ function FormAvis({ lieu, pseudo, fini, annuler }: { lieu: Lieu; pseudo: string;
   );
 }
 
-function FormLieu({ position, annuler, fini }: { position: { lat: number; lon: number } | null; annuler: () => void; fini: () => void }) {
+type Position = { lat: number; lon: number };
+function FormLieu({
+  position,
+  existants,
+  ouvrir,
+  placer,
+  annuler,
+  fini,
+}: {
+  position: Position | null;
+  existants: Lieu[];
+  ouvrir: (l: Lieu) => void;
+  placer: (p: Position) => void;
+  annuler: () => void;
+  fini: () => void;
+}) {
+  // Un lieu déjà sur la carte à moins de 60 m : mieux vaut le compléter que le créer une seconde fois.
+  const proche = position
+    ? existants.find((l) => Math.abs(l.lat - position.lat) < 0.00055 && Math.abs(l.lon - position.lon) < 0.00075)
+    : undefined;
   const [res, action, enCours] = useActionState(ajouterLieu, null);
+  const [recherche, setRecherche] = useState("");
+  const derniere = useRef("");
+
+  // L'adresse tapée place le lieu tout seul sur la carte (on peut ensuite toucher la carte pour ajuster).
+  async function situer(adresse: string) {
+    const q = adresse.trim();
+    if (q.length < 5 || q === derniere.current) return;
+    derniere.current = q;
+    setRecherche("Je cherche l'adresse…");
+    try {
+      const r = await fetch(`/api/ville?q=${encodeURIComponent(q)}`).then((x) => x.json());
+      if (!r.trouve) return setRecherche("Je ne trouve pas cette adresse. Vérifie-la, ou touche la carte à l'endroit du lieu.");
+      placer({ lat: r.lat, lon: r.lon });
+      setRecherche("");
+    } catch {
+      setRecherche("La recherche n'a pas fonctionné. Touche la carte à l'endroit du lieu.");
+    }
+  }
   useEffect(() => {
     if (res?.ok) fini();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -721,7 +772,9 @@ function FormLieu({ position, annuler, fini }: { position: { lat: number; lon: n
     <form action={action} className="space-y-4 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
       <h2 className="font-titre text-xl font-semibold">Ajouter un lieu</h2>
       <p className={`text-sm ${position ? "text-sauge" : "text-terracotta"}`}>
-        {position ? "Emplacement choisi. Tu peux toucher la carte pour le déplacer." : "Touche d'abord la carte à l'endroit du lieu."}
+        {position
+          ? "Emplacement choisi. Si le repère n'est pas au bon endroit, touche la carte pour le déplacer."
+          : "Écris l'adresse : le lieu se place tout seul sur la carte. Tu peux aussi toucher la carte à son emplacement."}
       </p>
       <input type="hidden" name="lat" value={position?.lat ?? ""} />
       <input type="hidden" name="lon" value={position?.lon ?? ""} />
@@ -739,8 +792,30 @@ function FormLieu({ position, annuler, fini }: { position: { lat: number; lon: n
         </select>
       </label>
       <label className="block">
-        <span className="font-semibold">Adresse (facultatif)</span>
-        <input name="adresse" maxLength={140} className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
+        <span className="font-semibold">Adresse</span>
+        <div className="mt-1 flex gap-2">
+          <input
+            name="adresse"
+            maxLength={140}
+            placeholder="Ex. : 6 rue du Cheval Vert, Montpellier"
+            onBlur={(e) => situer(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                situer((e.target as HTMLInputElement).value);
+              }
+            }}
+            className="min-w-0 flex-1 rounded-2xl border border-sauge/40 bg-white px-4 py-3"
+          />
+          <button
+            type="button"
+            onClick={(e) => situer(((e.currentTarget.previousElementSibling as HTMLInputElement) ?? { value: "" }).value)}
+            className="rounded-2xl border border-sauge px-3 py-2 text-sm font-semibold text-sauge"
+          >
+            Situer
+          </button>
+        </div>
+        {recherche && <span className="mt-1 block text-sm font-normal text-brun/70">{recherche}</span>}
       </label>
       <fieldset>
         <legend className="font-semibold">Ce que le lieu propose</legend>
@@ -757,6 +832,15 @@ function FormLieu({ position, annuler, fini }: { position: { lat: number; lon: n
           ))}
         </div>
       </fieldset>
+      {proche && (
+        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed">
+          <strong>{proche.nom}</strong> est déjà sur la carte à cet endroit. Si c&rsquo;est le même lieu,{" "}
+          <button type="button" onClick={() => ouvrir(proche)} className="font-semibold text-sauge underline">
+            ouvre sa fiche
+          </button>{" "}
+          et touche « Complète » pour ajouter ce qu&rsquo;il propose.
+        </p>
+      )}
       {res && !res.ok && <p className="text-sm text-terracotta">{res.message}</p>}
       <div className="flex gap-3">
         <button disabled={enCours || !position} className="flex-1 rounded-2xl bg-sauge px-4 py-3 font-semibold text-white disabled:opacity-50">
