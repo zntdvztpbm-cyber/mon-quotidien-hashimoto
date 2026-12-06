@@ -55,6 +55,7 @@ export const REGIMES_LIEUX: { id: string; label: string; osm?: string }[] = [
   { id: "sans-lactose", label: "Sans lactose", osm: "lactose_free" },
   { id: "vegan", label: "Vegan", osm: "vegan" },
   { id: "vegetarien", label: "Végétarien", osm: "vegetarian" },
+  { id: "paleo", label: "Paléo", osm: "paleo" },
   { id: "sans-fodmap", label: "Sans FODMAP" },
 ];
 
@@ -113,7 +114,7 @@ export function depuisOsm(e: ElementOsm): Lieu | null {
 // Le tri par type de commerce se fait ensuite dans depuisOsm.
 export function requeteOverpass(s: number, w: number, n: number, e: number) {
   const b = `(${s},${w},${n},${e})`;
-  const parties = ["vegan", "vegetarian", "gluten_free", "lactose_free"].map((d) => `nwr["diet:${d}"~"^(yes|only|limited)$"]${b};`).join("");
+  const parties = ["vegan", "vegetarian", "gluten_free", "lactose_free", "paleo"].map((d) => `nwr["diet:${d}"~"^(yes|only|limited)$"]${b};`).join("");
   return `[out:json][timeout:12];(${parties});out center tags 3000;`;
 }
 

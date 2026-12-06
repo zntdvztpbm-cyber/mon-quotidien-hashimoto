@@ -1,12 +1,12 @@
 // Recettes (une par bloc) et choix de la recette offerte selon le régime et la maladie.
-export type Regime = "sans-lactose" | "sans-gluten" | "sans-fodmap" | "vegetarien" | "vegan" | "anti-inflammatoire" | "aucun";
+export type Regime = "sans-lactose" | "sans-gluten" | "sans-fodmap" | "vegetarien" | "vegan" | "paleo" | "anti-inflammatoire" | "aucun";
 
 export type Recette = { titre: string; tags: Regime[]; ingredients: string[]; astuce: string };
 
 export const recettes: Recette[] = [
   {
     titre: "Bowl saumon, patate douce, épinards",
-    tags: ["anti-inflammatoire", "sans-gluten", "sans-lactose"],
+    tags: ["anti-inflammatoire", "sans-gluten", "sans-lactose", "paleo"],
     ingredients: ["Saumon 120 g", "Patate douce 150 g", "Épinards 60 g", "Graines de courge 10 g", "Huile d'olive 10 g", "Curcuma 1 g", "Poivre noir 0,5 g", "Sel 1 g", "Citron ½"],
     astuce: "Le saumon apporte de la vitamine D, et les graines de courge du magnésium : le corps a besoin du magnésium pour transformer la vitamine D en sa forme active, celle qu'il utilise vraiment. La vitamine D se dissout dans le gras, d'où l'huile d'olive. Le poivre noir contient de la pipérine, qui aide le corps à absorber beaucoup mieux la curcumine du curcuma. Le jus de citron apporte de la vitamine C, qui aide à absorber le fer des épinards.",
   },

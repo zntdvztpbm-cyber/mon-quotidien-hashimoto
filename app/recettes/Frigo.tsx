@@ -72,6 +72,13 @@ function quantite(i: Ingredient, facteur: number) {
   return `${g >= 20 ? Math.round(g / 5) * 5 : Math.round(g)} ${i.unite ?? "g"}`;
 }
 
+// Paléo : ni céréales, ni légumineuses, ni produits laitiers, ni sucre raffiné.
+const PAS_PALEO = new Set([
+  "riz", "pates", "pates-sg", "quinoa", "sarrasin", "semoule", "pdt", "polenta", "pain", "tofu", "lentilles", "pois-chiches",
+  "haricots-rouges", "soja", "farine", "farine-riz", "farine-sarrasin", "farine-mais", "farine-pois-chiche", "farine-epeautre",
+  "farine-sans-gluten", "sucre", "maizena", "avoine", "chocolat",
+]);
+
 export default function Frigo({ situations, regimes, facteur }: { situations: SituationId[]; regimes: string[]; facteur: number }) {
   const [saisie, setSaisie] = useState("");
   const [choisis, setChoisis] = useState<Ingredient[]>([]);
@@ -128,6 +135,7 @@ export default function Frigo({ situations, regimes, facteur }: { situations: Si
     if (regimes.includes("vegan") && i.tags.some((t) => ["viande", "poisson", "oeuf", "laitier"].includes(t))) pire = { v: "r", note: "", raison: "vegan" };
     if (regimes.includes("vegetarien") && i.tags.some((t) => ["viande", "poisson"].includes(t))) pire = { v: "r", note: "", raison: "végétarien" };
     if (regimes.includes("sans-lactose") && i.tags.includes("lactose")) pire = { v: "r", note: "", raison: "sans lactose" };
+    if (regimes.includes("paleo") && (PAS_PALEO.has(i.id) || i.tags.includes("laitier"))) pire = { v: "r", note: "", raison: "paléo" };
     return pire;
   }
 

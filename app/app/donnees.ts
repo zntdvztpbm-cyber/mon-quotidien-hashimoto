@@ -24,6 +24,7 @@ export const regimes: { id: Regime; label: string; phrase: string }[] = [
   { id: "sans-fodmap", label: "Sans FODMAP", phrase: "pauvre en FODMAP" },
   { id: "vegetarien", label: "Végétarien", phrase: "végétarien" },
   { id: "vegan", label: "Vegan", phrase: "vegan" },
+  { id: "paleo", label: "Paléo", phrase: "paléo" },
   { id: "anti-inflammatoire", label: "Anti-inflammatoire", phrase: "anti-inflammatoire" },
   { id: "aucun", label: "Aucun en particulier", phrase: "sans régime particulier" },
 ];

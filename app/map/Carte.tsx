@@ -4,7 +4,7 @@ import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Verrou from "../Verrou";
-import { REGIMES_LIEUX, TYPES_LIEUX, compter, phraseRegime, type Lieu, type Niveau } from "@/lib/lieux";
+import { REGIMES_LIEUX, TYPES_LIEUX, compter, type Lieu } from "@/lib/lieux";
 import { ajouterLieu, chargerAvis, enregistrerInstagram, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
 const SAUGE = "#4f6b57";
@@ -383,6 +383,16 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
   const [avis, setAvis] = useState<Avis[] | null>(null);
   const [ecrire, setEcrire] = useState(false);
   const [photo, setPhoto] = useState(lieu.photo);
+  // Type de cuisine ; à défaut, celui qu'indique un lieu 100 % spécialisé.
+  const cuisine = lieu.cuisine?.length
+    ? lieu.cuisine.join(", ")
+    : lieu.regimes.vegan === "100"
+      ? "vegan"
+      : lieu.regimes.vegetarien === "100"
+        ? "végétarienne"
+        : lieu.regimes["sans-gluten"] === "100"
+          ? "100 % sans gluten"
+          : null;
   const [instagram, setInstagram] = useState(lieu.instagram);
   const [saisieInsta, setSaisieInsta] = useState<string | null>(null);
   const [msgInsta, setMsgInsta] = useState("");
@@ -459,19 +469,15 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
           ×
         </button>
       </div>
-      {!!lieu.cuisine?.length && <p className="mt-1 text-brun/80">Cuisine {lieu.cuisine.join(", ")}</p>}
+      {cuisine && <p className="mt-1 text-lg text-brun/80">Cuisine {cuisine}</p>}
 
-      <h3 className="mt-4 font-semibold">Ce que propose ce lieu</h3>
-      <ul className="mt-2 space-y-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {Object.entries(lieu.regimes).map(([r, n]) => (
-          <li key={r} className="flex gap-3">
-            <span className={`mt-0.5 h-fit shrink-0 rounded-full px-3 py-0.5 text-sm ${n === "100" ? "bg-brun text-white" : "bg-sauge/10 text-sauge"}`}>
-              {nomRegime(r)}
-            </span>
-            <span className="leading-relaxed">{phraseRegime(r, n as Niveau)}</span>
-          </li>
+          <span key={r} className={`rounded-full px-3 py-1 text-sm font-semibold ${n === "100" ? "bg-brun text-white" : "bg-sauge/10 text-sauge"}`}>
+            {n === "100" ? nomRegime(r) : `Option ${nomRegime(r).toLowerCase()}`}
+          </span>
         ))}
-      </ul>
+      </div>
       {lieu.description && <p className="mt-3 leading-relaxed text-brun/80">{lieu.description}</p>}
 
       {lieu.adresse && <p className="mt-4">{lieu.adresse}</p>}
