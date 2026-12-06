@@ -10,7 +10,7 @@ import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, sig
 const SAUGE = "#4f6b57";
 const BRUN = "#2e2622";
 const TERRACOTTA = "#a85a38";
-const ZOOM_MIN = 10;
+const ZOOM_MIN = 11;
 
 // Icônes dessinées au trait, une par type de lieu (affichées tant qu'il n'y a pas de photo).
 const ICONES: Record<string, string> = {
@@ -136,7 +136,17 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         setGrappes([]);
         setEtat("chargement");
         try {
-          const r = await fetch(`/api/lieux?bbox=${[Math.floor(b.getSouth() * 1e4) / 1e4, Math.floor(b.getWest() * 1e4) / 1e4, Math.ceil(b.getNorth() * 1e4) / 1e4, Math.ceil(b.getEast() * 1e4) / 1e4].join(",")}`, {
+          // On charge aussi une marge autour de l'écran : en dézoomant, les lieux voisins sont déjà là
+          // et apparaissent tous en même temps.
+          const dLat = (b.getNorth() - b.getSouth()) * 0.75;
+          const dLon = (b.getEast() - b.getWest()) * 0.75;
+          const zone = [
+            Math.floor((b.getSouth() - dLat) * 1e4) / 1e4,
+            Math.floor((b.getWest() - dLon) * 1e4) / 1e4,
+            Math.ceil((b.getNorth() + dLat) * 1e4) / 1e4,
+            Math.ceil((b.getEast() + dLon) * 1e4) / 1e4,
+          ];
+          const r = await fetch(`/api/lieux?bbox=${zone.join(",")}`, {
             signal: requete.signal,
           });
           const json = (await r.json()) as { lieux: Lieu[]; indisponible?: boolean; tropLarge?: boolean };
@@ -242,7 +252,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         setTimeout(ouvrir, 2500);
         m.flyTo({
           center: [l.lon, l.lat],
-          zoom: Math.max(m.getZoom(), 16.5),
+          zoom: Math.max(m.getZoom(), 18),
           duration: 1200,
           padding: { top: 0, bottom: Math.round(m.getContainer().clientHeight * 0.55), left: 0, right: 0 },
         });

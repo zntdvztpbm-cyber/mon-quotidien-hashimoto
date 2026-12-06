@@ -95,12 +95,12 @@ export async function GET(req: Request) {
     return NextResponse.json({ grappes: liste }, { headers: { "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=86400" } });
   }
   const [s, w, n, e] = p;
-  if (n - s > 0.8 || e - w > 1.2) return NextResponse.json({ tropLarge: true, lieux: [] });
+  if (n - s > 1.6 || e - w > 2.4) return NextResponse.json({ tropLarge: true, lieux: [] });
 
   const cases: { cle: string; i: number; j: number }[] = [];
   for (let i = Math.floor(s * CASE); i <= Math.floor(n * CASE); i++)
     for (let j = Math.floor(w * CASE); j <= Math.floor(e * CASE); j++) cases.push({ cle: `${i}_${j}`, i, j });
-  if (cases.length > 100) return NextResponse.json({ tropLarge: true, lieux: [] });
+  if (cases.length > 400) return NextResponse.json({ tropLarge: true, lieux: [] });
 
   const admin = clientAdmin();
   const { data: enCache } = await admin.from("osm_cases").select("cle, lieux, maj").in("cle", cases.map((c) => c.cle));
