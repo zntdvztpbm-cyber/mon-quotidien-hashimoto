@@ -78,8 +78,8 @@ export async function enregistrerCycle(_avant: string, donnees: FormData): Promi
   }
 
   revalidatePath("/journal");
-  if (retires) return `C’est noté. J’ai aussi retiré les ${retires} jours de règles qui suivaient.`;
-  return ajoutes ? `Ton cycle est enregistré. J’ai aussi coché les ${ajoutes} jours suivants : décoche-les si tes règles s’arrêtent plus tôt.` : "Ton cycle est enregistré.";
+  if (retires) return `C’est noté. J’ai aussi retiré les ${retires} jours de menstruations qui suivaient.`;
+  return ajoutes ? `Ton cycle est enregistré. J’ai aussi coché les ${ajoutes} jours suivants : décoche-les si tes menstruations s’arrêtent plus tôt.` : "Ton cycle est enregistré.";
 }
 
 export async function enregistrerDurees(donnees: FormData) {

@@ -300,7 +300,7 @@ export default async function Journal({
           {afficherCycle && (
             <span>
               <span className="mr-1.5 inline-block h-[3px] w-4 bg-[#b4325a] align-middle" />
-              règles
+              menstruations
             </span>
           )}
         </p>
@@ -318,7 +318,7 @@ export default async function Journal({
             <h2 className="font-titre text-2xl font-semibold text-sauge">Mon cycle</h2>
             {prevu ? (
               <p className="mt-2 leading-relaxed">
-                Tes prochaines règles sont prévues vers le{" "}
+                Tes prochaines menstruations sont prévues vers le{" "}
                 <strong>
                   {new Date(`${prevu.prochain}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" })}
                 </strong>
@@ -331,7 +331,7 @@ export default async function Journal({
               </p>
             ) : (
               <p className="mt-2 leading-relaxed text-brun/80">
-                Note tes jours de règles : après quelques cycles, je pourrai prévoir les prochaines et te montrer ce qui
+                Note tes jours de menstruations : après quelques cycles, je pourrai prévoir les prochaines et te montrer ce qui
                 change dans ton énergie.
               </p>
             )}
@@ -341,7 +341,7 @@ export default async function Journal({
                 <p className="font-semibold">Ce que montrent tes notes</p>
                 {moyennes.regles.length >= 3 && moyennes.autres.length >= 3 && (
                   <p className="mt-1">
-                    Ton énergie moyenne est de {moy(moyennes.regles)}/5 pendant tes règles, contre {moy(moyennes.autres)}/5 les
+                    Ton énergie moyenne est de {moy(moyennes.regles)}/5 pendant tes menstruations, contre {moy(moyennes.autres)}/5 les
                     autres jours.
                   </p>
                 )}
@@ -358,7 +358,7 @@ export default async function Journal({
                 <p className="text-sm font-semibold">Ton cycle habituel</p>
                 <div className="mt-2 flex flex-wrap items-end gap-3 text-sm">
                   <label>
-                    Durée des règles
+                    Durée des menstruations
                     <span className="mt-1 flex items-center gap-1">
                       <input name="duree_regles" inputMode="numeric" defaultValue={reglages?.duree_regles ?? ""} placeholder="5" className="w-16 rounded-lg border border-sauge/40 bg-white px-2 py-2 text-base" /> jours
                     </span>
@@ -374,7 +374,7 @@ export default async function Journal({
                   </button>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-brun/70">
-                  Quand tu coches le premier jour de tes règles, je coche aussi les jours suivants selon cette durée.
+                  Quand tu coches le premier jour de tes menstruations, je coche aussi les jours suivants selon cette durée.
                 </p>
               </form>
               <Cycle
@@ -386,7 +386,7 @@ export default async function Journal({
               />
             </Verrou>
             <p className="mt-4 text-sm leading-relaxed text-brun/70">
-              Cette prévision est indicative : elle ne sert pas de contraception. Des règles très douloureuses, très
+              Cette prévision est indicative : elle ne sert pas de contraception. Des menstruations très douloureuses, très
               abondantes ou qui s&rsquo;arrêtent sans raison méritent d&rsquo;en parler à ton médecin.
             </p>
           </section>

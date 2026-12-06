@@ -20,7 +20,7 @@ export default function Cycle({ jour, regles, flux, symptomes }: { jour: string;
           onChange={(e) => setAvecRegles(e.target.checked)}
           className="h-6 w-6 accent-sauge"
         />
-        J&rsquo;ai mes règles ce jour-là
+        J&rsquo;ai mes menstruations ce jour-là
       </label>
 
       {avecRegles && (
