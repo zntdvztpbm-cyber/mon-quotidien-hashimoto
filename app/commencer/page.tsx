@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { maladiesChoix, regimes, gGenes, besoins, phasesHashimoto, recettesPour } from "../app/donnees";
+import { maladiesChoix, regimes, gGenes, carteGene, besoins, phasesHashimoto, recettesPour } from "../app/donnees";
 import { NIVEAUX } from "@/lib/besoins";
 
 type Cle = "maladie" | "phase" | "regime" | "gene" | "besoin";
@@ -183,7 +183,7 @@ export default function Commencer() {
             {genes.map((g) => (
               <div key={g.id}>
                 {genes.length > 1 && <h3 className="font-semibold">{g.label}</h3>}
-                <p className="mt-1 text-lg leading-relaxed">{g.carte}</p>
+                <p className="mt-1 text-lg leading-relaxed">{carteGene(g, [...(rep.maladie ?? []), ...(rep.regime ?? [])])}</p>
               </div>
             ))}
           </div>
@@ -218,20 +218,20 @@ export default function Commencer() {
                 <span>
                   {autres} autre{autres > 1 ? "s" : ""} recette{autres > 1 ? "s" : ""} pour ton régime
                 </span>
-                <span className="text-sm text-brun/60">Verrouillé</span>
+                <Cadenas />
               </li>
             )}
             <li className="flex justify-between gap-4 py-3">
               <span>« Puis-je manger ça ? » avec scan de code-barres</span>
-              <span className="text-sm text-brun/60">Verrouillé</span>
+              <Cadenas />
             </li>
             <li className="flex justify-between gap-4 py-3">
               <span>Ton journal de bord, sans limite</span>
-              <span className="text-sm text-brun/60">Verrouillé</span>
+              <Cadenas />
             </li>
             <li className="flex justify-between gap-4 py-3">
               <span>Toutes les cartes « Le savais-tu ? »</span>
-              <span className="text-sm text-brun/60">Verrouillé</span>
+              <Cadenas />
             </li>
           </ul>
         </section>
@@ -317,5 +317,14 @@ export default function Commencer() {
         </button>
       )}
     </main>
+  );
+}
+
+function Cadenas() {
+  return (
+    <svg aria-label="Verrouillé" role="img" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-brun/50" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
   );
 }
