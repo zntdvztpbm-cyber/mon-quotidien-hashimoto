@@ -12,6 +12,7 @@
     "@supabase/supabase-js": "latest",
     "maplibre-gl": "^5.24.1",
     "next": "latest",
+    "opening_hours": "^3.16.0",
     "react": "latest",
     "react-dom": "latest",
     "stripe": "latest"

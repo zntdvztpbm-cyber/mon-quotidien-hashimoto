@@ -439,6 +439,33 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
   const [ecrire, setEcrire] = useState(false);
   const [photo, setPhoto] = useState(lieu.photo);
   const [regimesLieu, setRegimesLieu] = useState(lieu.regimes);
+  // Ouvert ou fermé maintenant, d'après les horaires d'OpenStreetMap (bibliothèque chargée seulement ici).
+  const [statut, setStatut] = useState<{ ouvert: boolean; texte: string } | null>(null);
+  useEffect(() => {
+    if (!lieu.horaires) return;
+    let actif = true;
+    import("opening_hours")
+      .then(({ default: OpeningHours }) => {
+        const oh = new OpeningHours(lieu.horaires!, null);
+        const maintenant = new Date();
+        if (oh.getUnknown(maintenant)) return;
+        const ouvert = oh.getState(maintenant);
+        const prochain = oh.getNextChange(maintenant);
+        const heure = (d: Date) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h");
+        const memeJour = (d: Date) => d.toDateString() === maintenant.toDateString();
+        const demain = new Date(maintenant.getTime() + 86400000);
+        const quand = (d: Date) =>
+          memeJour(d) ? `à ${heure(d)}` : d.toDateString() === demain.toDateString() ? `demain à ${heure(d)}` : `${d.toLocaleDateString("fr-FR", { weekday: "long" })} à ${heure(d)}`;
+        const texte = ouvert
+          ? prochain ? `Ouvert · ferme ${quand(prochain)}` : "Ouvert"
+          : prochain ? `Fermé · ouvre ${quand(prochain)}` : "Fermé";
+        if (actif) setStatut({ ouvert, texte });
+      })
+      .catch(() => {});
+    return () => {
+      actif = false;
+    };
+  }, [lieu.horaires]);
   const [precision, setPrecision] = useState(lieu.precision);
   const [completer, setCompleter] = useState(false);
   const [retrait, setRetrait] = useState<"" | "confirmer" | string>("");
@@ -585,6 +612,12 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
       {lieu.description && <p className="mt-3 leading-relaxed text-brun/80">{lieu.description}</p>}
 
       {lieu.adresse && <p className="mt-4">{lieu.adresse}</p>}
+      {statut && (
+        <p className={`mt-3 font-semibold ${statut.ouvert ? "text-sauge" : "text-terracotta"}`}>
+          <span className={`mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle ${statut.ouvert ? "bg-sauge" : "bg-terracotta"}`} />
+          {statut.texte}
+        </p>
+      )}
       {lieu.horaires && <p className="mt-1 text-sm text-brun/70">Horaires : {horairesFr(lieu.horaires)}</p>}
       <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-semibold">
         <a href={itineraire} target="_blank" rel="noreferrer" className="text-sauge underline">Itinéraire</a>
