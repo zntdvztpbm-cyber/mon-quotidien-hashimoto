@@ -100,6 +100,9 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
   const [message, setMessage] = useState("");
   const [ajout, setAjout] = useState<{ lat: number; lon: number } | null | "attente">(null);
   const [rafraichir, setRafraichir] = useState(0);
+  // Après un ajout (lieu, avis, photo…) : on vide la mémoire et on contourne le cache du serveur.
+  const viderMemoire = useRef<() => void>(() => {});
+  const version = useRef(0);
 
   // --- Carte
   useEffect(() => {
@@ -117,12 +120,69 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
     let minuteur: ReturnType<typeof setTimeout> | undefined;
     let requete: AbortController | undefined;
     let essais = 0;
+
+    // Mémoire des lieux par carré de 0,1° (pour les régimes choisis) : ce qui a déjà été chargé
+    // s'affiche tout de suite, sans attendre le serveur.
+    const memoire = new Map<string, Lieu[]>();
+    let regimesMemoire = regimesRef.current.join();
+    viderMemoire.current = () => memoire.clear();
+    const casesDe = (s: number, w: number, n: number, e: number) => {
+      const liste: string[] = [];
+      for (let i = Math.floor(s * 10); i <= Math.floor(n * 10); i++) for (let j = Math.floor(w * 10); j <= Math.floor(e * 10); j++) liste.push(`${i}_${j}`);
+      return liste;
+    };
+    const depuisMemoire = (cles: string[]) => cles.flatMap((c) => memoire.get(c) ?? []);
+    const zoneEcran = (marge: number) => {
+      const b = m.getBounds();
+      const dLat = (b.getNorth() - b.getSouth()) * marge;
+      const dLon = (b.getEast() - b.getWest()) * marge;
+      return [Math.max(b.getSouth() - dLat, -85), Math.max(b.getWest() - dLon, -180), Math.min(b.getNorth() + dLat, 85), Math.min(b.getEast() + dLon, 180)] as const;
+    };
+    // Charge les carrés manquants en une seule demande, puis les range dans la mémoire.
+    const remplir = async (cles: string[], signal: AbortSignal) => {
+      const manquants = cles.filter((c) => !memoire.has(c));
+      if (!manquants.length) return { indisponible: false };
+      const is = manquants.map((c) => +c.split("_")[0]);
+      const js = manquants.map((c) => +c.split("_")[1]);
+      const zone = [Math.min(...is) / 10, Math.min(...js) / 10, (Math.max(...is) + 1) / 10, (Math.max(...js) + 1) / 10].map((x) => +x.toFixed(1));
+      const r = await fetch(`/api/lieux?bbox=${zone.join(",")}&regimes=${encodeURIComponent(regimesRef.current.join(","))}${version.current ? `&v=${version.current}` : ""}`, { signal });
+      const json = (await r.json()) as { lieux?: Lieu[]; indisponible?: boolean; tropLarge?: boolean };
+      if (json.tropLarge || !json.lieux) return { indisponible: false };
+      const parCase = new Map<string, Lieu[]>();
+      for (const l of json.lieux) {
+        const c = `${Math.floor(l.lat * 10)}_${Math.floor(l.lon * 10)}`;
+        parCase.set(c, [...(parCase.get(c) ?? []), l]);
+      }
+      if (!json.indisponible) for (const c of manquants) memoire.set(c, parCase.get(c) ?? []);
+      else for (const [c, v] of parCase) memoire.set(c, v);
+      return { indisponible: !!json.indisponible };
+    };
+    // Dès qu'on passe le seuil de zoom (même pendant le geste), on affiche ce qui est déjà en mémoire.
+    let detaille = false;
+    m.on("zoom", () => {
+      const avant = detaille;
+      detaille = m.getZoom() >= ZOOM_MIN;
+      if (detaille && !avant) {
+        const [s, w, n, e] = zoneEcran(0.75);
+        const deja = depuisMemoire(casesDe(s, w, n, e));
+        if (deja.length) {
+          setGrappes([]);
+          setLieux(deja);
+          setEtat("ok");
+        }
+      }
+    });
+
     const charger = () => {
       clearTimeout(minuteur);
       minuteur = setTimeout(async () => {
         const b = m.getBounds();
         requete?.abort();
         requete = new AbortController();
+        if (regimesRef.current.join() !== regimesMemoire) {
+          memoire.clear();
+          regimesMemoire = regimesRef.current.join();
+        }
         // Carte dézoomée : des bulles avec le nombre de lieux de chaque grande zone.
         const z = m.getZoom();
         if (z < ZOOM_MIN) {
@@ -135,43 +195,41 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
             setLieux([]);
             setGrappes(json.grappes ?? []);
             setEtat("zoom");
+            // Préparation : à partir d'un zoom moyen, on charge déjà les lieux de l'écran en arrière-plan,
+            // pour qu'ils apparaissent tout de suite quand on zoome.
+            if (z >= 9) {
+              const [s, w, n, e] = zoneEcran(0);
+              const cles = casesDe(s, w, n, e);
+              if (cles.length <= 120) await remplir(cles, requete.signal).catch(() => {});
+            }
           } catch (e) {
             if ((e as Error).name !== "AbortError") setEtat("erreur");
           }
           return;
         }
+        // Zoom détaillé : on montre tout de suite ce qui est en mémoire, puis on complète.
+        const [s, w, n, e] = zoneEcran(0.75);
+        const cles = casesDe(s, w, n, e);
+        const deja = depuisMemoire(cles);
         setGrappes([]);
-        setEtat("chargement");
+        if (deja.length) {
+          setLieux(deja);
+          setEtat("ok");
+        } else setEtat("chargement");
         try {
-          // On charge aussi une marge autour de l'écran : en dézoomant, les lieux voisins sont déjà là
-          // et apparaissent tous en même temps.
-          const dLat = (b.getNorth() - b.getSouth()) * 0.75;
-          const dLon = (b.getEast() - b.getWest()) * 0.75;
-          const zone = [
-            Math.floor((b.getSouth() - dLat) * 1e4) / 1e4,
-            Math.floor((b.getWest() - dLon) * 1e4) / 1e4,
-            Math.ceil((b.getNorth() + dLat) * 1e4) / 1e4,
-            Math.ceil((b.getEast() + dLon) * 1e4) / 1e4,
-          ];
-          // Arrondi à la grille de 0,02° : deux recherches voisines partagent la même réponse en cache.
-          const g = (x: number, haut: boolean) => +((haut ? Math.ceil(x / 0.02) : Math.floor(x / 0.02)) * 0.02).toFixed(2);
-          const grille = [g(zone[0], false), g(zone[1], false), g(zone[2], true), g(zone[3], true)];
-          const r = await fetch(`/api/lieux?bbox=${grille.join(",")}&regimes=${encodeURIComponent(regimesRef.current.join(","))}`, {
-            signal: requete.signal,
-          });
-          const json = (await r.json()) as { lieux: Lieu[]; indisponible?: boolean; tropLarge?: boolean };
-          if (json.tropLarge) return setEtat("zoom");
-          setLieux(json.lieux);
-          setEtat(json.indisponible && !json.lieux.length ? "erreur" : "ok");
+          const { indisponible } = await remplir(cles, requete.signal);
+          const tous = depuisMemoire(cles);
+          setLieux(tous);
+          setEtat(indisponible && !tous.length ? "erreur" : "ok");
           // Serveurs OpenStreetMap saturés : on réessaie tout seul, deux fois au plus.
-          if (json.indisponible && essais < 2) {
+          if (indisponible && essais < 2) {
             essais++;
             minuteur = setTimeout(() => charger(), 6000);
-          } else if (!json.indisponible) essais = 0;
+          } else if (!indisponible) essais = 0;
         } catch (e) {
           if ((e as Error).name !== "AbortError") setEtat("erreur");
         }
-      }, 150);
+      }, 120);
     };
     m.on("moveend", () => {
       const b = m.getBounds();
@@ -202,7 +260,10 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
 
   // Relance le chargement (après l'ajout d'un lieu ou d'un avis).
   useEffect(() => {
-    if (rafraichir) carte.current?.fire("moveend");
+    if (!rafraichir) return;
+    version.current = rafraichir;
+    viderMemoire.current();
+    carte.current?.fire("moveend");
   }, [rafraichir]);
 
   const visibles = useMemo(
@@ -649,18 +710,33 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
             </form>
           )}
           {saisieInsta !== null && (
-            <p className="mt-2 text-sm leading-relaxed text-brun/70">
-              <a
-                // « \ » devant la recherche DuckDuckGo ouvre directement le premier résultat : le profil Instagram du lieu.
-                href={`https://duckduckgo.com/?q=${encodeURIComponent(`\\site:instagram.com ${lieu.nom} ${villeDe(lieu.adresse)}`.trim())}`}
-                target="_blank"
-                rel="noreferrer"
-                className="font-semibold text-sauge underline"
+            <div className="mt-2 space-y-2 text-sm leading-relaxed text-brun/70">
+              <p>
+                <a
+                  // Lien direct vers Instagram : l'application Instagram s'ouvre sur la recherche du lieu,
+                  // sans laisser d'onglet vide dans Safari.
+                  href={`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(`${lieu.nom} ${villeDe(lieu.adresse)}`.trim())}`}
+                  className="font-semibold text-sauge underline"
+                >
+                  Chercher « {lieu.nom} » sur Instagram
+                </a>
+                , ouvre son profil, puis Partager et Copier le lien. Reviens ici et touche « Coller ».
+              </p>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const texte = await navigator.clipboard.readText();
+                    if (texte) setSaisieInsta(texte.trim());
+                  } catch {
+                    setMsgInsta("Touche la case, puis Coller.");
+                  }
+                }}
+                className="rounded-xl border border-sauge px-3 py-1.5 font-semibold text-sauge"
               >
-                Chercher « {lieu.nom} » sur Instagram
-              </a>
-               : son profil s&rsquo;ouvre. Si c&rsquo;est le bon, copie son lien (Partager, puis Copier le lien) et colle-le ici.
-            </p>
+                Coller le lien copié
+              </button>
+            </div>
           )}
         </Verrou>
       )}

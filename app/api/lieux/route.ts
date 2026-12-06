@@ -228,6 +228,6 @@ export async function GET(req: Request) {
   // On ne garde pas en cache une réponse incomplète (serveur OpenStreetMap indisponible).
   return NextResponse.json(
     { lieux, indisponible },
-    { headers: { "Cache-Control": indisponible ? "no-store" : "public, s-maxage=60, stale-while-revalidate=300" } },
+    { headers: { "Cache-Control": indisponible ? "no-store" : "public, s-maxage=300, stale-while-revalidate=3600" } },
   );
 }
