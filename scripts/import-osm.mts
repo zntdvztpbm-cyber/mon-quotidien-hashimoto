@@ -12,6 +12,7 @@ if (!fichier || !URL_SB || !CLE) throw new Error("Usage : SUPABASE_URL=… SUPAB
 const CASE = 10;
 const cases = new Map<string, Lieu[]>();
 let total = 0;
+const vus = new Set<string>(); // un lieu à la frontière de deux régions n'est compté qu'une fois
 
 function centre(g: { type: string; coordinates: unknown }): [number, number] | null {
   const pts: number[][] = [];
@@ -37,7 +38,8 @@ for await (const brute of lignes) {
   if (!cases.has(cle)) cases.set(cle, []); // zone couverte, même sans lieu adapté
   const { "@type": type, "@id": id, ...tags } = f.properties;
   const lieu = depuisOsm({ type: type ?? "node", id: Number(id), lat: c[0], lon: c[1], tags });
-  if (lieu) {
+  if (lieu && !vus.has(lieu.cle)) {
+    vus.add(lieu.cle);
     cases.get(cle)!.push(lieu);
     total++;
   }

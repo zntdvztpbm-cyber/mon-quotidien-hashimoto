@@ -6,30 +6,79 @@ on:
   workflow_dispatch:
 
 jobs:
-  importer:
+  # 1. Chaque région est téléchargée à part (fichiers plus petits, en parallèle),
+  #    et on n'en garde que les lieux où l'on mange.
+  extraire:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     strategy:
-      max-parallel: 1
+      fail-fast: false
+      max-parallel: 8
       matrix:
-        pays:
-          - europe/france
+        region:
+          - europe/france/alsace
+          - europe/france/aquitaine
+          - europe/france/auvergne
+          - europe/france/basse-normandie
+          - europe/france/bourgogne
+          - europe/france/bretagne
+          - europe/france/centre
+          - europe/france/champagne-ardenne
+          - europe/france/corse
+          - europe/france/franche-comte
+          - europe/france/guadeloupe
+          - europe/france/guyane
+          - europe/france/haute-normandie
+          - europe/france/ile-de-france
+          - europe/france/languedoc-roussillon
+          - europe/france/limousin
+          - europe/france/lorraine
+          - europe/france/martinique
+          - europe/france/mayotte
+          - europe/france/midi-pyrenees
+          - europe/france/nord-pas-de-calais
+          - europe/france/pays-de-la-loire
+          - europe/france/picardie
+          - europe/france/poitou-charentes
+          - europe/france/provence-alpes-cote-d-azur
+          - europe/france/reunion
+          - europe/france/rhone-alpes
+    steps:
+      - name: Outils
+        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+      - name: Télécharger
+        run: curl -sSL --fail --retry 3 --retry-delay 20 -o region.osm.pbf "https://download.geofabrik.de/${{ matrix.region }}-latest.osm.pbf"
+      - name: Garder les lieux où l'on mange
+        run: |
+          osmium tags-filter region.osm.pbf nwr/amenity=restaurant,cafe,bar,pub,fast_food,ice_cream nwr/shop=bakery,pastry,confectionery -o lieux.osm.pbf
+          osmium export lieux.osm.pbf -f geojsonseq -a type,id -o lieux.geojsonseq
+          echo "NOM=$(basename ${{ matrix.region }})" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lieux-${{ env.NOM }}
+          path: lieux.geojsonseq
+          retention-days: 2
+
+  # 2. Toutes les régions réunies, puis envoyées en une fois dans Supabase
+  #    (une zone à cheval sur deux régions garde les lieux des deux).
+  envoyer:
+    needs: extraire
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Outils
-        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
-      - name: Télécharger ${{ matrix.pays }}
-        run: curl -sSL --fail -o pays.osm.pbf "https://download.geofabrik.de/${{ matrix.pays }}-latest.osm.pbf"
-      - name: Garder les lieux où l'on mange
-        run: |
-          osmium tags-filter pays.osm.pbf nwr/amenity=restaurant,cafe,bar,pub,fast_food,ice_cream nwr/shop=bakery,pastry,confectionery -o lieux.osm.pbf
-          rm pays.osm.pbf
-          osmium export lieux.osm.pbf -f geojsonseq -a type,id -o lieux.geojsonseq
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lieux-*
+          path: regions
+      - name: Réunir
+        run: cat regions/*/lieux.geojsonseq > tout.geojsonseq && wc -l tout.geojsonseq
       - name: Envoyer dans Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: npx -y tsx scripts/import-osm.mts lieux.geojsonseq
+        run: npx -y tsx scripts/import-osm.mts tout.geojsonseq
