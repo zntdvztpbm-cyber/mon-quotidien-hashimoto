@@ -529,13 +529,26 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
               <input
                 value={saisieInsta}
                 onChange={(e) => setSaisieInsta(e.target.value)}
-                placeholder="@compte"
+                placeholder="@compte ou lien du profil"
                 aria-label="Compte Instagram du lieu"
                 autoCapitalize="none"
                 className="min-w-0 flex-1 rounded-2xl border border-sauge/40 bg-white px-4 py-2"
               />
               <button className="rounded-2xl bg-sauge px-4 py-2 font-semibold text-white">OK</button>
             </form>
+          )}
+          {saisieInsta !== null && (
+            <p className="mt-2 text-sm leading-relaxed text-brun/70">
+              <a
+                href={`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(lieu.nom)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-sauge underline"
+              >
+                Chercher « {lieu.nom} » sur Instagram
+              </a>
+              , ouvre le bon profil, copie son lien (Partager, puis Copier le lien) et colle-le ici.
+            </p>
           )}
         </Verrou>
       )}
