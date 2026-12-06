@@ -107,6 +107,21 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
           </div>
         </fieldset>
 
+        {/* Visible seulement si Hashimoto ou Basedow est coché juste au-dessus. */}
+        <style>{`.bloc-thyroide{display:none}form:has(input[name=maladie][value=hashimoto]:checked) .bloc-thyroide,form:has(input[name=maladie][value=basedow]:checked) .bloc-thyroide{display:block}`}</style>
+        {(
+          <label className="bloc-thyroide -mt-4 rounded-2xl border-l-4 border-sauge bg-white px-5 py-4 text-lg font-semibold">
+            Hashimoto ou Basedow : où en est ta thyroïde en ce moment ?
+            <select name="phase" defaultValue={p?.phase_thyroide ?? "inconnu"} className={champ}>
+              {phasesHashimoto.map((ph) => (
+                <option key={ph.id} value={ph.id}>
+                  {ph.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
         <fieldset>
           <legend className="text-lg font-semibold">Tes régimes alimentaires</legend>
           <p className="text-sm text-brun/70">Tu peux en cocher plusieurs : tes recettes respecteront tous tes choix.</p>
@@ -119,21 +134,6 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
             ))}
           </div>
         </fieldset>
-
-        {/* Visible seulement si Hashimoto ou Basedow est coché juste au-dessus. */}
-        <style>{`.bloc-thyroide{display:none}form:has(input[name=maladie][value=hashimoto]:checked) .bloc-thyroide,form:has(input[name=maladie][value=basedow]:checked) .bloc-thyroide{display:block}`}</style>
-        {(
-          <label className="bloc-thyroide text-lg font-semibold">
-            Où en est ta thyroïde en ce moment ?
-            <select name="phase" defaultValue={p?.phase_thyroide ?? "inconnu"} className={champ}>
-              {phasesHashimoto.map((ph) => (
-                <option key={ph.id} value={ph.id}>
-                  {ph.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
 
         <label className="flex cursor-pointer items-start gap-4 rounded-2xl bg-sauge/10 px-5 py-4">
           <input type="checkbox" name="accord" value="oui" required className="mt-1 h-5 w-5 accent-sauge" />
