@@ -150,3 +150,13 @@ export async function signalerRegime(_: unknown, f: FormData): Promise<{ ok: boo
   if (error) return { ok: false, message: "Ça n'a pas fonctionné. Réessaie dans un instant." };
   return { ok: true, message: "Merci, c'est ajouté pour tout le monde.", regimes, precision: precision || (data?.precision as string | undefined) };
 }
+
+// Un membre peut retirer un lieu qu'il a lui-même ajouté (doublon, erreur).
+export async function supprimerLieu(cle: string): Promise<{ ok: boolean; message: string }> {
+  const { email } = await lecteur();
+  const id = cle.startsWith("m:") ? cle.slice(2) : "";
+  if (!email || !/^[0-9a-f-]{36}$/.test(id)) return { ok: false, message: "Ce lieu ne peut pas être retiré." };
+  const { data } = await clientAdmin().from("lieux").delete().eq("id", id).eq("email", email).select("id");
+  if (!data?.length) return { ok: false, message: "Seule la personne qui a ajouté ce lieu peut le retirer." };
+  return { ok: true, message: "Le lieu est retiré." };
+}

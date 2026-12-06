@@ -5,7 +5,7 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Verrou from "../Verrou";
 import { CUISINES_CHOIX, REGIMES_LIEUX, TYPES_LIEUX, compter, type Lieu } from "@/lib/lieux";
-import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, signalerRegime, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
+import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, signalerRegime, supprimerLieu, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
 const SAUGE = "#4f6b57";
 const BRUN = "#2e2622";
@@ -227,6 +227,8 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       const el = bulle(l);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
+        // On zoome sur le lieu, placé dans le haut de la carte pour rester visible au-dessus de sa fiche.
+        m.flyTo({ center: [l.lon, l.lat], zoom: Math.max(m.getZoom(), 16.5), padding: { top: 0, bottom: Math.round(m.getContainer().clientHeight * 0.5), left: 0, right: 0 } });
         setChoisi(l);
       });
       return new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([l.lon, l.lat]).addTo(m);
@@ -402,6 +404,7 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
   const [regimesLieu, setRegimesLieu] = useState(lieu.regimes);
   const [precision, setPrecision] = useState(lieu.precision);
   const [completer, setCompleter] = useState(false);
+  const [retrait, setRetrait] = useState<"" | "confirmer" | string>("");
   // Type de cuisine : celui d'OpenStreetMap, sinon celui qu'un membre a indiqué.
   const [cuisine, setCuisine] = useState(lieu.cuisine?.length ? lieu.cuisine.join(", ") : null);
   const [msgCuisine, setMsgCuisine] = useState("");
@@ -651,6 +654,39 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
           </button>
         </Verrou>
       )}
+      {lieu.source === "membre" && (
+        <div className="mt-6 border-t border-sauge/20 pt-4 text-sm">
+          {retrait === "confirmer" ? (
+            <p>
+              Retirer ce lieu de la carte ?{" "}
+              <button
+                type="button"
+                onClick={() =>
+                  supprimerLieu(lieu.cle).then((r) => {
+                    setRetrait(r.message);
+                    if (r.ok) {
+                      apres();
+                      setTimeout(fermer, 1200);
+                    }
+                  })
+                }
+                className="font-semibold text-terracotta underline"
+              >
+                Oui, le retirer
+              </button>{" "}
+              <button type="button" onClick={() => setRetrait("")} className="text-brun/60 underline">
+                Annuler
+              </button>
+            </p>
+          ) : retrait ? (
+            <p className="text-brun/70">{retrait}</p>
+          ) : (
+            <button type="button" onClick={() => setRetrait("confirmer")} className="text-brun/60 underline">
+              Tu as ajouté ce lieu par erreur ? Le retirer
+            </button>
+          )}
+        </div>
+      )}
     </section>
     </div>
   );
@@ -740,10 +776,21 @@ function FormLieu({
   annuler: () => void;
   fini: () => void;
 }) {
-  // Un lieu déjà sur la carte à moins de 60 m : mieux vaut le compléter que le créer une seconde fois.
-  const proche = position
-    ? existants.find((l) => Math.abs(l.lat - position.lat) < 0.00055 && Math.abs(l.lon - position.lon) < 0.00075)
-    : undefined;
+  // Un lieu du même nom déjà sur la carte, tout près : mieux vaut le compléter que le créer une seconde fois.
+  const [nom, setNom] = useState("");
+  const simple = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const memeNom = (a: string, b: string) => {
+    const x = simple(a);
+    const y = simple(b);
+    if (!x || !y) return false;
+    if (x.includes(y) || y.includes(x)) return true;
+    const mots = new Set(x.split(" ").filter((m) => m.length >= 4));
+    return y.split(" ").some((m) => m.length >= 4 && mots.has(m));
+  };
+  const proche =
+    position && nom.trim().length >= 3
+      ? existants.find((l) => Math.abs(l.lat - position.lat) < 0.003 && Math.abs(l.lon - position.lon) < 0.004 && memeNom(l.nom, nom))
+      : undefined;
   const [res, action, enCours] = useActionState(ajouterLieu, null);
   const [recherche, setRecherche] = useState("");
   const derniere = useRef("");
@@ -780,7 +827,7 @@ function FormLieu({
       <input type="hidden" name="lon" value={position?.lon ?? ""} />
       <label className="block">
         <span className="font-semibold">Nom du lieu</span>
-        <input name="nom" maxLength={80} required className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
+        <input name="nom" maxLength={80} required value={nom} onChange={(e) => setNom(e.target.value)} className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
       </label>
       <label className="block">
         <span className="font-semibold">Type</span>
@@ -834,7 +881,7 @@ function FormLieu({
       </fieldset>
       {proche && (
         <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed">
-          <strong>{proche.nom}</strong> est déjà sur la carte à cet endroit. Si c&rsquo;est le même lieu,{" "}
+          <strong>{proche.nom}</strong> est déjà sur la carte, tout près. Si c&rsquo;est le même lieu,{" "}
           <button type="button" onClick={() => ouvrir(proche)} className="font-semibold text-sauge underline">
             ouvre sa fiche
           </button>{" "}
