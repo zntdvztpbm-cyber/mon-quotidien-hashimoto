@@ -8,6 +8,7 @@ export type Valeurs = {
   coucher: string;
   energie_matin: string;
   energie_apres_midi: string;
+  ressenti_apres_midi: string;
   repas_matin: string;
   heure_matin: string;
   ressenti_matin: string;
@@ -112,6 +113,20 @@ export default function FormulaireJournal({ valeurs, jour }: { valeurs: Valeurs;
       <Repas cle="midi" titre="Mon déjeuner" apres="Comment je me sens après mon déjeuner ?" valeurs={valeurs} />
 
       <Energie nom="energie_apres_midi" titre="Énergie l’après-midi" defaut={valeurs.energie_apres_midi} />
+
+      <div className="mt-5">
+        <label htmlFor="ressenti_apres_midi" className="block text-lg font-semibold">
+          Comment je me sens cet après-midi ?
+        </label>
+        <textarea
+          id="ressenti_apres_midi"
+          name="ressenti_apres_midi"
+          rows={2}
+          defaultValue={valeurs.ressenti_apres_midi}
+          placeholder="Par exemple : en forme, coup de fatigue, maux de tête…"
+          className={champ}
+        />
+      </div>
 
       <Repas cle="soir" titre="Mon dîner" apres="Comment je me sens après mon dîner ?" valeurs={valeurs} />
 
