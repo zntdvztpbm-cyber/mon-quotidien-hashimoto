@@ -228,9 +228,24 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       const el = bulle(l);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
-        // On zoome sur le lieu, placé dans le haut de la carte pour rester visible au-dessus de sa fiche.
-        m.flyTo({ center: [l.lon, l.lat], zoom: Math.max(m.getZoom(), 16.5), padding: { top: 0, bottom: Math.round(m.getContainer().clientHeight * 0.5), left: 0, right: 0 } });
-        setChoisi(l);
+        // 1. La carte remonte en haut de l'écran, 2. on zoome sur le lieu (placé dans le haut de la carte),
+        // 3. une fois le zoom terminé, la fiche s'ouvre en dessous : le repère reste visible au-dessus.
+        const haut = m.getContainer().getBoundingClientRect().top + window.scrollY - 8;
+        window.scrollTo({ top: haut, behavior: "smooth" });
+        let ouvert = false;
+        const ouvrir = () => {
+          if (ouvert) return;
+          ouvert = true;
+          setChoisi(l);
+        };
+        m.once("moveend", () => setTimeout(ouvrir, 150));
+        setTimeout(ouvrir, 2500);
+        m.flyTo({
+          center: [l.lon, l.lat],
+          zoom: Math.max(m.getZoom(), 16.5),
+          duration: 1200,
+          padding: { top: 0, bottom: Math.round(m.getContainer().clientHeight * 0.55), left: 0, right: 0 },
+        });
       });
       return new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([l.lon, l.lat]).addTo(m);
     });
@@ -472,14 +487,14 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
   const itineraire = `https://maps.apple.com/?daddr=${lieu.lat},${lieu.lon}`;
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col justify-end bg-brun/40" onClick={fermer}>
+    <div className="fixed inset-0 z-[60] flex flex-col justify-end" onClick={fermer}>
     <section
       id="fiche-lieu"
       role="dialog"
       aria-modal="true"
       aria-label={lieu.nom}
       onClick={(e) => e.stopPropagation()}
-      className="mx-auto max-h-[88vh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-5 pb-10 pt-5 shadow-2xl"
+      className="mx-auto max-h-[58vh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-5 pb-10 pt-5 shadow-[0_-8px_30px_rgba(0,0,0,0.18)]"
     >
       {photo && (
         // eslint-disable-next-line @next/next/no-img-element
