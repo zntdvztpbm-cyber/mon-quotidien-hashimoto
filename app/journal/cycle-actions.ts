@@ -22,6 +22,7 @@ export async function enregistrerCycle(_avant: string, donnees: FormData): Promi
     .filter((s) => SYMPTOMES.some((x) => x.id === s));
 
   const base = clientAdmin();
+  const { data: avantModif } = await base.from("cycle").select("regles").eq("email", email).eq("jour", jour).maybeSingle();
   const { error } =
     !regles && symptomes.length === 0
       ? await base.from("cycle").delete().eq("email", email).eq("jour", jour)
@@ -51,7 +52,33 @@ export async function enregistrerCycle(_avant: string, donnees: FormData): Promi
       if (!e2) ajoutes = lignes.length;
     }
   }
+  // Premier jour décoché : les jours de règles qui suivaient (cochés d'un coup) sont annulés aussi.
+  let retires = 0;
+  if (!regles && avantModif?.regles) {
+    const jourPlus = (n: number) => new Date(Date.parse(`${jour}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+    const { data: veilleLigne } = await base.from("cycle").select("regles").eq("email", email).eq("jour", jourPlus(-1)).maybeSingle();
+    if (!veilleLigne?.regles) {
+      const { data: suivants } = await base
+        .from("cycle")
+        .select("jour, regles, symptomes")
+        .eq("email", email)
+        .gt("jour", jour)
+        .lte("jour", jourPlus(15))
+        .order("jour");
+      const parJour = new Map((suivants ?? []).map((l) => [l.jour as string, l]));
+      for (let k = 1; k <= 15; k++) {
+        const l = parJour.get(jourPlus(k));
+        if (!l?.regles) break;
+        const reste = ((l.symptomes as string[] | null) ?? []).length;
+        if (reste) await base.from("cycle").update({ regles: false, flux: null }).eq("email", email).eq("jour", l.jour);
+        else await base.from("cycle").delete().eq("email", email).eq("jour", l.jour);
+        retires++;
+      }
+    }
+  }
+
   revalidatePath("/journal");
+  if (retires) return `C’est noté. J’ai aussi retiré les ${retires} jours de règles qui suivaient.`;
   return ajoutes ? `Ton cycle est enregistré. J’ai aussi coché les ${ajoutes} jours suivants : décoche-les si tes règles s’arrêtent plus tôt.` : "Ton cycle est enregistré.";
 }
 
