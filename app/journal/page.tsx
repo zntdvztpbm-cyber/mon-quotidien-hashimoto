@@ -132,6 +132,8 @@ export default async function Journal({
     energie_matin: chaine(ligne?.energie_matin),
     energie_apres_midi: chaine(ligne?.energie_apres_midi),
     ressenti_apres_midi: chaine(ligne?.ressenti_apres_midi),
+    repas_collation: chaine(ligne?.repas_collation),
+    heure_collation: chaine(ligne?.heure_collation),
     repas_matin: chaine(ligne?.repas_matin),
     heure_matin: chaine(ligne?.heure_matin),
     ressenti_matin: chaine(ligne?.ressenti_matin),

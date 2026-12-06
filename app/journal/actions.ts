@@ -56,6 +56,8 @@ export async function enregistrerJournee(_avant: string, donnees: FormData): Pro
         energie_matin: echelle(donnees, "energie_matin"),
         energie_apres_midi: echelle(donnees, "energie_apres_midi"),
         ressenti_apres_midi: texte(donnees, "ressenti_apres_midi", 1000),
+        repas_collation: texte(donnees, "repas_collation", 1000),
+        heure_collation: texte(donnees, "heure_collation", 5),
         repas_matin: texte(donnees, "repas_matin", 1000),
         heure_matin: texte(donnees, "heure_matin", 5),
         ressenti_matin: texte(donnees, "ressenti_matin", 1000),

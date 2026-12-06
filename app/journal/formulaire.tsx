@@ -9,6 +9,8 @@ export type Valeurs = {
   energie_matin: string;
   energie_apres_midi: string;
   ressenti_apres_midi: string;
+  repas_collation: string;
+  heure_collation: string;
   repas_matin: string;
   heure_matin: string;
   ressenti_matin: string;
@@ -42,7 +44,7 @@ function Energie({ nom, titre, defaut }: { nom: string; titre: string; defaut: s
 }
 
 // Un repas : ce que j'ai mangé, à quelle heure, puis comment je me sens après.
-function Repas({ cle, titre, apres, valeurs }: { cle: "matin" | "midi" | "soir"; titre: string; apres: string; valeurs: Valeurs }) {
+function Repas({ cle, titre, apres, valeurs }: { cle: "matin" | "midi" | "soir" | "collation"; titre: string; apres?: string; valeurs: Valeurs }) {
   return (
     <>
       <div className="mt-5">
@@ -63,6 +65,7 @@ function Repas({ cle, titre, apres, valeurs }: { cle: "matin" | "midi" | "soir";
         </div>
         <textarea id={`repas_${cle}`} name={`repas_${cle}`} rows={2} defaultValue={valeurs[`repas_${cle}`]} placeholder="Ce que tu as mangé" className={champ} />
       </div>
+      {apres && cle !== "collation" && (
       <div className="mt-5">
         <label htmlFor={`ressenti_${cle}`} className="block text-lg font-semibold">
           {apres}
@@ -76,6 +79,7 @@ function Repas({ cle, titre, apres, valeurs }: { cle: "matin" | "midi" | "soir";
           className={champ}
         />
       </div>
+      )}
     </>
   );
 }
@@ -113,6 +117,8 @@ export default function FormulaireJournal({ valeurs, jour }: { valeurs: Valeurs;
       <Repas cle="midi" titre="Mon déjeuner" apres="Comment je me sens après mon déjeuner ?" valeurs={valeurs} />
 
       <Energie nom="energie_apres_midi" titre="Énergie l’après-midi" defaut={valeurs.energie_apres_midi} />
+
+      <Repas cle="collation" titre="Ma collation (facultatif)" valeurs={valeurs} />
 
       <div className="mt-5">
         <label htmlFor="ressenti_apres_midi" className="block text-lg font-semibold">
