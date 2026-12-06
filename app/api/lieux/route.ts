@@ -21,13 +21,22 @@ async function depuisOpenStreetMap(s: number, w: number, n: number, e: number): 
     try {
       const r = await fetch(url(base), {
         headers: { "User-Agent": "Alliee/1.0 (application de nutrition)" },
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(13000),
         next: { revalidate: 86400 },
       });
-      if (!r.ok) continue;
-      const json = (await r.json()) as { elements?: unknown[] };
+      if (!r.ok) {
+        console.error("Overpass", base, r.status);
+        continue;
+      }
+      const json = (await r.json()) as { elements?: unknown[]; remark?: string };
+      if (json.remark && !json.elements?.length) {
+        console.error("Overpass", base, json.remark.slice(0, 200));
+        continue;
+      }
       return (json.elements ?? []).map((x) => depuisOsm(x as Parameters<typeof depuisOsm>[0])).filter((x): x is Lieu => !!x);
-    } catch {}
+    } catch (e) {
+      console.error("Overpass", base, (e as Error).message);
+    }
   }
   return null;
 }
@@ -81,5 +90,9 @@ export async function GET(req: Request) {
     }
   }
 
-  return NextResponse.json({ lieux, indisponible: osm === null }, { headers: { "Cache-Control": "public, s-maxage=600, stale-while-revalidate=3600" } });
+  // On ne garde pas en cache une réponse incomplète (serveur OpenStreetMap indisponible).
+  return NextResponse.json(
+    { lieux, indisponible: osm === null },
+    { headers: { "Cache-Control": osm === null ? "no-store" : "public, s-maxage=600, stale-while-revalidate=3600" } },
+  );
 }

@@ -72,8 +72,10 @@ export function depuisOsm(e: ElementOsm): Lieu | null {
   };
 }
 
+// Une recherche par régime : chaque clé « diet:… » est indexée, donc rapide même à Paris ou Londres.
+// Le tri par type de commerce se fait ensuite dans depuisOsm.
 export function requeteOverpass(s: number, w: number, n: number, e: number) {
   const b = `(${s},${w},${n},${e})`;
-  const diet = `[~"^diet:(vegan|vegetarian|gluten_free|lactose_free)$"~"^(yes|only|limited)$"]`;
-  return `[out:json][timeout:25];(nwr["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream)$"]${diet}${b};nwr["shop"~"^(bakery|pastry|confectionery)$"]${diet}${b};);out center tags 500;`;
+  const parties = ["vegan", "vegetarian", "gluten_free", "lactose_free"].map((d) => `nwr["diet:${d}"~"^(yes|only|limited)$"]${b};`).join("");
+  return `[out:json][timeout:12];(${parties});out center tags 3000;`;
 }
