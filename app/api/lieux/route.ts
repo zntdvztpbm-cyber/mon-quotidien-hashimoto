@@ -27,7 +27,7 @@ async function interroger(base: string, requete: string): Promise<Lieu[]> {
     cache: "no-store",
   });
   const texte = await r.text();
-  if (!r.ok || !texte.startsWith("{")) throw new Error(`${base} ${r.status} ${texte.slice(0, 80)}`);
+  if (!r.ok || !texte.startsWith("{")) throw new Error(`${base} ${r.status} ${texte.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(150, 450)}`);
   const json = JSON.parse(texte) as { elements?: unknown[]; remark?: string };
   if (json.remark && /error|timeout|runtime/i.test(json.remark)) throw new Error(`${base} ${json.remark.slice(0, 120)}`);
   return (json.elements ?? []).map((x) => depuisOsm(x as Parameters<typeof depuisOsm>[0])).filter((x): x is Lieu => !!x);
