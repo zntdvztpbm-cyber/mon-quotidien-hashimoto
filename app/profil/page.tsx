@@ -31,8 +31,8 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
-      <a href="/espace" className="text-sm font-semibold text-sauge underline">
-        ← Retour à mon plan
+      <a href="/compte" className="text-sm font-semibold text-sauge underline">
+        ← Retour à mon compte
       </a>
       <h1 className="mt-4 font-titre text-3xl font-bold leading-tight">Mon profil</h1>
       <p className="mt-3 text-lg leading-relaxed">
@@ -49,7 +49,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
       )}
 
       <form action={enregistrerProfil} className="mt-6 space-y-6">
-        <fieldset>
+        <fieldset id="mesures" className="scroll-mt-6">
           <legend className="text-lg font-semibold">Sexe</legend>
           <p className="text-sm text-brun/70">La formule de calcul n’est pas la même pour les femmes et les hommes.</p>
           <div className="mt-2 flex gap-3">
@@ -94,7 +94,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
           </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset id="situation" className="scroll-mt-6">
           <legend className="text-lg font-semibold">Ta situation</legend>
           <p className="text-sm text-brun/70">Tu peux en cocher plusieurs : tu verras les contenus qui te concernent.</p>
           <div className="mt-2 flex flex-col gap-2">

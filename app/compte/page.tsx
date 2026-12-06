@@ -1,0 +1,90 @@
+import { abonneConnecte } from "@/lib/acces";
+import { clientAdmin } from "@/lib/supabase";
+import { deconnecter, gererAbonnement } from "./actions";
+import Avatar from "../Avatar";
+
+export const metadata = { title: "Mon compte – Alliée" };
+
+const MESSAGES: Record<string, string> = {
+  absent: "Ton abonnement n’est pas relié à un paiement en ligne. Pour toute question, écris-nous.",
+  erreur: "L’espace de gestion de l’abonnement n’a pas pu s’ouvrir. Réessaie dans un instant.",
+};
+
+function Fleche() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-brun/40" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+const ligne = "flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-lg";
+
+export default async function Compte({ searchParams }: { searchParams: Promise<{ abonnement?: string }> }) {
+  const { email } = await abonneConnecte();
+  const { abonnement } = await searchParams;
+  const { data } = await clientAdmin().from("abonnes").select("pseudo, photo").eq("email", email).maybeSingle();
+  const pseudo = (data?.pseudo as string | null) ?? "";
+  const photo = (data?.photo as string | null) ?? null;
+
+  return (
+    <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
+      <a href="/espace" className="text-sm font-semibold text-sauge underline">
+        ← Retour à l’accueil
+      </a>
+      <h1 className="mt-4 font-titre text-3xl font-bold leading-tight">Mon compte</h1>
+
+      <div className="mt-6 flex items-center gap-4">
+        <Avatar photo={photo} pseudo={pseudo} taille="h-16 w-16 text-2xl" />
+        <div className="min-w-0">
+          <p className="truncate text-xl font-semibold">{pseudo || "Mon profil"}</p>
+          <p className="truncate text-sm text-brun/70">{email}</p>
+          <p className="mt-1 inline-block rounded-full bg-sauge/15 px-3 py-0.5 text-sm font-semibold text-sauge">Abonnement actif</p>
+        </div>
+      </div>
+
+      {abonnement && MESSAGES[abonnement] && (
+        <p role="alert" className="mt-6 rounded-2xl border border-terracotta px-5 py-4 text-lg text-terracotta">
+          {MESSAGES[abonnement]}
+        </p>
+      )}
+
+      <section className="mt-8">
+        <h2 className="px-1 font-titre text-xl font-semibold text-sauge">Mon compte</h2>
+        <div className="mt-2 divide-y divide-sauge/20 overflow-hidden rounded-2xl border border-sauge/30 bg-white">
+          <a href="/profil" className={ligne}>
+            <span>Ma photo et mon pseudo</span>
+            <Fleche />
+          </a>
+          <a href="/profil#situation" className={ligne}>
+            <span>Ma situation et mes régimes</span>
+            <Fleche />
+          </a>
+          <a href="/profil#mesures" className={ligne}>
+            <span>Mes mesures et mon activité</span>
+            <Fleche />
+          </a>
+        </div>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="px-1 font-titre text-xl font-semibold text-sauge">Mon abonnement</h2>
+        <form action={gererAbonnement} className="mt-2 overflow-hidden rounded-2xl border border-sauge/30 bg-white">
+          <button type="submit" className={ligne}>
+            <span>
+              Gérer mon abonnement
+              <span className="block text-sm text-brun/70">Moyen de paiement, factures, résiliation</span>
+            </span>
+            <Fleche />
+          </button>
+        </form>
+      </section>
+
+      <form action={deconnecter} className="mt-10 text-center">
+        <button type="submit" className="text-lg font-semibold text-terracotta">
+          Me déconnecter
+        </button>
+      </form>
+    </main>
+  );
+}

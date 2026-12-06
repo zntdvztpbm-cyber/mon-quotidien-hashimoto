@@ -1,5 +1,3 @@
-import { redirect } from "next/navigation";
-import { clientSupabase } from "@/lib/supabase";
 import { lecteur } from "@/lib/acces";
 import { appliquerParcours, chargerBesoins } from "@/lib/profil";
 import Verrou, { Bandeau } from "../Verrou";
@@ -7,13 +5,7 @@ import { ACTIVITES, INTENSITES } from "@/lib/besoins";
 import { ajouterActivite, retirerActivite } from "./actions";
 import Hydratation from "../recettes/Hydratation";
 import { clientAdmin } from "@/lib/supabase";
-
-async function deconnecter() {
-  "use server";
-  const supabase = await clientSupabase();
-  await supabase.auth.signOut();
-  redirect("/connexion");
-}
+import Avatar from "../Avatar";
 
 const REPAS = [
   { label: "Petit-déjeuner", part: 0.25 },
@@ -40,32 +32,26 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
   const eauBue = Number(eau?.ml) || 0;
   const objectifEau = Math.round(((profil.sexe === "homme" ? 2000 : 1600) + (minutesSport / 60) * 500) / 100) * 100;
   const { profil: profilOk } = await searchParams;
+  const { data: id } = email ? await clientAdmin().from("abonnes").select("pseudo, photo").eq("email", email).maybeSingle() : { data: null };
+  const identite = id ? { pseudo: (id.pseudo as string | null) ?? "", photo: (id.photo as string | null) ?? null } : null;
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
       {!abonne && <Bandeau />}
 
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center gap-4">
+        {abonne && (
+          <a href="/compte" aria-label="Mon compte" className="shrink-0">
+            <Avatar photo={identite?.photo ?? null} pseudo={identite?.pseudo ?? ""} />
+          </a>
+        )}
         <h1 className="font-titre text-3xl font-bold leading-tight">Mon plan</h1>
-        {abonne ? (
-          <form action={deconnecter}>
-            <button type="submit" className="text-sm text-sauge underline">
-              Me déconnecter
-            </button>
-          </form>
-        ) : (
-          <a href="/connexion" className="text-sm text-sauge underline">
+        {!abonne && (
+          <a href="/connexion" className="ml-auto text-sm text-sauge underline">
             Me connecter
           </a>
         )}
       </div>
-      <Verrou actif={!abonne}>
-        <p className="mt-2 flex flex-wrap gap-x-5 text-sm font-semibold">
-          <a href="/profil" className="text-sauge underline">
-            Mon profil
-          </a>
-        </p>
-      </Verrou>
 
       {profilOk && (
         <p role="status" className="mt-4 rounded-2xl bg-sauge/15 px-5 py-4 text-lg">
