@@ -17,7 +17,7 @@ export const cartes2: Carte[] = [
     ],
     "theme": "comprendre",
     "titre": "Pourquoi tout s'accélère",
-    "texte": "Les hormones thyroïdiennes règlent le rythme de ton corps. En excès, tout accélère : cœur qui bat vite (palpitations), chaleur et sueurs, tremblements, nervosité, difficultés à dormir, selles plus fréquentes, perte de poids malgré un bon appétit, fatigue. Les règles peuvent être modifiées.",
+    "texte": "Les hormones thyroïdiennes règlent le rythme de ton corps. En excès, tout accélère : cœur qui bat vite (palpitations), chaleur et sueurs, tremblements, nervosité, difficultés à dormir, selles plus fréquentes, perte de poids malgré un bon appétit, fatigue. Les règles peuvent être modifiées. Ces signes ne sont pas spécifiques : seule une prise de sang (TSH, T4 et T3 libres) permet de confirmer une hyperthyroïdie.",
     "essaye": "Repère les 2 ou 3 symptômes qui te gênent le plus : ce sont ceux à suivre dans ton journal."
   },
   {
