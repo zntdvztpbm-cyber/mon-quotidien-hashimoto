@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { clientAdmin } from "@/lib/supabase";
 import { depuisOsm, requeteOverpass, resumer, type Lieu, type Resume } from "@/lib/lieux";
 
@@ -132,24 +132,22 @@ export async function GET(req: Request) {
   }
   const aCharger = cases.filter((c) => !memoire.has(c.cle) || Date.now() - memoire.get(c.cle)!.maj > FRAIS);
 
-  let indisponible = false;
+  // Zones jamais chargées (souvent la campagne ou la mer, sans aucun lieu) : on répond tout de suite
+  // avec ce qu'on a, et on interroge OpenStreetMap après la réponse, sans faire attendre la personne.
+  const manquantes = aCharger.filter((c) => !memoire.has(c.cle)).map((c) => c.cle);
+  const indisponible = false;
   if (aCharger.length) {
-    const is = aCharger.map((c) => c.i);
-    const js = aCharger.map((c) => c.j);
-    const trouves = await depuisOpenStreetMap(Math.min(...is) / CASE, Math.min(...js) / CASE, (Math.max(...is) + 1) / CASE, (Math.max(...js) + 1) / CASE);
-    if (trouves) {
+    after(async () => {
+      const is = aCharger.map((c) => c.i);
+      const js = aCharger.map((c) => c.j);
+      const trouves = await depuisOpenStreetMap(Math.min(...is) / CASE, Math.min(...js) / CASE, (Math.max(...is) + 1) / CASE, (Math.max(...js) + 1) / CASE);
+      if (!trouves) return;
       const parCase = new Map<string, Lieu[]>(aCharger.map((c) => [c.cle, []]));
       for (const l of trouves) parCase.get(cleCase(l.lat, l.lon))?.push(l);
       const maj = new Date().toISOString();
-      for (const [cle, lieux] of parCase) {
-        memoire.set(cle, { lieux, maj: Date.now() });
-        CARRES.set(cle, { lieux, maj: Date.now(), lu: Date.now() });
-      }
+      for (const [cle, lieux] of parCase) CARRES.set(cle, { lieux, maj: Date.now(), lu: Date.now() });
       await admin.from("osm_cases").upsert([...parCase].map(([cle, lieux]) => ({ cle, lieux, resume: resumer(lieux), maj })));
-    } else {
-      // Serveurs saturés : on montre ce qu'on a déjà, même ancien.
-      indisponible = aCharger.some((c) => !memoire.has(c.cle));
-    }
+    });
   }
   const osm = cases.flatMap((c) => memoire.get(c.cle)?.lieux ?? []);
   const [membres] = await Promise.all([
@@ -227,7 +225,7 @@ export async function GET(req: Request) {
 
   // On ne garde pas en cache une réponse incomplète (serveur OpenStreetMap indisponible).
   return NextResponse.json(
-    { lieux, indisponible },
-    { headers: { "Cache-Control": indisponible ? "no-store" : "public, s-maxage=300, stale-while-revalidate=3600" } },
+    { lieux, indisponible, manquantes },
+    { headers: { "Cache-Control": manquantes.length ? "no-store" : "public, s-maxage=300, stale-while-revalidate=3600" } },
   );
 }

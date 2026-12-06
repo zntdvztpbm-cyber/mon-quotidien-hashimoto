@@ -151,16 +151,17 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       const js = manquants.map((c) => +c.split("_")[1]);
       const zone = [Math.min(...is) / 10, Math.min(...js) / 10, (Math.max(...is) + 1) / 10, (Math.max(...js) + 1) / 10].map((x) => +x.toFixed(1));
       const r = await fetch(`/api/lieux?bbox=${zone.join(",")}&regimes=${encodeURIComponent(regimesRef.current.join(","))}${version.current ? `&v=${version.current}` : ""}`, { signal });
-      const json = (await r.json()) as { lieux?: Lieu[]; indisponible?: boolean; tropLarge?: boolean };
+      const json = (await r.json()) as { lieux?: Lieu[]; indisponible?: boolean; tropLarge?: boolean; manquantes?: string[] };
       if (json.tropLarge || !json.lieux) return { indisponible: false };
+      const absentes = new Set(json.manquantes ?? []);
       const parCase = new Map<string, Lieu[]>();
       for (const l of json.lieux) {
         const c = `${Math.floor(l.lat * 10)}_${Math.floor(l.lon * 10)}`;
         parCase.set(c, [...(parCase.get(c) ?? []), l]);
       }
-      if (!json.indisponible) for (const c of manquants) memoire.set(c, parCase.get(c) ?? []);
-      else for (const [c, v] of parCase) memoire.set(c, v);
-      return { indisponible: !!json.indisponible };
+      // Les zones que le serveur n'avait pas encore ne sont pas gardées : on les redemandera.
+      for (const c of manquants) if (!absentes.has(c)) memoire.set(c, parCase.get(c) ?? []);
+      return { indisponible: absentes.size > 0 };
     };
     // Dès qu'on passe le seuil de zoom (même pendant le geste), on affiche ce qui est déjà en mémoire.
     let detaille = false;
@@ -226,7 +227,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
           const { indisponible } = await remplir(cles, requete.signal);
           const tous = depuisMemoire(cles);
           setLieux(tous);
-          setEtat(indisponible && !tous.length ? "erreur" : "ok");
+          setEtat("ok");
           // Serveurs OpenStreetMap saturés : on réessaie tout seul, deux fois au plus.
           if (indisponible && essais < 2) {
             essais++;
