@@ -5,7 +5,7 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Verrou from "../Verrou";
 import { CUISINES_CHOIX, REGIMES_LIEUX, TYPES_LIEUX, compter, type Lieu } from "@/lib/lieux";
-import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
+import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, signalerRegime, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
 const SAUGE = "#4f6b57";
 const BRUN = "#2e2622";
@@ -383,6 +383,9 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
   const [avis, setAvis] = useState<Avis[] | null>(null);
   const [ecrire, setEcrire] = useState(false);
   const [photo, setPhoto] = useState(lieu.photo);
+  const [regimesLieu, setRegimesLieu] = useState(lieu.regimes);
+  const [precision, setPrecision] = useState(lieu.precision);
+  const [completer, setCompleter] = useState(false);
   // Type de cuisine : celui d'OpenStreetMap, sinon celui qu'un membre a indiqué.
   const [cuisine, setCuisine] = useState(lieu.cuisine?.length ? lieu.cuisine.join(", ") : null);
   const [msgCuisine, setMsgCuisine] = useState("");
@@ -498,12 +501,31 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
       {msgCuisine && <p className="mt-1 text-sm text-brun/70">{msgCuisine}</p>}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {Object.entries(lieu.regimes).map(([r, n]) => (
+        {Object.entries(regimesLieu).map(([r, n]) => (
           <span key={r} className={`rounded-full px-3 py-1 text-sm font-semibold ${n === "100" ? "bg-brun text-white" : "bg-sauge/10 text-sauge"}`}>
             {n === "100" ? nomRegime(r) : `Option ${nomRegime(r).toLowerCase()}`}
           </span>
         ))}
       </div>
+      {precision && <p className="mt-3 rounded-xl bg-sauge/10 px-4 py-2 leading-relaxed">{precision}</p>}
+      <Verrou actif={!abonne}>
+        {completer ? (
+          <FormRegime
+            lieu={lieu}
+            annuler={() => setCompleter(false)}
+            fini={(r, p) => {
+              setRegimesLieu((x) => ({ ...x, ...r }));
+              if (p) setPrecision(p);
+              setCompleter(false);
+              apres();
+            }}
+          />
+        ) : (
+          <button type="button" onClick={() => setCompleter(true)} className="mt-3 text-sm font-semibold text-sauge underline">
+            Ce lieu propose autre chose ? Complète
+          </button>
+        )}
+      </Verrou>
       {lieu.description && <p className="mt-3 leading-relaxed text-brun/80">{lieu.description}</p>}
 
       {lieu.adresse && <p className="mt-4">{lieu.adresse}</p>}
@@ -738,6 +760,45 @@ function FormLieu({ position, annuler, fini }: { position: { lat: number; lon: n
           {enCours ? "Ajout…" : "Ajouter à la carte"}
         </button>
         <button type="button" onClick={annuler} className="rounded-2xl px-4 py-3 font-semibold text-brun/70">
+          Annuler
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function FormRegime({ lieu, annuler, fini }: { lieu: Lieu; annuler: () => void; fini: (r: Lieu["regimes"], precision?: string) => void }) {
+  const [res, action, enCours] = useActionState(signalerRegime, null);
+  useEffect(() => {
+    if (res?.ok && res.regimes) fini(res.regimes, res.precision);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [res]);
+  return (
+    <form action={action} className="mt-3 space-y-3 rounded-2xl border border-sauge/30 px-4 py-4">
+      <input type="hidden" name="lieu" value={lieu.cle} />
+      <p className="font-semibold">Qu&rsquo;est-ce que ce lieu propose ?</p>
+      <div className="flex gap-2">
+        <select name="regime" required defaultValue="" className="min-w-0 flex-1 rounded-xl border border-sauge/40 bg-white px-3 py-2">
+          <option value="" disabled>Régime…</option>
+          {REGIMES_LIEUX.map((r) => (
+            <option key={r.id} value={r.id}>{r.label}</option>
+          ))}
+        </select>
+        <select name="niveau" defaultValue="option" className="rounded-xl border border-sauge/40 bg-white px-3 py-2">
+          <option value="option">Des options</option>
+          <option value="100">100 %</option>
+        </select>
+      </div>
+      <label className="block text-sm">
+        Une précision ? (facultatif)
+        <input name="precision" maxLength={120} placeholder="Ex. : pain sans gluten le vendredi" className="mt-1 w-full rounded-xl border border-sauge/40 bg-white px-3 py-2 text-base" />
+      </label>
+      {res && !res.ok && <p className="text-sm text-terracotta">{res.message}</p>}
+      <div className="flex gap-3">
+        <button disabled={enCours} className="flex-1 rounded-2xl bg-sauge px-4 py-2 font-semibold text-white disabled:opacity-50">
+          Ajouter
+        </button>
+        <button type="button" onClick={annuler} className="rounded-2xl px-4 py-2 font-semibold text-brun/70">
           Annuler
         </button>
       </div>

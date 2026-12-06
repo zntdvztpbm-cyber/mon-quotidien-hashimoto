@@ -129,3 +129,24 @@ export async function enregistrerCuisine(lieu: string, cuisine: string): Promise
   if (error) return { ok: false, message: "Ça n'a pas fonctionné. Réessaie dans un instant." };
   return { ok: true, message: "Merci, c'est ajouté." };
 }
+
+// Un membre signale qu'un lieu propose un régime qu'OpenStreetMap ne connaît pas
+// (ex. pâtisseries sans gluten, pain sans gluten le vendredi).
+export async function signalerRegime(_: unknown, f: FormData): Promise<{ ok: boolean; message: string; regimes?: Record<string, Niveau>; precision?: string }> {
+  const { email, abonne } = await lecteur();
+  if (!email || !abonne) return { ok: false, message: "Connecte-toi pour compléter ce lieu." };
+  const lieu = propre(f.get("lieu"), 60);
+  const regime = String(f.get("regime"));
+  const niveau = String(f.get("niveau")) as Niveau;
+  const precision = propre(f.get("precision"), 120);
+  if (!cleValide(lieu)) return { ok: false, message: "Lieu introuvable." };
+  if (!REGIMES_LIEUX.some((r) => r.id === regime) || !["option", "100"].includes(niveau)) return { ok: false, message: "Choisis le régime et ce que le lieu propose." };
+  const admin = clientAdmin();
+  const { data } = await admin.from("lieux_infos").select("regimes, precision").eq("lieu", lieu).maybeSingle();
+  const regimes = { ...((data?.regimes as Record<string, Niveau> | null) ?? {}), [regime]: niveau };
+  const ligne: Record<string, unknown> = { lieu, regimes, email };
+  if (precision) ligne.precision = precision;
+  const { error } = await admin.from("lieux_infos").upsert(ligne, { onConflict: "lieu" });
+  if (error) return { ok: false, message: "Ça n'a pas fonctionné. Réessaie dans un instant." };
+  return { ok: true, message: "Merci, c'est ajouté pour tout le monde.", regimes, precision: precision || (data?.precision as string | undefined) };
+}

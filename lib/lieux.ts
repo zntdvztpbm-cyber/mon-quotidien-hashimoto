@@ -19,6 +19,7 @@ export type Lieu = {
   cuisine?: string[];
   description?: string;
   instagram?: string;
+  precision?: string;
 };
 
 // Types de cuisine OpenStreetMap les plus courants, en français.
