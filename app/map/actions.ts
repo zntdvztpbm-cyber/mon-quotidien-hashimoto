@@ -2,9 +2,9 @@
 
 import { clientAdmin } from "@/lib/supabase";
 import { lecteur } from "@/lib/acces";
-import { REGIMES_LIEUX, TYPES_LIEUX, type Niveau } from "@/lib/lieux";
+import { REGIMES_LIEUX, TYPES_LIEUX, nettoyerInstagram, type Niveau } from "@/lib/lieux";
 
-export type Avis = { id: string; pseudo: string; note: number; regimes: string[]; souci: boolean; texte: string; date: string; mien: boolean };
+export type Avis = { id: string; pseudo: string; avatar: string | null; note: number; regimes: string[]; souci: boolean; texte: string; date: string; mien: boolean };
 
 const propre = (x: unknown, max: number) => String(x ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const cleValide = (c: string) => /^(osm:[nwr]\d{1,15}|m:[0-9a-f-]{36})$/.test(c);
@@ -18,9 +18,13 @@ export async function chargerAvis(lieu: string): Promise<Avis[]> {
     .eq("lieu", lieu)
     .order("cree_le", { ascending: false })
     .limit(50);
+  const emails = [...new Set((data ?? []).map((a) => a.email as string))];
+  const { data: profils } = emails.length ? await clientAdmin().from("abonnes").select("email, photo").in("email", emails) : { data: [] };
+  const avatars = new Map((profils ?? []).map((p) => [p.email as string, (p.photo as string | null) ?? null]));
   return (data ?? []).map((a) => ({
     id: a.id,
     pseudo: a.pseudo,
+    avatar: avatars.get(a.email) ?? null,
     note: a.note,
     regimes: a.regimes ?? [],
     souci: !!a.souci,
@@ -103,4 +107,15 @@ export async function envoyerPhoto(f: FormData): Promise<{ ok: boolean; message:
   const url = admin.storage.from("devantures").getPublicUrl(chemin).data.publicUrl;
   await admin.from("lieux_photos").upsert({ lieu, url, email, cree_le: new Date().toISOString() }, { onConflict: "lieu" });
   return { ok: true, message: "Merci, la photo est ajoutée.", url };
+}
+
+// Compte Instagram du lieu, ajouté par un membre.
+export async function enregistrerInstagram(lieu: string, valeur: string): Promise<{ ok: boolean; message: string; instagram?: string }> {
+  const { email, abonne } = await lecteur();
+  if (!email || !abonne) return { ok: false, message: "Connecte-toi pour ajouter l'Instagram du lieu." };
+  const instagram = nettoyerInstagram(valeur);
+  if (!cleValide(lieu) || !instagram) return { ok: false, message: "Écris le nom du compte, par exemple @lacasadelappel." };
+  const { error } = await clientAdmin().from("lieux_infos").upsert({ lieu, instagram, email, cree_le: new Date().toISOString() }, { onConflict: "lieu" });
+  if (error) return { ok: false, message: "Ça n'a pas fonctionné. Réessaie dans un instant." };
+  return { ok: true, message: "Merci, c'est ajouté.", instagram };
 }

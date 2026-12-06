@@ -3,6 +3,7 @@ import { clientAdmin } from "@/lib/supabase";
 import { NIVEAUX } from "@/lib/besoins";
 import { regimes, phasesHashimoto, maladiesChoix } from "../app/donnees";
 import { enregistrerProfil } from "./actions";
+import PhotoProfil from "./PhotoProfil";
 
 export const metadata = { title: "Mon profil – Alliée" };
 
@@ -24,6 +25,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
     .eq("email", email)
     .maybeSingle();
   const p = data ?? null;
+  const { data: identite } = await clientAdmin().from("abonnes").select("pseudo, photo").eq("email", email).maybeSingle();
   const maladiesActuelles: string[] = (p?.pathologies as string[] | null)?.length ? (p!.pathologies as string[]) : [];
   const regimesActuels: string[] = (p?.regimes as string[] | null) ?? [];
 
@@ -37,6 +39,8 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         Ces informations servent à estimer ce dont ton corps a besoin chaque jour, à adapter les quantités des
         recettes et à te montrer les contenus qui concernent ta situation.
       </p>
+
+      <PhotoProfil photo={(identite?.photo as string | null) ?? null} pseudo={(identite?.pseudo as string | null) ?? ""} />
 
       {erreur && MESSAGES[erreur] && (
         <p role="alert" className="mt-4 rounded-2xl border border-terracotta px-5 py-4 text-lg text-terracotta">

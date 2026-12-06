@@ -12,10 +12,10 @@ const SERVEURS = [
 ];
 
 // Les serveurs publics d'OpenStreetMap sont souvent saturés. On découpe donc le monde en
-// carrés de 0,1° (environ 10 km) et on garde chaque carré 7 jours dans Supabase :
+// carrés de 0,1° (environ 10 km) et on garde chaque carré 10 jours dans Supabase :
 // une zone n'est demandée à OpenStreetMap qu'une fois par semaine, quel que soit le nombre de visites.
 const CASE = 10; // 1 / 0,1°
-const FRAIS = 7 * 24 * 3600 * 1000;
+const FRAIS = 10 * 24 * 3600 * 1000;
 const cleCase = (lat: number, lon: number) => `${Math.floor(lat * CASE)}_${Math.floor(lon * CASE)}`;
 
 async function interroger(base: string, requete: string): Promise<Lieu[]> {
@@ -100,10 +100,12 @@ export async function GET(req: Request) {
     // Par paquets de 200, pour ne pas dépasser la longueur maximale d'une requête.
     const paquets: string[][] = [];
     for (let k = 0; k < cles.length; k += 200) paquets.push(cles.slice(k, k + 200));
-    const [avisListe, photosListe] = await Promise.all([
+    const [avisListe, photosListe, infosListe] = await Promise.all([
       Promise.all(paquets.map((pq) => admin.from("lieux_avis").select("lieu, note, souci").in("lieu", pq))),
       Promise.all(paquets.map((pq) => admin.from("lieux_photos").select("lieu, url").in("lieu", pq))),
+      Promise.all(paquets.map((pq) => admin.from("lieux_infos").select("lieu, instagram").in("lieu", pq))),
     ]);
+    const insta = new Map(infosListe.flatMap((r) => r.data ?? []).map((p) => [p.lieu as string, p.instagram as string]));
     const data = avisListe.flatMap((r) => r.data ?? []);
     const photo = new Map(photosListe.flatMap((r) => r.data ?? []).map((p) => [p.lieu as string, p.url as string]));
     const resume = new Map<string, { nombre: number; total: number; soucis: number }>();
@@ -119,6 +121,8 @@ export async function GET(req: Request) {
       if (r) l.avis = { nombre: r.nombre, moyenne: Math.round((r.total / r.nombre) * 10) / 10, soucis: r.soucis };
       const ph = photo.get(l.cle);
       if (ph) l.photo = ph;
+      const ig = insta.get(l.cle);
+      if (ig) l.instagram = ig;
     }
   }
 

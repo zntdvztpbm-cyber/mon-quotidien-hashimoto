@@ -16,7 +16,39 @@ export type Lieu = {
   source: "osm" | "membre";
   avis?: { nombre: number; moyenne: number; soucis: number };
   photo?: string;
+  cuisine?: string[];
+  description?: string;
+  instagram?: string;
 };
+
+// Types de cuisine OpenStreetMap les plus courants, en français.
+const CUISINES: Record<string, string> = {
+  pizza: "pizzas", italian: "italienne", french: "française", regional: "régionale", burger: "burgers", sushi: "sushis",
+  japanese: "japonaise", chinese: "chinoise", vietnamese: "vietnamienne", thai: "thaïlandaise", indian: "indienne",
+  lebanese: "libanaise", mexican: "mexicaine", asian: "asiatique", korean: "coréenne", kebab: "kebabs", crepe: "crêpes",
+  sandwich: "sandwichs", salad: "salades", coffee_shop: "café", cake: "gâteaux", pastry: "pâtisseries", bakery: "boulangerie",
+  ice_cream: "glaces", brunch: "brunch", breakfast: "petit-déjeuner", seafood: "poissons et fruits de mer", greek: "grecque",
+  spanish: "espagnole", tapas: "tapas", moroccan: "marocaine", african: "africaine", mediterranean: "méditerranéenne",
+  vegan: "vegan", vegetarian: "végétarienne", healthy: "healthy", poke: "poke bowls", bubble_tea: "bubble tea",
+  tea: "thé", juice: "jus", steak_house: "viandes", noodle: "nouilles", ramen: "ramen", bagel: "bagels", donut: "donuts",
+  chicken: "poulet", fish_and_chips: "fish and chips", american: "américaine", turkish: "turque", portuguese: "portugaise",
+  peruvian: "péruvienne", brazilian: "brésilienne", caribbean: "antillaise", creole: "créole",
+};
+
+// Phrase qui explique ce que le lieu propose pour un régime.
+export function phraseRegime(id: string, niveau: Niveau) {
+  const r = REGIMES_LIEUX.find((x) => x.id === id);
+  const nom = (r?.label ?? id).toLowerCase();
+  return niveau === "100"
+    ? `Tout est ${nom} : la carte entière est adaptée.`
+    : `Propose des plats ${nom}, mais pas toute la carte : demande lesquels en commandant.`;
+}
+
+export function nettoyerInstagram(v?: string) {
+  if (!v) return undefined;
+  const m = v.trim().match(/(?:instagram\.com\/)?@?([A-Za-z0-9._]{1,30})\/?(?:\?.*)?$/);
+  return m ? m[1] : undefined;
+}
 
 export const REGIMES_LIEUX: { id: string; label: string; osm?: string }[] = [
   { id: "sans-gluten", label: "Sans gluten", osm: "gluten_free" },
@@ -68,6 +100,11 @@ export function depuisOsm(e: ElementOsm): Lieu | null {
     site: t.website ?? t["contact:website"],
     tel: t.phone ?? t["contact:phone"],
     horaires: t.opening_hours,
+    cuisine: t.cuisine
+      ? t.cuisine.split(";").map((c) => CUISINES[c.trim()] ?? "").filter(Boolean).slice(0, 4)
+      : undefined,
+    description: t["description:fr"] ?? t.description,
+    instagram: nettoyerInstagram(t["contact:instagram"] ?? t.instagram),
     source: "osm",
   };
 }

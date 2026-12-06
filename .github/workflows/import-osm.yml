@@ -1,0 +1,35 @@
+name: Import des lieux OpenStreetMap
+
+on:
+  schedule:
+    - cron: "17 3 * * 1" # chaque lundi vers 4 h (heure de Paris)
+  workflow_dispatch:
+
+jobs:
+  importer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      max-parallel: 1
+      matrix:
+        pays:
+          - europe/france
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Outils
+        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+      - name: Télécharger ${{ matrix.pays }}
+        run: curl -sSL --fail -o pays.osm.pbf "https://download.geofabrik.de/${{ matrix.pays }}-latest.osm.pbf"
+      - name: Garder les lieux où l'on mange
+        run: |
+          osmium tags-filter pays.osm.pbf nwr/amenity=restaurant,cafe,bar,pub,fast_food,ice_cream nwr/shop=bakery,pastry,confectionery -o lieux.osm.pbf
+          rm pays.osm.pbf
+          osmium export lieux.osm.pbf -f geojsonseq -a type,id -o lieux.geojsonseq
+      - name: Envoyer dans Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npx -y tsx scripts/import-osm.mts lieux.geojsonseq

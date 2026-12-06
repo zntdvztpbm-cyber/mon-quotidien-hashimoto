@@ -4,8 +4,8 @@ import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Verrou from "../Verrou";
-import { REGIMES_LIEUX, TYPES_LIEUX, type Lieu } from "@/lib/lieux";
-import { ajouterLieu, chargerAvis, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
+import { REGIMES_LIEUX, TYPES_LIEUX, phraseRegime, type Lieu, type Niveau } from "@/lib/lieux";
+import { ajouterLieu, chargerAvis, enregistrerInstagram, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
 const SAUGE = "#4f6b57";
 const BRUN = "#2e2622";
@@ -45,6 +45,14 @@ function bulle(l: Lieu) {
 const puce = (actif: boolean) =>
   `rounded-full border px-3 py-1.5 text-sm ${actif ? "border-sauge bg-sauge text-white" : "border-sauge/40 bg-white text-sauge"}`;
 const nomType = (id: string) => TYPES_LIEUX.find((t) => t.id === id)?.label ?? "Lieu";
+// Horaires OpenStreetMap (« Mo-Sa 11:00-21:30 ») en français.
+const JOURS: Record<string, string> = { Mo: "lun", Tu: "mar", We: "mer", Th: "jeu", Fr: "ven", Sa: "sam", Su: "dim", PH: "fériés" };
+const horairesFr = (h: string) =>
+  h
+    .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (j) => JOURS[j])
+    .replace(/\boff\b/g, "fermé")
+    .replace(/(\d\d):(\d\d)/g, "$1h$2")
+    .replace(/;\s*/g, " · ");
 const nomRegime = (id: string) => REGIMES_LIEUX.find((r) => r.id === id)?.label ?? id;
 
 function Etoiles({ note }: { note: number }) {
@@ -189,7 +197,11 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
   }, [visibles]);
 
   useEffect(() => {
-    if (choisi) document.getElementById("fiche-lieu")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Fiche ouverte : la page derrière ne défile plus.
+    document.body.style.overflow = choisi ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [choisi]);
 
   async function chercher(e: React.FormEvent) {
@@ -333,6 +345,20 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
   const [avis, setAvis] = useState<Avis[] | null>(null);
   const [ecrire, setEcrire] = useState(false);
   const [photo, setPhoto] = useState(lieu.photo);
+  const [instagram, setInstagram] = useState(lieu.instagram);
+  const [saisieInsta, setSaisieInsta] = useState<string | null>(null);
+  const [msgInsta, setMsgInsta] = useState("");
+
+  async function validerInsta(e: React.FormEvent) {
+    e.preventDefault();
+    const r = await enregistrerInstagram(lieu.cle, saisieInsta ?? "");
+    setMsgInsta(r.message);
+    if (r.ok) {
+      setInstagram(r.instagram);
+      setSaisieInsta(null);
+      apres();
+    }
+  }
   const [envoi, setEnvoi] = useState("");
 
   async function choisirPhoto(e: React.ChangeEvent<HTMLInputElement>) {
@@ -373,10 +399,18 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
   const itineraire = `https://maps.apple.com/?daddr=${lieu.lat},${lieu.lon}`;
 
   return (
-    <section id="fiche-lieu" className="mt-5 scroll-mt-4 overflow-hidden rounded-2xl border border-sauge/30 bg-white px-5 py-5">
+    <div className="fixed inset-0 z-[60] flex flex-col justify-end bg-brun/40" onClick={fermer}>
+    <section
+      id="fiche-lieu"
+      role="dialog"
+      aria-modal="true"
+      aria-label={lieu.nom}
+      onClick={(e) => e.stopPropagation()}
+      className="mx-auto max-h-[88vh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-5 pb-10 pt-5 shadow-2xl"
+    >
       {photo && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo} alt={`Devanture de ${lieu.nom}`} className="-mx-5 -mt-5 mb-4 h-48 w-[calc(100%+2.5rem)] max-w-none object-cover" />
+        <img src={photo} alt={`Devanture de ${lieu.nom}`} className="-mx-5 -mt-5 mb-4 h-52 w-[calc(100%+2.5rem)] max-w-none rounded-t-3xl object-cover" />
       )}
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -387,20 +421,55 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
           ×
         </button>
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
+      {!!lieu.cuisine?.length && <p className="mt-1 text-brun/80">Cuisine {lieu.cuisine.join(", ")}</p>}
+
+      <h3 className="mt-4 font-semibold">Ce que propose ce lieu</h3>
+      <ul className="mt-2 space-y-2">
         {Object.entries(lieu.regimes).map(([r, n]) => (
-          <span key={r} className={`rounded-full px-3 py-1 text-sm ${n === "100" ? "bg-brun text-white" : "bg-sauge/10 text-sauge"}`}>
-            {nomRegime(r)} : {n === "100" ? "100 %" : "options"}
-          </span>
+          <li key={r} className="flex gap-3">
+            <span className={`mt-0.5 h-fit shrink-0 rounded-full px-3 py-0.5 text-sm ${n === "100" ? "bg-brun text-white" : "bg-sauge/10 text-sauge"}`}>
+              {nomRegime(r)}
+            </span>
+            <span className="leading-relaxed">{phraseRegime(r, n as Niveau)}</span>
+          </li>
         ))}
-      </div>
-      {lieu.adresse && <p className="mt-3">{lieu.adresse}</p>}
-      {lieu.horaires && <p className="mt-1 text-sm text-brun/70">Horaires : {lieu.horaires}</p>}
+      </ul>
+      {lieu.description && <p className="mt-3 leading-relaxed text-brun/80">{lieu.description}</p>}
+
+      {lieu.adresse && <p className="mt-4">{lieu.adresse}</p>}
+      {lieu.horaires && <p className="mt-1 text-sm text-brun/70">Horaires : {horairesFr(lieu.horaires)}</p>}
       <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-semibold">
         <a href={itineraire} target="_blank" rel="noreferrer" className="text-sauge underline">Itinéraire</a>
         {lieu.site && <a href={lieu.site.startsWith("http") ? lieu.site : "https://" + lieu.site} target="_blank" rel="noreferrer" className="text-sauge underline">Site</a>}
-        {lieu.tel && <a href={`tel:${lieu.tel.replace(/\s/g, "")}`} className="text-sauge underline">Appeler</a>}
+        {lieu.tel && <a href={`tel:${lieu.tel.split(";")[0].replace(/\s/g, "")}`} className="text-sauge underline">Appeler</a>}
+        {instagram && (
+          <a href={`https://www.instagram.com/${instagram}/`} target="_blank" rel="noreferrer" className="text-sauge underline">
+            Instagram @{instagram}
+          </a>
+        )}
       </p>
+      {!instagram && (
+        <Verrou actif={!abonne}>
+          {saisieInsta === null ? (
+            <button type="button" onClick={() => setSaisieInsta("")} className="mt-2 text-sm font-semibold text-sauge underline">
+              Ajouter l&rsquo;Instagram du lieu
+            </button>
+          ) : (
+            <form onSubmit={validerInsta} className="mt-2 flex gap-2">
+              <input
+                value={saisieInsta}
+                onChange={(e) => setSaisieInsta(e.target.value)}
+                placeholder="@compte"
+                aria-label="Compte Instagram du lieu"
+                autoCapitalize="none"
+                className="min-w-0 flex-1 rounded-2xl border border-sauge/40 bg-white px-4 py-2"
+              />
+              <button className="rounded-2xl bg-sauge px-4 py-2 font-semibold text-white">OK</button>
+            </form>
+          )}
+        </Verrou>
+      )}
+      {msgInsta && <p className="mt-1 text-sm text-brun/70">{msgInsta}</p>}
 
       <Verrou actif={!abonne}>
         <label className="mt-4 inline-block cursor-pointer text-sm font-semibold text-sauge underline">
@@ -429,6 +498,14 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
         {avis?.map((a) => (
           <li key={a.id} className="rounded-xl bg-creme px-4 py-3">
             <p className="flex flex-wrap items-center gap-x-2">
+              {a.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={a.avatar} alt="" className="h-8 w-8 rounded-full object-cover" />
+              ) : (
+                <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-sauge/15 text-sm font-semibold text-sauge">
+                  {a.pseudo.slice(0, 1).toUpperCase()}
+                </span>
+              )}
               <strong>{a.pseudo}</strong> <Etoiles note={a.note} /> <span className="text-xs text-brun/60">{a.date}</span>
             </p>
             {!!a.regimes.length && <p className="text-xs text-brun/60">Testé en : {a.regimes.map(nomRegime).join(", ")}</p>}
@@ -453,6 +530,7 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
         </Verrou>
       )}
     </section>
+    </div>
   );
 }
 
