@@ -103,6 +103,8 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
   const [message, setMessage] = useState("");
   const [ajout, setAjout] = useState<{ lat: number; lon: number } | null | "attente">(null);
   const [rafraichir, setRafraichir] = useState(0);
+  // Établissement à plusieurs adresses : le formulaire d'ajout reprend son nom, son type et ses régimes.
+  const [modele, setModele] = useState<Lieu | null>(null);
   // Après un ajout (lieu, avis, photo…) : on vide la mémoire et on contourne le cache du serveur.
   const viderMemoire = useRef<() => void>(() => {});
   const version = useRef(0);
@@ -420,6 +422,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
     if ((carte.current?.getZoom() ?? 0) < 14) setMessage("Zoome sur la rue du lieu, puis touche la carte à son emplacement.");
   }
   function finirAjout() {
+    setModele(null);
     modeAjout.current = false;
     repere.current?.remove();
     repere.current = null;
@@ -503,7 +506,21 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         )}
       </div>
 
-      {choisi && <FicheLieu key={choisi.cle} lieu={choisi} abonne={abonne} pseudo={pseudo} fermer={() => setChoisi(null)} apres={() => setRafraichir((x) => x + 1)} />}
+      {choisi && (
+        <FicheLieu
+          key={choisi.cle}
+          lieu={choisi}
+          abonne={abonne}
+          pseudo={pseudo}
+          fermer={() => setChoisi(null)}
+          apres={() => setRafraichir((x) => x + 1)}
+          autreAdresse={(l) => {
+            commencerAjout();
+            setModele(l);
+            setTimeout(() => document.getElementById("form-lieu")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+          }}
+        />
+      )}
 
       <div className="mt-6">
         {ajout === null ? (
@@ -514,6 +531,8 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
           </Verrou>
         ) : (
           <FormLieu
+            key={modele?.cle ?? "nouveau"}
+            modele={modele}
             position={ajout === "attente" ? null : ajout}
             existants={lieux}
             ouvrir={(l) => {
@@ -546,7 +565,21 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
   );
 }
 
-function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne: boolean; pseudo: string; fermer: () => void; apres: () => void }) {
+function FicheLieu({
+  lieu,
+  abonne,
+  pseudo,
+  fermer,
+  apres,
+  autreAdresse,
+}: {
+  lieu: Lieu;
+  abonne: boolean;
+  pseudo: string;
+  fermer: () => void;
+  apres: () => void;
+  autreAdresse: (l: Lieu) => void;
+}) {
   const [avis, setAvis] = useState<Avis[] | null>(null);
   const [ecrire, setEcrire] = useState(false);
   const [photo, setPhoto] = useState(lieu.photo);
@@ -851,6 +884,11 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
           </button>
         </Verrou>
       )}
+      <Verrou actif={!abonne}>
+        <button type="button" onClick={() => autreAdresse(lieu)} className="mt-6 block text-sm font-semibold text-sauge underline">
+          Cet établissement a une autre adresse ? L&rsquo;ajouter
+        </button>
+      </Verrou>
       {lieu.source === "membre" && (
         <div className="mt-6 border-t border-sauge/20 pt-4 text-sm">
           {retrait === "confirmer" ? (
@@ -958,7 +996,10 @@ function FormAvis({ lieu, pseudo, fini, annuler }: { lieu: Lieu; pseudo: string;
 }
 
 type Position = { lat: number; lon: number };
+type AutreAdresse = { adresse: string; position: Position | null; etat: string };
+
 function FormLieu({
+  modele,
   position,
   existants,
   ouvrir,
@@ -966,6 +1007,7 @@ function FormLieu({
   annuler,
   fini,
 }: {
+  modele: Lieu | null;
   position: Position | null;
   existants: Lieu[];
   ouvrir: (l: Lieu) => void;
@@ -974,7 +1016,22 @@ function FormLieu({
   fini: () => void;
 }) {
   // Un lieu du même nom déjà sur la carte, tout près : mieux vaut le compléter que le créer une seconde fois.
-  const [nom, setNom] = useState("");
+  const [nom, setNom] = useState(modele?.nom ?? "");
+  // Adresses supplémentaires du même établissement (chaîne, plusieurs boutiques…).
+  const [autres, setAutres] = useState<AutreAdresse[]>([]);
+  async function situerAutre(i: number) {
+    const q = autres[i]?.adresse.trim() ?? "";
+    if (q.length < 5) return;
+    setAutres((a) => a.map((x, k) => (k === i ? { ...x, etat: "Je cherche…" } : x)));
+    try {
+      const r = await fetch(`/api/ville?q=${encodeURIComponent(q)}`).then((x) => x.json());
+      setAutres((a) =>
+        a.map((x, k) => (k === i ? (r.trouve ? { ...x, position: { lat: r.lat, lon: r.lon }, etat: "Adresse trouvée" } : { ...x, position: null, etat: "Adresse introuvable, vérifie-la." }) : x)),
+      );
+    } catch {
+      setAutres((a) => a.map((x, k) => (k === i ? { ...x, etat: "La recherche n'a pas fonctionné." } : x)));
+    }
+  }
   const simple = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const memeNom = (a: string, b: string) => {
     const x = simple(a);
@@ -985,7 +1042,7 @@ function FormLieu({
     return y.split(" ").some((m) => m.length >= 4 && mots.has(m));
   };
   const proche =
-    position && nom.trim().length >= 3
+    position && nom.trim().length >= 3 && !modele
       ? existants.find((l) => Math.abs(l.lat - position.lat) < 0.003 && Math.abs(l.lon - position.lon) < 0.004 && memeNom(l.nom, nom))
       : undefined;
   const [res, action, enCours] = useActionState(ajouterLieu, null);
@@ -1013,8 +1070,9 @@ function FormLieu({
   }, [res]);
 
   return (
-    <form action={action} className="space-y-4 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
-      <h2 className="font-titre text-xl font-semibold">Ajouter un lieu</h2>
+    <form id="form-lieu" action={action} className="scroll-mt-4 space-y-4 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
+      <h2 className="font-titre text-xl font-semibold">{modele ? `Une autre adresse de ${modele.nom}` : "Ajouter un lieu"}</h2>
+      <input type="hidden" name="autres" value={JSON.stringify(autres.filter((a) => a.position).map((a) => ({ adresse: a.adresse, ...a.position })))} />
       <p className={`text-sm ${position ? "text-sauge" : "text-terracotta"}`}>
         {position
           ? "Emplacement choisi. Si le repère n'est pas au bon endroit, touche la carte pour le déplacer."
@@ -1028,7 +1086,7 @@ function FormLieu({
       </label>
       <label className="block">
         <span className="font-semibold">Type</span>
-        <select name="type" required defaultValue="" className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3">
+        <select name="type" required defaultValue={modele?.type ?? ""} className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3">
           <option value="" disabled>Choisir…</option>
           {TYPES_LIEUX.map((t) => (
             <option key={t.id} value={t.id}>{t.label}</option>
@@ -1061,13 +1119,40 @@ function FormLieu({
         </div>
         {recherche && <span className="mt-1 block text-sm font-normal text-brun/70">{recherche}</span>}
       </label>
+      {autres.map((a, i) => (
+        <div key={i}>
+          <span className="font-semibold">Autre adresse {i + 1}</span>
+          <div className="mt-1 flex gap-2">
+            <input
+              value={a.adresse}
+              maxLength={140}
+              placeholder="Ex. : 12 rue de la Loge, Montpellier"
+              onChange={(e) => setAutres((x) => x.map((y, k) => (k === i ? { ...y, adresse: e.target.value, position: null, etat: "" } : y)))}
+              onBlur={() => situerAutre(i)}
+              className="min-w-0 flex-1 rounded-2xl border border-sauge/40 bg-white px-4 py-3"
+            />
+            <button type="button" onClick={() => situerAutre(i)} className="rounded-2xl border border-sauge px-3 py-2 text-sm font-semibold text-sauge">
+              Situer
+            </button>
+          </div>
+          <span className="mt-1 flex justify-between text-sm text-brun/70">
+            <span className={a.position ? "text-sauge" : ""}>{a.etat}</span>
+            <button type="button" onClick={() => setAutres((x) => x.filter((_, k) => k !== i))} className="underline">
+              Retirer
+            </button>
+          </span>
+        </div>
+      ))}
+      <button type="button" onClick={() => setAutres((x) => [...x, { adresse: "", position: null, etat: "" }])} className="text-sm font-semibold text-sauge underline">
+        + Ajouter une autre adresse de cet établissement
+      </button>
       <fieldset>
         <legend className="font-semibold">Ce que le lieu propose</legend>
         <div className="mt-2 space-y-2">
           {REGIMES_LIEUX.map((r) => (
             <label key={r.id} className="flex items-center justify-between gap-3">
               <span>{r.label}</span>
-              <select name={"r-" + r.id} defaultValue="" className="rounded-xl border border-sauge/40 bg-white px-3 py-2 text-sm">
+              <select name={"r-" + r.id} defaultValue={modele?.regimes[r.id] ?? ""} className="rounded-xl border border-sauge/40 bg-white px-3 py-2 text-sm">
                 <option value="">Non</option>
                 <option value="option">Des options</option>
                 <option value="100">100 % spécialisé</option>

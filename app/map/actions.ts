@@ -87,9 +87,24 @@ export async function ajouterLieu(_: unknown, f: FormData): Promise<{ ok: boolea
   if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return { ok: false, message: "Touche la carte pour placer le lieu." };
   if (!Object.keys(regimes).length) return { ok: false, message: "Indique au moins un régime proposé." };
 
-  const { data, error } = await clientAdmin().from("lieux").insert({ nom, type, lat, lon, adresse, regimes, email }).select("id").single();
-  if (error || !data) return { ok: false, message: "Le lieu n'a pas pu être ajouté. Réessaie dans un instant." };
-  return { ok: true, message: "Merci, le lieu est ajouté à la carte.", cle: "m:" + data.id };
+  // Autres adresses du même établissement : une ligne par adresse, avec le même nom, type et régimes.
+  let autres: { adresse: string; lat: number; lon: number }[] = [];
+  try {
+    autres = (JSON.parse(String(f.get("autres") ?? "[]")) as { adresse: string; lat: number; lon: number }[])
+      .filter((a) => Math.abs(Number(a.lat)) <= 90 && Math.abs(Number(a.lon)) <= 180)
+      .slice(0, 20);
+  } catch {}
+  const lignes = [
+    { nom, type, lat, lon, adresse, regimes, email },
+    ...autres.map((a) => ({ nom, type, lat: Number(a.lat), lon: Number(a.lon), adresse: propre(a.adresse, 140) || null, regimes, email })),
+  ];
+  const { data, error } = await clientAdmin().from("lieux").insert(lignes).select("id");
+  if (error || !data?.length) return { ok: false, message: "Le lieu n'a pas pu être ajouté. Réessaie dans un instant." };
+  return {
+    ok: true,
+    message: lignes.length > 1 ? `Merci, les ${lignes.length} adresses sont ajoutées à la carte.` : "Merci, le lieu est ajouté à la carte.",
+    cle: "m:" + data[0].id,
+  };
 }
 
 // Photo de la devanture : une par lieu, la plus récente remplace l'ancienne.
