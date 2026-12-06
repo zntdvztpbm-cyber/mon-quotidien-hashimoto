@@ -45,14 +45,22 @@ function Repas({ cle, titre, apres, valeurs }: { cle: "matin" | "midi" | "soir";
   return (
     <>
       <div className="mt-5">
-        <label htmlFor={`repas_${cle}`} className="block text-lg font-semibold">
-          {titre}
-        </label>
+        <div className="flex items-center justify-between gap-3">
+          <label htmlFor={`repas_${cle}`} className="text-lg font-semibold">
+            {titre}
+          </label>
+          {/* Heure du repas, à côté de l'intitulé. Grisée tant qu'elle n'est pas choisie (l'iPhone y affiche l'heure actuelle). */}
+          <input
+            type="time"
+            name={`heure_${cle}`}
+            aria-label={`Heure : ${titre.toLowerCase()}`}
+            defaultValue={valeurs[`heure_${cle}`]}
+            data-vide={valeurs[`heure_${cle}`] ? "0" : "1"}
+            onInput={(e) => (e.currentTarget.dataset.vide = e.currentTarget.value ? "0" : "1")}
+            className="rounded-xl border border-sauge/40 bg-white px-3 py-2 text-lg data-[vide=1]:text-brun/35"
+          />
+        </div>
         <textarea id={`repas_${cle}`} name={`repas_${cle}`} rows={2} defaultValue={valeurs[`repas_${cle}`]} placeholder="Ce que tu as mangé" className={champ} />
-        <label className="mt-2 flex items-center gap-3 text-base">
-          À quelle heure ?
-          <input type="time" name={`heure_${cle}`} defaultValue={valeurs[`heure_${cle}`]} className="rounded-xl border border-sauge/40 bg-white px-3 py-2 text-lg" />
-        </label>
       </div>
       <div className="mt-5">
         <label htmlFor={`ressenti_${cle}`} className="block text-lg font-semibold">
