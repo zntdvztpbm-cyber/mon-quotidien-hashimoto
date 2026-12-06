@@ -66,7 +66,7 @@ export const TYPES_LIEUX: { id: string; label: string; pluriel: string }[] = [
   { id: "boulangerie", label: "Boulangerie", pluriel: "Boulangeries" },
   { id: "patisserie", label: "Pâtisserie", pluriel: "Pâtisseries" },
   { id: "glacier", label: "Glacier", pluriel: "Glaciers" },
-  { id: "rapide", label: "Restauration rapide", pluriel: "Restauration rapide" },
+  { id: "rapide", label: "Fast-food", pluriel: "Fast-foods" },
 ];
 
 const AMENITY: Record<string, string> = { restaurant: "restaurant", cafe: "cafe", bar: "bar", pub: "bar", fast_food: "rapide", ice_cream: "glacier" };

@@ -464,14 +464,19 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
       )}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-brun/60">{nomType(lieu.type)}</p>
+          {lieu.type !== "rapide" && <p className="text-sm text-brun/60">{nomType(lieu.type)}</p>}
           <h2 className="font-titre text-xl font-semibold">{lieu.nom}</h2>
         </div>
         <button type="button" onClick={fermer} aria-label="Fermer" className="rounded-full px-2 text-2xl leading-none text-brun/50">
           ×
         </button>
       </div>
-      {cuisine ? (
+      {lieu.type === "rapide" ? (
+        // Fast-food : c'est ce que tout le monde reconnaît (McDonald's, Burger King…).
+        <p className="mt-1 text-lg text-brun/80">
+          Fast-food{cuisine && !/^burgers?$/.test(cuisine) ? `, ${cuisine.replace(/^burgers?, |, burgers?$/, "")}` : ""}
+        </p>
+      ) : cuisine ? (
         <p className="mt-1 text-lg text-brun/80">Cuisine {cuisine}</p>
       ) : (
         <Verrou actif={!abonne}>
