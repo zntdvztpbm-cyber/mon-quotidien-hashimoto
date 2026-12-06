@@ -5,10 +5,12 @@
 import { useMemo, useState } from "react";
 import { aliments, normaliser, type SituationId, type Verdict } from "../compatibilite/avis";
 import { trouver } from "../compatibilite/approx";
-import { AROMATES, INGREDIENTS, SYNONYMES, type Groupe, type Ingredient, type Tag } from "./frigo-donnees";
+import { AROMATES, INGREDIENTS, PLACARD_SUCRE, SYNONYMES, SYNONYMES_SUCRE, type Groupe, type Ingredient, type Tag } from "./frigo-donnees";
+import { chercherDansBanque, SIGNE_SALE, SIGNE_SUCRE, type Correspondance } from "./banque";
 import { creerRecettes, court } from "./modeles";
 
-const TOUS = [...INGREDIENTS, ...AROMATES];
+const TOUS = [...INGREDIENTS, ...AROMATES, ...PLACARD_SUCRE];
+const SYN: Record<string, string> = { ...SYNONYMES, ...SYNONYMES_SUCRE };
 
 // Nettoie ce que la personne tape : « 2 filets de poulet bio » → « poulet ».
 function nettoyer(m: string) {
@@ -75,6 +77,7 @@ export default function Frigo({ situations, regimes, facteur }: { situations: Si
   const [choisis, setChoisis] = useState<Ingredient[]>([]);
   const [inconnus, setInconnus] = useState<string[]>([]);
   const [idee, setIdee] = useState<number | null>(null);
+  const [mode, setMode] = useState<"auto" | "sucre" | "sale" | "deux">("auto");
 
   function ajouter() {
     const morceaux = saisie.split(/[,;\n]| et /).map((m) => m.trim()).filter(Boolean);
@@ -82,7 +85,7 @@ export default function Frigo({ situations, regimes, facteur }: { situations: Si
     const pasTrouves: string[] = [];
     for (const m of morceaux) {
       const q = nettoyer(m);
-      const viaSynonyme = SYNONYMES[q] ?? SYNONYMES[q.replace(/s$/, "")];
+      const viaSynonyme = SYN[q] ?? SYN[q.replace(/s$/, "")];
       if (viaSynonyme) {
         const base = TOUS.find((i) => i.id === viaSynonyme)!;
         // Garde le mot tapé (« saumon » plutôt que « saumon, sardines ou maquereau »).
@@ -128,24 +131,55 @@ export default function Frigo({ situations, regimes, facteur }: { situations: Si
     return pire;
   }
 
-  const recettes = useMemo(() => {
+  // Sucré ou salé : deviné d'après les ingrédients, ou choisi par la personne.
+  const ids = choisis.map((i) => i.id);
+  const scoreSucre = choisis.filter((i) => SIGNE_SUCRE.has(i.id) || i.groupe === "fruit").length;
+  const scoreSale = choisis.filter((i) => SIGNE_SALE.has(i.id) || i.groupe === "legume" || (i.groupe === "proteine" && i.id !== "oeufs") || (i.groupe === "feculent" && !["pain", "riz"].includes(i.id))).length;
+  const voirSucre = mode === "sucre" || mode === "deux" || (mode === "auto" && scoreSucre > 0);
+  const voirSale = mode === "sale" || mode === "deux" || (mode === "auto" && (scoreSale > 0 || scoreSucre === 0));
+
+  type Proposition =
+    | { kind: "modele"; titre: string; lignes: Ingredient[]; etapes: string[]; pourquoi: string[]; vigilance: string[] }
+    | { kind: "banque"; titre: string; corr: Correspondance; vigilance: string[] };
+
+  const recettes = useMemo<Proposition[]>(() => {
     const ok = choisis.filter((i) => avisDe(i).v !== "r");
     const a = (l: Ingredient[], t: Tag) => l.some((i) => i.tags.includes(t));
-    return creerRecettes(ok).map((r) => {
-      const pourquoi: string[] = [];
-      if (a(r.items, "fer") && a(r.items, "vitc")) pourquoi.push("Fer + vitamine C : la vitamine C aide ton corps à absorber le fer, surtout celui des végétaux. Mange-les au même repas, et garde le thé ou le café pour plus tard.");
-      if (a(r.items, "vitd") && (a(r.items, "magnesium") || a(r.items, "calcium"))) pourquoi.push("Vitamine D + magnésium ou calcium : le magnésium aide à activer la vitamine D, qui aide à son tour à absorber le calcium. Bon pour tes os.");
-      if (a(r.items, "omega3")) pourquoi.push("Oméga-3 : ces bonnes graisses font partie d'une alimentation de type méditerranéen, recommandée dans les maladies inflammatoires.");
-      return {
-        titre: r.titre,
-        lignes: r.items,
-        etapes: r.etapes,
-        pourquoi,
-        vigilance: r.items.filter((i) => avisDe(i).v === "o" && avisDe(i).note).map((i) => `${i.label} : ${avisDe(i).note}`),
-      };
-    });
+    const sale: Proposition[] = voirSale
+      ? creerRecettes(ok).map((r) => {
+          const pourquoi: string[] = [];
+          if (a(r.items, "fer") && a(r.items, "vitc")) pourquoi.push("Fer + vitamine C : la vitamine C aide ton corps à absorber le fer, surtout celui des végétaux. Mange-les au même repas, et garde le thé ou le café pour plus tard.");
+          if (a(r.items, "vitd") && (a(r.items, "magnesium") || a(r.items, "calcium"))) pourquoi.push("Vitamine D + magnésium ou calcium : le magnésium aide à activer la vitamine D, qui aide à son tour à absorber le calcium. Bon pour tes os.");
+          if (a(r.items, "omega3")) pourquoi.push("Oméga-3 : ces bonnes graisses font partie d'une alimentation de type méditerranéen, recommandée dans les maladies inflammatoires.");
+          return {
+            kind: "modele" as const,
+            titre: r.titre,
+            lignes: r.items,
+            etapes: r.etapes,
+            pourquoi,
+            vigilance: r.items.filter((i) => avisDe(i).v === "o" && avisDe(i).note).map((i) => `${i.label} : ${avisDe(i).note}`),
+          };
+        })
+      : [];
+    // Ingrédients déconseillés pour ses maladies ou régimes : la recette les fera remplacer.
+    const interdits = new Map<string, string>();
+    for (const i of TOUS) {
+      const av = avisDe(i);
+      if (av.v === "r") interdits.set(i.id, av.raison);
+    }
+    const sucre: Proposition[] = voirSucre
+      ? chercherDansBanque(ids, interdits)
+          .filter((c) => c.recette.type === "sucre")
+          .map((c) => ({
+            kind: "banque" as const,
+            titre: c.recette.titre,
+            corr: c,
+            vigilance: choisis.filter((i) => avisDe(i).v === "o" && avisDe(i).note && c.recette.elements.some((e) => e.ids.includes(i.id))).map((i) => `${i.label} : ${avisDe(i).note}`),
+          }))
+      : [];
+    return [...sucre, ...sale].slice(0, 8);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [choisis, situations, regimes]);
+  }, [choisis, situations, regimes, voirSucre, voirSale]);
 
   const ecartes = choisis.filter((i) => avisDe(i).v === "r");
   const r = idee !== null ? recettes[idee] : null;
@@ -166,7 +200,7 @@ export default function Frigo({ situations, regimes, facteur }: { situations: Si
               ajouter();
             }
           }}
-          placeholder="Ex. : filet de poulet, riz, courgettes, citron"
+          placeholder="Ex. : farine, lait, sucre, beurre"
           className="min-w-0 flex-1 rounded-2xl border border-sauge/40 bg-white px-4 py-3 text-lg"
         />
         <button type="button" onClick={ajouter} disabled={!saisie.trim()} className="rounded-2xl bg-sauge px-4 py-3 font-semibold text-white disabled:opacity-40">
@@ -197,6 +231,31 @@ export default function Frigo({ situations, regimes, facteur }: { situations: Si
         </ul>
       )}
 
+      {choisis.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Type de recettes">
+          {([
+            ["auto", "Automatique"],
+            ["sucre", "Sucré"],
+            ["sale", "Salé"],
+            ["deux", "Les deux"],
+          ] as const).map(([v, l]) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={mode === v}
+              onClick={() => {
+                setMode(v);
+                setIdee(null);
+              }}
+              className={`rounded-full border px-3 py-1.5 text-sm ${mode === v ? "border-sauge bg-sauge text-white" : "border-sauge/40 bg-white text-sauge"}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
+
       {ecartes.length > 0 && (
         <p className="mt-3 rounded-2xl bg-creme px-4 py-3 text-sm leading-relaxed">
           Je n&rsquo;utilise pas : {ecartes.map((i) => `${court(i.label)} (${avisDe(i).raison})`).join(", ")}.
@@ -205,7 +264,7 @@ export default function Frigo({ situations, regimes, facteur }: { situations: Si
 
       {choisis.length >= 2 && recettes.length === 0 && (
         <p className="mt-4 rounded-2xl border border-sauge/30 bg-white px-5 py-4 leading-relaxed">
-          Il me faut un peu plus d&rsquo;ingrédients compatibles : ajoute au moins une protéine, un féculent ou un légume.
+          Je ne trouve pas encore de recette avec ces ingrédients. Ajoute-en quelques-uns, ou change « Sucré / Salé ».
         </p>
       )}
 
@@ -222,7 +281,14 @@ export default function Frigo({ situations, regimes, facteur }: { situations: Si
                   className={`block h-full w-full rounded-2xl border bg-white p-3 text-left ${idee === n ? "border-sauge ring-2 ring-sauge" : "border-sauge/30"}`}
                 >
                   <span className="block px-1 text-xs font-semibold uppercase tracking-wide text-sauge">Recette {n + 1}</span>
-                  <span className="block px-1 pb-1 text-sm leading-snug">{x.titre}</span>
+                  <span className="block px-1 text-sm leading-snug">{x.titre}</span>
+                  <span className={`mt-1 block px-1 pb-1 text-xs ${x.kind === "banque" && x.corr.manquants.length ? "text-terracotta" : "text-brun/60"}`}>
+                    {x.kind === "banque"
+                      ? x.corr.manquants.length
+                        ? `Il te manque : ${x.corr.manquants.map((m) => m.texte.replace(/^[\d½,]+\s*(g|ml|cuillères? à (soupe|café)|pots?)?\s*(de |d’|d')?/, "")).join(", ")}`
+                        : "Tu as tout ce qu’il faut"
+                      : "Salé"}
+                  </span>
                 </button>
               </li>
             ))}
@@ -230,7 +296,73 @@ export default function Frigo({ situations, regimes, facteur }: { situations: Si
         </div>
       )}
 
-      {r && (
+      {r && r.kind === "banque" && (
+        <article className="mt-5 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
+          <h3 className="font-titre text-xl font-semibold">{r.titre}</h3>
+          <p className="text-sm text-brun/70">Pour {r.corr.recette.portions}</p>
+          <h4 className="mt-3 font-semibold">Ingrédients</h4>
+          <ul className="mt-1 space-y-1 leading-relaxed">
+            {r.corr.recette.elements.map((e) => {
+              const a = e.ids.some((x) => ids.includes(x));
+              return (
+                <li key={e.texte} className={a ? "" : "text-brun/60"}>
+                  <span aria-hidden="true" className={`mr-2 inline-block w-4 ${a ? "text-sauge" : ""}`}>{a ? "✓" : "–"}</span>
+                  {e.texte}
+                  {e.option ? " (facultatif)" : ""}
+                </li>
+              );
+            })}
+          </ul>
+          {r.corr.manquants.length > 0 && (
+            <div className="mt-4 rounded-xl bg-creme px-4 py-3 leading-relaxed">
+              {r.corr.manquants.map((m) => (
+                <div key={m.texte} className="mt-1 first:mt-0">
+                  <p className="font-semibold">Il te manque : {m.texte}. À la place, tu peux utiliser :</p>
+                  <ul className="mt-1 list-inside list-disc text-sm">
+                    {m.options.map((o) => (
+                      <li key={o}>{o}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+          {r.corr.aRemplacer.length > 0 && (
+            <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 leading-relaxed">
+              {r.corr.aRemplacer.map((m) => (
+                <div key={m.texte} className="mt-1 first:mt-0">
+                  <p className="font-semibold">
+                    Pour toi ({m.raison}), à la place de {m.texte}, utilise :
+                  </p>
+                  <ul className="mt-1 list-inside list-disc text-sm">
+                    {m.options.map((o) => (
+                      <li key={o}>{o}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+          <h4 className="mt-4 font-semibold">Préparation</h4>
+          <ol className="mt-1 list-inside list-decimal space-y-1 leading-relaxed">
+            {r.corr.recette.etapes.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ol>
+          {r.vigilance.length > 0 && (
+            <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed">
+              <p className="font-semibold">À surveiller :</p>
+              {r.vigilance.map((t) => (
+                <p key={t} className="mt-1">
+                  {t}
+                </p>
+              ))}
+            </div>
+          )}
+        </article>
+      )}
+
+      {r && r.kind === "modele" && (
         <article className="mt-5 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
           <h3 className="font-titre text-xl font-semibold">{r.titre}</h3>
           <h4 className="mt-3 font-semibold">Ingrédients</h4>

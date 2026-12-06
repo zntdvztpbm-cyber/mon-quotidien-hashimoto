@@ -136,3 +136,47 @@ export const SYNONYMES: Record<string, string> = {
   mais: "mais-doux", "mais doux": "mais-doux", "grains de mais": "mais-doux", "mais en conserve": "mais-doux", "mais en boite": "mais-doux",
   polenta: "polenta", "farine de mais": "polenta", "petit pois": "petits-pois", "petits pois": "petits-pois",
 };
+
+// Ingrédients de pâtisserie et du petit-déjeuner (recettes sucrées).
+export const PLACARD_SUCRE: Ingredient[] = [
+  { id: "sucre", label: "Sucre", ref: "Sucre blanc", groupe: "extra", grammes: 0, tags: [] },
+  { id: "levure", label: "Levure chimique", ref: "", groupe: "extra", grammes: 0, tags: [] },
+  { id: "lait", label: "Lait", ref: "Lait de vache", groupe: "extra", grammes: 0, tags: ["laitier", "lactose", "calcium"] },
+  { id: "lait-vegetal", label: "Lait végétal", ref: "Lait d'amande", groupe: "extra", grammes: 0, tags: [] },
+  { id: "vanille", label: "Vanille", ref: "Herbes et épices pures", groupe: "extra", grammes: 0, tags: [] },
+  { id: "cannelle", label: "Cannelle", ref: "Herbes et épices pures", groupe: "extra", grammes: 0, tags: [] },
+  { id: "cacao", label: "Cacao en poudre", ref: "Chocolat noir", groupe: "extra", grammes: 0, tags: ["magnesium"] },
+  { id: "chocolat", label: "Chocolat", ref: "Chocolat noir", groupe: "extra", grammes: 0, tags: ["magnesium"] },
+  { id: "avoine", label: "Flocons d'avoine", ref: "Flocons d'avoine", groupe: "extra", grammes: 0, tags: ["magnesium"] },
+  { id: "dattes", label: "Dattes", ref: "Dattes", groupe: "extra", grammes: 0, tags: [] },
+  { id: "puree-oleagineux", label: "Beurre de cacahuète ou purée d'amande", ref: "Amandes nature", groupe: "extra", grammes: 0, tags: [] },
+  { id: "poudre-amande", label: "Poudre d'amande", ref: "Amandes nature", groupe: "extra", grammes: 0, tags: ["calcium"] },
+  { id: "maizena", label: "Fécule (maïzena)", ref: "Maïs et polenta", groupe: "extra", grammes: 0, tags: [] },
+  { id: "sirop-erable", label: "Sirop d'érable", ref: "Sirop d'érable", groupe: "extra", grammes: 0, tags: [] },
+  { id: "compote", label: "Compote", ref: "Compote sans sucre ajouté", groupe: "extra", grammes: 0, tags: [] },
+  { id: "graines-lin", label: "Graines de lin", ref: "Graines de lin", groupe: "extra", grammes: 0, tags: ["omega3"] },
+  { id: "fruits-rouges", label: "Fruits rouges", ref: "Framboise", groupe: "fruit", grammes: 150, tags: ["vitc"] },
+  { id: "cerises", label: "Cerises", ref: "Cerise", groupe: "fruit", grammes: 150, tags: [] },
+  { id: "abricots", label: "Abricots", ref: "Abricot et prune", groupe: "fruit", grammes: 150, tags: [] },
+  { id: "mangue", label: "Mangue", ref: "Mangue", groupe: "fruit", grammes: 150, tags: ["vitc"] },
+  { id: "ananas", label: "Ananas", ref: "Ananas", groupe: "fruit", grammes: 150, tags: ["vitc"] },
+  { id: "myrtilles", label: "Myrtilles", ref: "Myrtille", groupe: "fruit", grammes: 125, tags: [] },
+];
+
+export const SYNONYMES_SUCRE: Record<string, string> = {
+  sucre: "sucre", "sucre roux": "sucre", "sucre blanc": "sucre", cassonade: "sucre", "sucre en poudre": "sucre", "sucre glace": "sucre",
+  levure: "levure", "levure chimique": "levure", "poudre a lever": "levure", bicarbonate: "levure",
+  lait: "lait", "lait demi ecreme": "lait", "lait entier": "lait", "lait ecreme": "lait",
+  "lait d amande": "lait-vegetal", "lait d avoine": "lait-vegetal", "lait de soja": "lait-vegetal", "lait de riz": "lait-vegetal", "lait vegetal": "lait-vegetal",
+  "boisson vegetale": "lait-vegetal", vanille: "vanille", "sucre vanille": "vanille", "extrait de vanille": "vanille", cannelle: "cannelle",
+  cacao: "cacao", "cacao en poudre": "cacao", chocolat: "chocolat", "chocolat noir": "chocolat", "chocolat au lait": "chocolat", "pepites de chocolat": "chocolat",
+  "flocons d avoine": "avoine", avoine: "avoine", flocons: "avoine", dattes: "dattes", datte: "dattes",
+  "beurre de cacahuete": "puree-oleagineux", "puree d amande": "puree-oleagineux", "puree de noisette": "puree-oleagineux",
+  "poudre d amande": "poudre-amande", "amandes en poudre": "poudre-amande", "amande en poudre": "poudre-amande",
+  maizena: "maizena", fecule: "maizena", "fecule de mais": "maizena", "fecule de pomme de terre": "maizena",
+  "sirop d erable": "sirop-erable", compote: "compote", "compote de pomme": "compote", "graines de lin": "graines-lin", lin: "graines-lin",
+  framboise: "fruits-rouges", framboises: "fruits-rouges", "fruits rouges": "fruits-rouges", mures: "fruits-rouges", cassis: "fruits-rouges",
+  cerise: "cerises", cerises: "cerises", abricot: "abricots", abricots: "abricots", prune: "abricots", prunes: "abricots", peche: "abricots", peches: "abricots",
+  mangue: "mangue", ananas: "ananas", myrtille: "myrtilles", myrtilles: "myrtilles",
+  "riz rond": "riz", "pain rassis": "pain", "pain de mie": "pain", brioche: "pain",
+};
