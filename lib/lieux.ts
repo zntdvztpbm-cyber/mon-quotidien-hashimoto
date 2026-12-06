@@ -98,14 +98,17 @@ export function depuisOsm(e: ElementOsm): Lieu | null {
     lon,
     regimes,
     adresse: adresse || undefined,
-    site: t.website ?? t["contact:website"],
+    site: [t.website, t["contact:website"]].find((x) => x && !/instagram\.com\//i.test(x)),
     tel: t.phone ?? t["contact:phone"],
     horaires: t.opening_hours,
     cuisine: t.cuisine
       ? t.cuisine.split(";").map((c) => CUISINES[c.trim()] ?? "").filter(Boolean).slice(0, 4)
       : undefined,
     description: t["description:fr"] ?? t.description,
-    instagram: nettoyerInstagram(t["contact:instagram"] ?? t.instagram),
+    // Instagram : la case dédiée, ou le « site » quand c'est en fait la page Instagram du lieu.
+    instagram: nettoyerInstagram(
+      t["contact:instagram"] ?? t.instagram ?? [t.website, t["contact:website"]].find((x) => x && /instagram\.com\//i.test(x)),
+    ),
     source: "osm",
   };
 }
