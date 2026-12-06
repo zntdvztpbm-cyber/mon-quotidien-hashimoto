@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { enregistrerJournee } from "./actions";
 import { TECHNIQUES_STRESS } from "./stress";
 
@@ -116,9 +116,49 @@ function Repas({ cle, titre, apres, valeurs }: { cle: "matin" | "midi" | "soir" 
 
 export default function FormulaireJournal({ valeurs, jour }: { valeurs: Valeurs; jour: string }) {
   const [message, envoyer, enCours] = useActionState(enregistrerJournee, "");
+  // Brouillon gardé sur le téléphone pendant qu'on écrit : rien n'est perdu si la page se recharge
+  // (nouvelle version de l'app, réseau coupé…). Il est effacé une fois la journée bien enregistrée.
+  const formulaire = useRef<HTMLFormElement>(null);
+  const cle = `alliee-journal-${jour}`;
+  useEffect(() => {
+    const f = formulaire.current;
+    if (!f) return;
+    try {
+      const brouillon = JSON.parse(localStorage.getItem(cle) ?? "null") as [string, string][] | null;
+      if (brouillon) {
+        const valeurs = new Map<string, string[]>();
+        for (const [n, v] of brouillon) valeurs.set(n, [...(valeurs.get(n) ?? []), v]);
+        for (const el of Array.from(f.elements) as HTMLInputElement[]) {
+          if (!el.name || el.name === "jour" || !valeurs.has(el.name)) continue;
+          const liste = valeurs.get(el.name)!;
+          if (el.type === "checkbox" || el.type === "radio") el.checked = liste.includes(el.value);
+          else el.value = liste[0];
+        }
+      }
+    } catch {}
+    const garder = () => {
+      try {
+        localStorage.setItem(cle, JSON.stringify([...new FormData(f).entries()].filter(([n]) => n !== "jour")));
+      } catch {}
+    };
+    f.addEventListener("input", garder);
+    f.addEventListener("change", garder);
+    return () => {
+      f.removeEventListener("input", garder);
+      f.removeEventListener("change", garder);
+    };
+  }, [cle]);
+  useEffect(() => {
+    if (message && !/pas|erreur|réessaie/i.test(message)) {
+      try {
+        localStorage.removeItem(cle);
+      } catch {}
+    }
+  }, [message, cle]);
 
   return (
     <form
+      ref={formulaire}
       onSubmit={(e) => {
         e.preventDefault();
         const donnees = new FormData(e.currentTarget);
