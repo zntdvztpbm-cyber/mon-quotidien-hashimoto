@@ -797,14 +797,16 @@ function FicheLieu({
             <div className="mt-2 space-y-2 text-sm leading-relaxed text-brun/70">
               <p>
                 <a
-                  // Lien direct vers Instagram : l'application Instagram s'ouvre sur la recherche du lieu,
-                  // sans laisser d'onglet vide dans Safari.
-                  href={`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(`${lieu.nom} ${villeDe(lieu.adresse)}`.trim())}`}
+                  // « \ » devant la recherche DuckDuckGo ouvre directement le premier résultat : le profil Instagram du lieu.
+                  // (Safari garde un onglet vide derrière ; Lou préfère arriver directement sur le bon compte.)
+                  href={`https://duckduckgo.com/?q=${encodeURIComponent(`\\site:instagram.com ${lieu.nom} ${villeDe(lieu.adresse)}`.trim())}`}
+                  target="_blank"
+                  rel="noreferrer"
                   className="font-semibold text-sauge underline"
                 >
                   Chercher « {lieu.nom} » sur Instagram
                 </a>
-                , ouvre son profil, puis Partager et Copier le lien. Reviens ici et touche « Coller ».
+                {" "}: son profil s&rsquo;ouvre. Si c&rsquo;est le bon, copie son lien (Partager, puis Copier le lien), reviens ici et touche « Coller ».
               </p>
               <button
                 type="button"
