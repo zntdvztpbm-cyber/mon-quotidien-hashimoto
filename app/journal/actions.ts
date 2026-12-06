@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { clientAdmin } from "@/lib/supabase";
 import { abonneConnecte } from "@/lib/acces";
+import { TECHNIQUES_STRESS } from "./stress";
 
 function texte(donnees: FormData, nom: string, max: number): string | null {
   const valeur = String(donnees.get(nom) ?? "").trim().slice(0, max);
@@ -13,6 +14,11 @@ function texte(donnees: FormData, nom: string, max: number): string | null {
 function echelle(donnees: FormData, nom: string): number | null {
   const n = Number(donnees.get(nom));
   return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
+}
+
+function sur10(donnees: FormData, nom: string): number | null {
+  const n = Number(donnees.get(nom));
+  return Number.isInteger(n) && n >= 1 && n <= 10 ? n : null;
 }
 
 function heures(donnees: FormData, nom: string): number | null {
@@ -69,6 +75,12 @@ export async function enregistrerJournee(_avant: string, donnees: FormData): Pro
         ressenti_soir: texte(donnees, "ressenti_soir", 1000),
         note_du_soir: texte(donnees, "note_du_soir", 3000),
         gratitudes: texte(donnees, "gratitudes", 2000),
+        qualite_sommeil: sur10(donnees, "qualite_sommeil"),
+        reveil: ["reposee", "fatiguee", "epuisee"].includes(String(donnees.get("reveil"))) ? String(donnees.get("reveil")) : null,
+        stress_niveau: sur10(donnees, "stress_niveau"),
+        stress_techniques: donnees.getAll("stress_techniques").map(String).filter((t) => TECHNIQUES_STRESS.includes(t)),
+        stress_autre: texte(donnees, "stress_autre", 200),
+        moment_calme: donnees.get("moment_calme") === "oui" ? true : donnees.get("moment_calme") === "non" ? false : null,
         modifie_le: new Date().toISOString(),
       },
       { onConflict: "email,jour" }

@@ -144,6 +144,12 @@ export default async function Journal({
     heure_soir: chaine(ligne?.heure_soir),
     ressenti_soir: chaine(ligne?.ressenti_soir),
     gratitudes: chaine(ligne?.gratitudes),
+    qualite_sommeil: chaine(ligne?.qualite_sommeil),
+    reveil: chaine(ligne?.reveil),
+    stress_niveau: chaine(ligne?.stress_niveau),
+    stress_techniques: (ligne?.stress_techniques as string[] | null) ?? [],
+    stress_autre: chaine(ligne?.stress_autre),
+    moment_calme: ligne?.moment_calme === true ? "oui" : ligne?.moment_calme === false ? "non" : "",
     // Anciennes notes (avant la nouvelle présentation) : gardées dans « Mes notes de la journée ».
     note_du_soir: [chaine(ligne?.note_du_soir), chaine(ligne?.repas) && !chaine(ligne?.repas_matin) ? `Repas : ${chaine(ligne?.repas)}` : ""]
       .filter(Boolean)

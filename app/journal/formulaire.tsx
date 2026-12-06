@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState } from "react";
 import { enregistrerJournee } from "./actions";
+import { TECHNIQUES_STRESS } from "./stress";
 
 export type Valeurs = {
   sommeil_heures: string;
@@ -22,7 +23,35 @@ export type Valeurs = {
   ressenti_soir: string;
   note_du_soir: string;
   gratitudes: string;
+  qualite_sommeil: string;
+  reveil: string;
+  stress_niveau: string;
+  stress_techniques: string[];
+  stress_autre: string;
+  moment_calme: string;
 };
+
+
+const puce =
+  "flex cursor-pointer items-center rounded-full border border-sauge/40 bg-white px-4 py-2 has-[:checked]:border-sauge has-[:checked]:bg-sauge has-[:checked]:text-white";
+
+function Note10({ nom, titre, defaut }: { nom: string; titre: string; defaut: string }) {
+  return (
+    <div className="mt-5">
+      <label htmlFor={nom} className="block text-lg font-semibold">
+        {titre}
+      </label>
+      <select id={nom} name={nom} defaultValue={defaut} className={champ}>
+        <option value="">Non renseigné</option>
+        {Array.from({ length: 10 }, (_, i) => (
+          <option key={i + 1} value={i + 1}>
+            {i + 1} / 10
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
 
 const champ = "mt-2 block w-full rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg";
 
@@ -112,6 +141,24 @@ export default function FormulaireJournal({ valeurs, jour }: { valeurs: Valeurs;
         />
       </div>
 
+      <Note10 nom="qualite_sommeil" titre="Qualité de mon sommeil" defaut={valeurs.qualite_sommeil} />
+
+      <fieldset className="mt-5">
+        <legend className="text-lg font-semibold">Je me suis réveillée</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {[
+            ["reposee", "Reposée"],
+            ["fatiguee", "Fatiguée"],
+            ["epuisee", "Épuisée"],
+          ].map(([v, l]) => (
+            <label key={v} className={puce}>
+              <input type="radio" name="reveil" value={v} defaultChecked={valeurs.reveil === v} className="sr-only" />
+              {l}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <Energie nom="energie_matin" titre="Énergie le matin" defaut={valeurs.energie_matin} />
 
       <Repas cle="matin" titre="Mon petit-déjeuner" apres="Comment je me sens après mon petit-déjeuner ?" valeurs={valeurs} />
@@ -136,6 +183,37 @@ export default function FormulaireJournal({ valeurs, jour }: { valeurs: Valeurs;
       </div>
 
       <Repas cle="soir" titre="Mon dîner" apres="Comment je me sens après mon dîner ?" valeurs={valeurs} />
+
+      <section className="mt-8 rounded-2xl bg-sauge/10 px-5 py-5">
+        <h3 className="text-lg font-semibold">Gestion du stress</h3>
+        <Note10 nom="stress_niveau" titre="Mon niveau de stress" defaut={valeurs.stress_niveau} />
+        <fieldset className="mt-5">
+          <legend className="text-lg font-semibold">Ce que j&rsquo;ai fait pour m&rsquo;apaiser</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {TECHNIQUES_STRESS.map((t) => (
+              <label key={t} className={puce}>
+                <input type="checkbox" name="stress_techniques" value={t} defaultChecked={valeurs.stress_techniques.includes(t)} className="sr-only" />
+                {t}
+              </label>
+            ))}
+          </div>
+          <input name="stress_autre" defaultValue={valeurs.stress_autre} maxLength={200} placeholder="Autre chose ? (facultatif)" className={champ} />
+        </fieldset>
+        <fieldset className="mt-5">
+          <legend className="text-lg font-semibold">J&rsquo;ai pris un moment de calme aujourd&rsquo;hui</legend>
+          <div className="mt-2 flex gap-2">
+            {[
+              ["oui", "Oui"],
+              ["non", "Non"],
+            ].map(([v, l]) => (
+              <label key={v} className={puce}>
+                <input type="radio" name="moment_calme" value={v} defaultChecked={valeurs.moment_calme === v} className="sr-only" />
+                {l}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </section>
 
       <div className="mt-5">
         <label htmlFor="gratitudes" className="block text-lg font-semibold">
