@@ -53,6 +53,8 @@ const horairesFr = (h: string) =>
     .replace(/\boff\b/g, "fermé")
     .replace(/(\d\d):(\d\d)/g, "$1h$2")
     .replace(/;\s*/g, " · ");
+// Ville d'une adresse OpenStreetMap (« 9 Rue En-Gondeau, 34000 Montpellier » → « Montpellier »).
+const villeDe = (adresse?: string) => adresse?.match(/\d{5}\s+([^,]+)$/)?.[1] ?? "";
 const nomRegime = (id: string) => REGIMES_LIEUX.find((r) => r.id === id)?.label ?? id;
 
 function Etoiles({ note }: { note: number }) {
@@ -562,14 +564,15 @@ function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne
           {saisieInsta !== null && (
             <p className="mt-2 text-sm leading-relaxed text-brun/70">
               <a
-                href={`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(lieu.nom)}`}
+                // « \ » devant la recherche DuckDuckGo ouvre directement le premier résultat : le profil Instagram du lieu.
+                href={`https://duckduckgo.com/?q=${encodeURIComponent(`\\site:instagram.com ${lieu.nom} ${villeDe(lieu.adresse)}`.trim())}`}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold text-sauge underline"
               >
                 Chercher « {lieu.nom} » sur Instagram
               </a>
-              , ouvre le bon profil, copie son lien (Partager, puis Copier le lien) et colle-le ici.
+               : son profil s&rsquo;ouvre. Si c&rsquo;est le bon, copie son lien (Partager, puis Copier le lien) et colle-le ici.
             </p>
           )}
         </Verrou>
