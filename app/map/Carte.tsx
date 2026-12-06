@@ -4,7 +4,7 @@ import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Verrou from "../Verrou";
-import { REGIMES_LIEUX, TYPES_LIEUX, phraseRegime, type Lieu, type Niveau } from "@/lib/lieux";
+import { REGIMES_LIEUX, TYPES_LIEUX, compter, phraseRegime, type Lieu, type Niveau } from "@/lib/lieux";
 import { ajouterLieu, chargerAvis, enregistrerInstagram, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
 const SAUGE = "#4f6b57";
@@ -72,6 +72,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
   const modeAjout = useRef(false);
 
   const [lieux, setLieux] = useState<Lieu[]>([]);
+  const [grappes, setGrappes] = useState<{ lat: number; lon: number; c: Record<string, number> }[]>([]);
   const [etat, setEtat] = useState<"zoom" | "chargement" | "ok" | "erreur">("zoom");
   const [choisi, setChoisi] = useState<Lieu | null>(null);
   // Seuls les régimes du profil sont proposés ; sans régime enregistré, on montre tout.
@@ -109,14 +110,27 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
     const charger = () => {
       clearTimeout(minuteur);
       minuteur = setTimeout(async () => {
-        if (m.getZoom() < ZOOM_MIN) {
-          setEtat("zoom");
-          setLieux([]);
-          return;
-        }
         const b = m.getBounds();
         requete?.abort();
         requete = new AbortController();
+        // Carte dézoomée : des bulles avec le nombre de lieux de chaque grande zone.
+        const z = m.getZoom();
+        if (z < ZOOM_MIN) {
+          const pas = z < 3 ? 8 : z < 4.5 ? 3 : z < 6 ? 1 : z < 7.5 ? 0.4 : z < 9 ? 0.2 : 0.1;
+          const arrondi = (x: number, haut: boolean) => (haut ? Math.ceil(x / pas) : Math.floor(x / pas)) * pas;
+          const zone = [arrondi(Math.max(b.getSouth(), -85), false), arrondi(Math.max(b.getWest(), -180), false), arrondi(Math.min(b.getNorth(), 85), true), arrondi(Math.min(b.getEast(), 180), true)];
+          try {
+            const r = await fetch(`/api/lieux?pas=${pas}&bbox=${zone.map((x) => +x.toFixed(2)).join(",")}`, { signal: requete.signal });
+            const json = (await r.json()) as { grappes?: typeof grappes };
+            setLieux([]);
+            setGrappes(json.grappes ?? []);
+            setEtat("zoom");
+          } catch (e) {
+            if ((e as Error).name !== "AbortError") setEtat("erreur");
+          }
+          return;
+        }
+        setGrappes([]);
         setEtat("chargement");
         try {
           const r = await fetch(`/api/lieux?bbox=${[b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map((x) => x.toFixed(3)).join(",")}`, {
@@ -141,6 +155,8 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       setVue([b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]);
       charger();
     });
+    // Premier affichage, avant même la localisation.
+    m.once("load", () => m.fire("moveend"));
     // À l'ouverture : on se place directement là où se trouve la personne.
     navigator.geolocation?.getCurrentPosition(
       (p) => m.jumpTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 14 }),
@@ -186,6 +202,25 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
     const m = carte.current;
     if (!m) return;
     marqueurs.current.forEach((x) => x.remove());
+    if (grappes.length) {
+      marqueurs.current = grappes.flatMap((g) => {
+        const n = compter(g.c, filtreRegimes, filtreTypes, specialises);
+        if (!n) return [];
+        const taille = Math.round(Math.min(64, 30 + Math.log10(n) * 14));
+        const el = document.createElement("button");
+        el.type = "button";
+        el.setAttribute("aria-label", `${n} lieux, zoomer`);
+        el.textContent = n >= 1000 ? `${Math.round(n / 100) / 10}k`.replace(".", ",") : String(n);
+        el.style.cssText = `width:${taille}px;height:${taille}px;border-radius:50%;background:${SAUGE};color:#fff;font-weight:600;font-size:${taille > 44 ? 15 : 13}px;border:3px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;padding:0`;
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const zz = m.getZoom();
+          m.flyTo({ center: [g.lon, g.lat], zoom: zz < 6 ? zz + 3 : Math.max(ZOOM_MIN + 1, zz + 2) });
+        });
+        return [new maplibregl.Marker({ element: el }).setLngLat([g.lon, g.lat]).addTo(m)];
+      });
+      return;
+    }
     marqueurs.current = visibles.map((l) => {
       const el = bulle(l);
       el.addEventListener("click", (e) => {
@@ -194,7 +229,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       });
       return new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([l.lon, l.lat]).addTo(m);
     });
-  }, [visibles]);
+  }, [visibles, grappes, filtreRegimes, filtreTypes, specialises]);
 
   useEffect(() => {
     // Fiche ouverte : la page derrière ne défile plus.
@@ -265,9 +300,9 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
             Touche la carte à l&rsquo;endroit du lieu.
           </p>
         )}
-        {etat !== "ok" && ajout !== "attente" && (
+        {etat !== "ok" && !(etat === "zoom" && grappes.length) && ajout !== "attente" && (
           <p className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-white/95 px-3 py-2 text-sm shadow">
-            {etat === "zoom" && "Zoome sur une ville, ou cherche-la, pour voir les lieux."}
+            {etat === "zoom" && !grappes.length && "Zoome sur une ville, ou cherche-la, pour voir les lieux."}
             {etat === "chargement" && "Je cherche les lieux autour…"}
             {etat === "erreur" && "Les serveurs d'OpenStreetMap sont chargés. Je réessaie…"}
           </p>
@@ -301,6 +336,9 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
             </button>
           ))}
         </div>
+        {etat === "zoom" && !!grappes.length && (
+          <p className="mt-3 text-sm text-brun/70">Le chiffre indique le nombre de lieux dans la zone. Touche une bulle pour zoomer.</p>
+        )}
         {etat === "ok" && (
           <p className="mt-3 text-sm text-brun/70">
             {dansLaVue

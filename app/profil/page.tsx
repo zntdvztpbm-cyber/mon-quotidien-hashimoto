@@ -120,9 +120,11 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
           </div>
         </fieldset>
 
+        {/* Visible seulement si Hashimoto ou Basedow est coché juste au-dessus. */}
+        <style>{`.bloc-thyroide{display:none}form:has(input[name=maladie][value=hashimoto]:checked) .bloc-thyroide,form:has(input[name=maladie][value=basedow]:checked) .bloc-thyroide{display:block}`}</style>
         {(
-          <label className="block text-lg font-semibold">
-            Si tu as Hashimoto : où en est ta thyroïde en ce moment ?
+          <label className="bloc-thyroide text-lg font-semibold">
+            Où en est ta thyroïde en ce moment ?
             <select name="phase" defaultValue={p?.phase_thyroide ?? "inconnu"} className={champ}>
               {phasesHashimoto.map((ph) => (
                 <option key={ph.id} value={ph.id}>

@@ -30,8 +30,8 @@ export const regimes: { id: Regime; label: string; phrase: string }[] = [
 
 // État de la thyroïde, demandé quand la personne coche Hashimoto.
 export const phasesHashimoto: { id: string; label: string; phrase: string }[] = [
-  { id: "hypo", label: "En hypothyroïdie (avec ou sans traitement)", phrase: "en hypothyroïdie" },
-  { id: "hyper", label: "En phase d'hyperthyroïdie (hashitoxicose)", phrase: "en phase d'hyperthyroïdie" },
+  { id: "hypo", label: "En hypothyroïdie", phrase: "en hypothyroïdie" },
+  { id: "hyper", label: "En hyperthyroïdie", phrase: "en hyperthyroïdie" },
   { id: "normale", label: "Thyroïde qui fonctionne normalement pour l'instant", phrase: "avec une thyroïde qui fonctionne normalement pour l'instant" },
   { id: "inconnu", label: "Je ne sais pas", phrase: "" },
 ];

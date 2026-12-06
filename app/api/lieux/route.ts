@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { clientAdmin } from "@/lib/supabase";
-import { depuisOsm, requeteOverpass, type Lieu } from "@/lib/lieux";
+import { depuisOsm, requeteOverpass, resumer, type Lieu, type Resume } from "@/lib/lieux";
 
 export const maxDuration = 40;
 
@@ -44,9 +44,56 @@ async function depuisOpenStreetMap(s: number, w: number, n: number, e: number): 
   }
 }
 
+// --- Carte dézoomée : des bulles avec un nombre, regroupées par grandes zones.
+let memoireResumes: { quand: number; lignes: { i: number; j: number; r: Resume }[] } | null = null;
+
+async function tousLesResumes() {
+  if (memoireResumes && Date.now() - memoireResumes.quand < 10 * 60 * 1000) return memoireResumes.lignes;
+  const admin = clientAdmin();
+  const lignes: { i: number; j: number; r: Resume }[] = [];
+  for (let debut = 0; ; debut += 1000) {
+    const { data, error } = await admin.from("osm_cases").select("cle, resume").not("resume", "is", null).order("cle").range(debut, debut + 999);
+    if (error || !data) break;
+    for (const d of data) {
+      const [i, j] = String(d.cle).split("_").map(Number);
+      lignes.push({ i, j, r: d.resume as Resume });
+    }
+    if (data.length < 1000) break;
+  }
+  const { data: membres } = await admin.from("lieux").select("type, lat, lon, regimes").limit(5000);
+  for (const m of (membres ?? []) as Pick<Lieu, "type" | "lat" | "lon" | "regimes">[]) {
+    const r = resumer([m]);
+    if (r) lignes.push({ i: Math.floor(m.lat * CASE), j: Math.floor(m.lon * CASE), r });
+  }
+  memoireResumes = { quand: Date.now(), lignes };
+  return lignes;
+}
+
+async function grappes(s: number, w: number, n: number, e: number, pas: number) {
+  const zones = new Map<string, { lat: number; lon: number; poids: number; c: Record<string, number> }>();
+  for (const { i, j, r } of await tousLesResumes()) {
+    if ((i + 1) / CASE < s || i / CASE > n || (j + 1) / CASE < w || j / CASE > e) continue;
+    const cle = `${Math.floor(r.lat / pas)}_${Math.floor(r.lon / pas)}`;
+    const z = zones.get(cle) ?? { lat: 0, lon: 0, poids: 0, c: {} };
+    const poids = Object.values(r.c).reduce((a, b) => a + b, 0);
+    z.lat += r.lat * poids;
+    z.lon += r.lon * poids;
+    z.poids += poids;
+    for (const [k, v] of Object.entries(r.c)) z.c[k] = (z.c[k] ?? 0) + v;
+    zones.set(cle, z);
+  }
+  return [...zones.values()].map((z) => ({ lat: z.lat / z.poids, lon: z.lon / z.poids, c: z.c }));
+}
+
 export async function GET(req: Request) {
-  const p = new URL(req.url).searchParams.get("bbox")?.split(",").map(Number) ?? [];
+  const params = new URL(req.url).searchParams;
+  const p = params.get("bbox")?.split(",").map(Number) ?? [];
   if (p.length !== 4 || p.some((x) => !Number.isFinite(x))) return NextResponse.json({ erreur: "zone" }, { status: 400 });
+  const pas = Number(params.get("pas"));
+  if (pas > 0) {
+    const liste = await grappes(p[0], p[1], p[2], p[3], Math.min(Math.max(pas, 0.05), 20));
+    return NextResponse.json({ grappes: liste }, { headers: { "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=86400" } });
+  }
   const [s, w, n, e] = p;
   if (n - s > 0.8 || e - w > 1.2) return NextResponse.json({ tropLarge: true, lieux: [] });
 
@@ -70,7 +117,7 @@ export async function GET(req: Request) {
       for (const l of trouves) parCase.get(cleCase(l.lat, l.lon))?.push(l);
       const maj = new Date().toISOString();
       for (const [cle, lieux] of parCase) memoire.set(cle, { lieux, maj: Date.now() });
-      await admin.from("osm_cases").upsert([...parCase].map(([cle, lieux]) => ({ cle, lieux, maj })));
+      await admin.from("osm_cases").upsert([...parCase].map(([cle, lieux]) => ({ cle, lieux, resume: resumer(lieux), maj })));
     } else {
       // Serveurs saturés : on montre ce qu'on a déjà, même ancien.
       indisponible = aCharger.some((c) => !memoire.has(c.cle));

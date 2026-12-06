@@ -116,3 +116,44 @@ export function requeteOverpass(s: number, w: number, n: number, e: number) {
   const parties = ["vegan", "vegetarian", "gluten_free", "lactose_free"].map((d) => `nwr["diet:${d}"~"^(yes|only|limited)$"]${b};`).join("");
   return `[out:json][timeout:12];(${parties});out center tags 3000;`;
 }
+
+// Résumé d'une zone, pour la carte dézoomée : combien de lieux par type et par régimes,
+// et leur position moyenne. Clé : "type|regime,regime!" (« ! » = 100 % spécialisé).
+export type Resume = { lat: number; lon: number; c: Record<string, number> };
+
+export const cleCombo = (l: Pick<Lieu, "type" | "regimes">) =>
+  `${l.type}|${Object.entries(l.regimes)
+    .map(([r, n]) => (n === "100" ? r + "!" : r))
+    .sort()
+    .join(",")}`;
+
+export function resumer(lieux: Pick<Lieu, "type" | "regimes" | "lat" | "lon">[]): Resume | null {
+  if (!lieux.length) return null;
+  const c: Record<string, number> = {};
+  let lat = 0;
+  let lon = 0;
+  for (const l of lieux) {
+    const k = cleCombo(l);
+    c[k] = (c[k] ?? 0) + 1;
+    lat += l.lat;
+    lon += l.lon;
+  }
+  return { lat: lat / lieux.length, lon: lon / lieux.length, c };
+}
+
+// Nombre de lieux d'un résumé qui correspondent aux filtres choisis.
+export function compter(c: Record<string, number>, regimes: string[], types: string[], specialises: boolean) {
+  let n = 0;
+  for (const [k, v] of Object.entries(c)) {
+    const [type, liste] = k.split("|");
+    if (types.length && !types.includes(type)) continue;
+    const items = liste ? liste.split(",") : [];
+    const ok = items.some((it) => {
+      const cent = it.endsWith("!");
+      const id = cent ? it.slice(0, -1) : it;
+      return (!regimes.length || regimes.includes(id)) && (!specialises || cent);
+    });
+    if (ok) n += v;
+  }
+  return n;
+}

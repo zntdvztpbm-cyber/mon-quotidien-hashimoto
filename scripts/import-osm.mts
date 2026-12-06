@@ -2,7 +2,7 @@
 // Lancé par .github/workflows/import-osm.yml. La carte n'a ensuite plus besoin des serveurs publics.
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
-import { depuisOsm, type Lieu } from "../lib/lieux.ts";
+import { depuisOsm, resumer, type Lieu } from "../lib/lieux.ts";
 
 const [fichier] = process.argv.slice(2);
 const URL_SB = (process.env.SUPABASE_URL ?? "").trim().replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
@@ -47,7 +47,7 @@ for await (const brute of lignes) {
 console.log(`${total} lieux adaptés, ${cases.size} zones`);
 
 const maj = new Date().toISOString();
-const lignesSb = [...cases].map(([cle, lieux]) => ({ cle, lieux, maj }));
+const lignesSb = [...cases].map(([cle, lieux]) => ({ cle, lieux, resume: resumer(lieux), maj }));
 for (let i = 0; i < lignesSb.length; i += 300) {
   const r = await fetch(`${URL_SB}/rest/v1/osm_cases`, {
     method: "POST",

@@ -10,7 +10,7 @@ type Question = { cle: Cle; titre: string; aide?: string; multiple: boolean; opt
 
 const toutes: Question[] = [
   { cle: "maladie", titre: "Quelle est ta situation ?", aide: "Tu peux en choisir plusieurs.", multiple: true, options: maladiesChoix.map((m) => ({ id: m.id, label: m.label })) },
-  { cle: "phase", titre: "Où en est ta thyroïde en ce moment ?", aide: "Avec Hashimoto, la thyroïde peut fonctionner normalement, ralentir, ou passer par une courte phase où elle s'emballe. Ton dernier bilan sanguin ou ton médecin peuvent te le dire.", multiple: false, options: phasesHashimoto.map((p) => ({ id: p.id, label: p.label })) },
+  { cle: "phase", titre: "Où en est ta thyroïde en ce moment ?", aide: "Avec Hashimoto ou Basedow, la thyroïde peut fonctionner normalement, ralentir ou s'emballer. Ton dernier bilan sanguin ou ton médecin peuvent te le dire.", multiple: false, options: phasesHashimoto.map((p) => ({ id: p.id, label: p.label })) },
   { cle: "regime", titre: "As-tu un régime alimentaire spécifique ?", aide: "Tu peux en choisir plusieurs.", multiple: true, options: regimes.map((r) => ({ id: r.id as string, label: r.label })) },
   { cle: "gene", titre: "Qu’est-ce qui te pèse le plus au quotidien ?", aide: "Tu peux en choisir plusieurs.", multiple: true, options: gGenes.map((g) => ({ id: g.id, label: g.label })) },
   { cle: "besoin", titre: "De quoi aurais-tu le plus besoin ?", aide: "Tu peux en choisir plusieurs.", multiple: true, options: besoins.map((b) => ({ id: b.id, label: b.label })) },
@@ -26,7 +26,8 @@ export default function Commencer() {
   const [rep, setRep] = useState<Reponses>({});
   const [coches, setCoches] = useState<string[]>([]);
 
-  const questions = toutes.filter((q) => q.cle !== "phase" || rep.maladie?.includes("hashimoto"));
+  const thyroide = (m?: string[]) => !!m?.some((x) => x === "hashimoto" || x === "basedow");
+  const questions = toutes.filter((q) => q.cle !== "phase" || thyroide(rep.maladie));
   const total = questions.length + 1; // + l'étape « profil »
   const [profil, setProfil] = useState({ sexe: "", annee: "", taille: "", poids: "", nap: "", accord: false });
   const [profilFait, setProfilFait] = useState(false);
@@ -39,9 +40,9 @@ export default function Commencer() {
   function valider(ids: string[]) {
     const q = questions[etape];
     const suivant: Reponses = { ...rep, [q.cle]: ids };
-    if (q.cle === "maladie" && !ids.includes("hashimoto")) delete suivant.phase;
+    if (q.cle === "maladie" && !thyroide(ids)) delete suivant.phase;
     setRep(suivant);
-    const prochaines = toutes.filter((x) => x.cle !== "phase" || suivant.maladie?.includes("hashimoto"));
+    const prochaines = toutes.filter((x) => x.cle !== "phase" || thyroide(suivant.maladie));
     const n = etape + 1;
     setEtape(n);
     setCoches(prochaines[n] ? suivant[prochaines[n].cle] ?? [] : []);
