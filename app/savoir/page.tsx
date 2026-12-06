@@ -1,4 +1,3 @@
-import OuvrirTheme from "./OuvrirTheme";
 import { lecteur } from "@/lib/acces";
 import Verrou, { Bandeau } from "../Verrou";
 import { cartes, themes } from "./donnees";
@@ -20,18 +19,6 @@ export default async function Savoir() {
       </p>
 
 
-      <OuvrirTheme />
-      <nav aria-label="Thèmes" className="mt-6 flex flex-wrap gap-2">
-        {themesVisibles.map((t) => (
-          <a
-            key={t.id}
-            href={`#${t.id}`}
-            className="rounded-full border border-sauge px-4 py-2 text-sm font-semibold text-sauge"
-          >
-            {t.titre}
-          </a>
-        ))}
-      </nav>
 
       <Verrou actif={!abonne}>
       {themesVisibles.map((t) => {
