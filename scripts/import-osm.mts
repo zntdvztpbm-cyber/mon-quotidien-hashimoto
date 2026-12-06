@@ -49,7 +49,13 @@ const lignesSb = [...cases].map(([cle, lieux]) => ({ cle, lieux, maj }));
 for (let i = 0; i < lignesSb.length; i += 300) {
   const r = await fetch(`${URL_SB}/rest/v1/osm_cases`, {
     method: "POST",
-    headers: { apikey: CLE, Authorization: `Bearer ${CLE}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+    headers: {
+      apikey: CLE,
+      // Les nouvelles clés « sb_secret_… » passent seulement par apikey ; les anciennes (JWT) aussi par Authorization.
+      ...(CLE.startsWith("sb_") ? {} : { Authorization: `Bearer ${CLE}` }),
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal",
+    },
     body: JSON.stringify(lignesSb.slice(i, i + 300)),
   });
   if (!r.ok) throw new Error(`Supabase ${r.status} ${await r.text()}`);
