@@ -22,7 +22,6 @@ export async function enregistrerCycle(_avant: string, donnees: FormData): Promi
     .filter((s) => SYMPTOMES.some((x) => x.id === s));
 
   const base = clientAdmin();
-  const { data: avantModif } = await base.from("cycle").select("regles").eq("email", email).eq("jour", jour).maybeSingle();
   const { error } =
     !regles && symptomes.length === 0
       ? await base.from("cycle").delete().eq("email", email).eq("jour", jour)
@@ -52,9 +51,10 @@ export async function enregistrerCycle(_avant: string, donnees: FormData): Promi
       if (!e2) ajoutes = lignes.length;
     }
   }
-  // Premier jour décoché : les jours de règles qui suivaient (cochés d'un coup) sont annulés aussi.
+  // Jour sans règles alors que la veille n'en avait pas : les jours de règles qui suivaient (cochés d'un coup
+  // à partir de ce jour) sont annulés aussi.
   let retires = 0;
-  if (!regles && avantModif?.regles) {
+  if (!regles) {
     const jourPlus = (n: number) => new Date(Date.parse(`${jour}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
     const { data: veilleLigne } = await base.from("cycle").select("regles").eq("email", email).eq("jour", jourPlus(-1)).maybeSingle();
     if (!veilleLigne?.regles) {
