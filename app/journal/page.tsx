@@ -129,13 +129,21 @@ export default async function Journal({
   const valeurs = {
     sommeil_heures: chaine(ligne?.sommeil_heures),
     coucher: chaine(ligne?.coucher),
-    repas: chaine(ligne?.repas),
     energie_matin: chaine(ligne?.energie_matin),
     energie_apres_midi: chaine(ligne?.energie_apres_midi),
-    energie_soir: chaine(ligne?.energie_soir),
-    ressenti_apres_repas: chaine(ligne?.ressenti_apres_repas),
-    cause_supposee: chaine(ligne?.cause_supposee),
-    note_du_soir: chaine(ligne?.note_du_soir),
+    repas_matin: chaine(ligne?.repas_matin),
+    heure_matin: chaine(ligne?.heure_matin),
+    ressenti_matin: chaine(ligne?.ressenti_matin),
+    repas_midi: chaine(ligne?.repas_midi),
+    heure_midi: chaine(ligne?.heure_midi),
+    ressenti_midi: chaine(ligne?.ressenti_midi),
+    repas_soir: chaine(ligne?.repas_soir),
+    heure_soir: chaine(ligne?.heure_soir),
+    ressenti_soir: chaine(ligne?.ressenti_soir),
+    // Anciennes notes (avant la nouvelle présentation) : gardées dans « Mes notes de la journée ».
+    note_du_soir: [chaine(ligne?.note_du_soir), chaine(ligne?.repas) && !chaine(ligne?.repas_matin) ? `Repas : ${chaine(ligne?.repas)}` : ""]
+      .filter(Boolean)
+      .join("\n"),
   };
 
   const dateLongue = new Date(`${jourChoisi}T12:00:00Z`).toLocaleDateString("fr-FR", {
@@ -298,10 +306,6 @@ export default async function Journal({
 
       {!params.calendrier && (
       <div className="mx-auto max-w-xl">
-        <p className="mt-6 leading-relaxed">
-          {estAujourdhui ? "Aujourd’hui, en 30 secondes." : "Tu consultes ou complètes une journée passée."}{" "}
-          {ligne ? "Tu peux modifier ce que tu as noté." : "Rien de noté pour ce jour pour le moment."}
-        </p>
         <Verrou actif={!abonne}>
           <FormulaireJournal key={jourChoisi} jour={jourChoisi} valeurs={valeurs} />
         </Verrou>

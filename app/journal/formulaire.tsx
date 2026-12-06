@@ -6,12 +6,17 @@ import { enregistrerJournee } from "./actions";
 export type Valeurs = {
   sommeil_heures: string;
   coucher: string;
-  repas: string;
   energie_matin: string;
   energie_apres_midi: string;
-  energie_soir: string;
-  ressenti_apres_repas: string;
-  cause_supposee: string;
+  repas_matin: string;
+  heure_matin: string;
+  ressenti_matin: string;
+  repas_midi: string;
+  heure_midi: string;
+  ressenti_midi: string;
+  repas_soir: string;
+  heure_soir: string;
+  ressenti_soir: string;
   note_du_soir: string;
 };
 
@@ -32,6 +37,37 @@ function Energie({ nom, titre, defaut }: { nom: string; titre: string; defaut: s
         <option value="5">5 – très bonne</option>
       </select>
     </div>
+  );
+}
+
+// Un repas : ce que j'ai mangé, à quelle heure, puis comment je me sens après.
+function Repas({ cle, titre, apres, valeurs }: { cle: "matin" | "midi" | "soir"; titre: string; apres: string; valeurs: Valeurs }) {
+  return (
+    <>
+      <div className="mt-5">
+        <label htmlFor={`repas_${cle}`} className="block text-lg font-semibold">
+          {titre}
+        </label>
+        <textarea id={`repas_${cle}`} name={`repas_${cle}`} rows={2} defaultValue={valeurs[`repas_${cle}`]} placeholder="Ce que tu as mangé" className={champ} />
+        <label className="mt-2 flex items-center gap-3 text-base">
+          À quelle heure ?
+          <input type="time" name={`heure_${cle}`} defaultValue={valeurs[`heure_${cle}`]} className="rounded-xl border border-sauge/40 bg-white px-3 py-2 text-lg" />
+        </label>
+      </div>
+      <div className="mt-5">
+        <label htmlFor={`ressenti_${cle}`} className="block text-lg font-semibold">
+          {apres}
+        </label>
+        <textarea
+          id={`ressenti_${cle}`}
+          name={`ressenti_${cle}`}
+          rows={2}
+          defaultValue={valeurs[`ressenti_${cle}`]}
+          placeholder="Par exemple : bien, ballonnée, fatiguée, mal au ventre…"
+          className={champ}
+        />
+      </div>
+    </>
   );
 }
 
@@ -62,49 +98,27 @@ export default function FormulaireJournal({ valeurs, jour }: { valeurs: Valeurs;
         />
       </div>
 
+      <Energie nom="energie_matin" titre="Énergie le matin" defaut={valeurs.energie_matin} />
+
+      <Repas cle="matin" titre="Mon petit-déjeuner" apres="Comment je me sens après mon petit-déjeuner ?" valeurs={valeurs} />
+      <Repas cle="midi" titre="Mon déjeuner" apres="Comment je me sens après mon déjeuner ?" valeurs={valeurs} />
+
+      <Energie nom="energie_apres_midi" titre="Énergie l’après-midi" defaut={valeurs.energie_apres_midi} />
+
+      <Repas cle="soir" titre="Mon dîner" apres="Comment je me sens après mon dîner ?" valeurs={valeurs} />
+
+      <div className="mt-5">
+        <label htmlFor="note_du_soir" className="block text-lg font-semibold">
+          Mes notes de la journée
+        </label>
+        <textarea id="note_du_soir" name="note_du_soir" rows={4} defaultValue={valeurs.note_du_soir} className={champ} />
+      </div>
+
       <div className="mt-5">
         <label htmlFor="coucher" className="block text-lg font-semibold">
           Heure du coucher
         </label>
-        <input id="coucher" name="coucher" defaultValue={valeurs.coucher} placeholder="Par exemple 23 h" className={champ} />
-      </div>
-
-      <div className="mt-5">
-        <label htmlFor="repas" className="block text-lg font-semibold">
-          Tes repas, avec l’heure
-        </label>
-        <textarea id="repas" name="repas" rows={4} defaultValue={valeurs.repas} className={champ} />
-      </div>
-
-      <Energie nom="energie_matin" titre="Énergie le matin" defaut={valeurs.energie_matin} />
-      <Energie nom="energie_apres_midi" titre="Énergie l’après-midi" defaut={valeurs.energie_apres_midi} />
-      <Energie nom="energie_soir" titre="Énergie le soir" defaut={valeurs.energie_soir} />
-
-      <div className="mt-5">
-        <label htmlFor="ressenti_apres_repas" className="block text-lg font-semibold">
-          Comment tu te sens environ 2 heures après tes repas ?
-        </label>
-        <textarea
-          id="ressenti_apres_repas"
-          name="ressenti_apres_repas"
-          rows={3}
-          defaultValue={valeurs.ressenti_apres_repas}
-          className={champ}
-        />
-      </div>
-
-      <div className="mt-5">
-        <label htmlFor="cause_supposee" className="block text-lg font-semibold">
-          Si tu t’es sentie mal, quelle cause supposes-tu ?
-        </label>
-        <input id="cause_supposee" name="cause_supposee" defaultValue={valeurs.cause_supposee} className={champ} />
-      </div>
-
-      <div className="mt-5">
-        <label htmlFor="note_du_soir" className="block text-lg font-semibold">
-          Ta note du soir
-        </label>
-        <textarea id="note_du_soir" name="note_du_soir" rows={4} defaultValue={valeurs.note_du_soir} className={champ} />
+        <input id="coucher" name="coucher" type="time" defaultValue={valeurs.coucher} className={champ} />
       </div>
 
       <button
