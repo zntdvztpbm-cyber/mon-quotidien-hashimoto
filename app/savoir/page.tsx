@@ -1,3 +1,4 @@
+import OuvrirTheme from "./OuvrirTheme";
 import { lecteur } from "@/lib/acces";
 import Verrou, { Bandeau } from "../Verrou";
 import { cartes, themes } from "./donnees";
@@ -19,6 +20,7 @@ export default async function Savoir() {
       </p>
 
 
+      <OuvrirTheme />
       <nav aria-label="Thèmes" className="mt-6 flex flex-wrap gap-2">
         {themesVisibles.map((t) => (
           <a
@@ -32,16 +34,27 @@ export default async function Savoir() {
       </nav>
 
       <Verrou actif={!abonne}>
-      {themesVisibles.map((t) => (
-        <section key={t.id} id={t.id} className="mt-12 scroll-mt-6">
-          <h2 className="font-titre text-2xl font-semibold text-sauge">{t.titre}</h2>
-          <p className="mt-1 text-sm text-brun/70">{t.intro}</p>
+      {themesVisibles.map((t) => {
+        const cartesTheme = visibles.filter((c) => c.theme === t.id);
+        return (
+          // Une bannière par thème : on la déplie pour voir ses cartes (page plus courte).
+          <details key={t.id} id={t.id} className="group mt-6 scroll-mt-6 rounded-3xl border border-sauge/30 bg-white">
+            <summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-5 py-5 [&::-webkit-details-marker]:hidden">
+              <span>
+                <span className="block font-titre text-2xl font-semibold text-sauge">{t.titre}</span>
+                <span className="mt-1 block text-sm text-brun/70">{t.intro}</span>
+                <span className="mt-2 block text-sm font-semibold text-terracotta">
+                  {cartesTheme.length} carte{cartesTheme.length > 1 ? "s" : ""}
+                </span>
+              </span>
+              <span aria-hidden="true" className="mt-2 text-2xl leading-none text-sauge transition-transform group-open:rotate-180">
+                ⌄
+              </span>
+            </summary>
 
-          <div className="mt-4 space-y-3">
-            {visibles
-              .filter((c) => c.theme === t.id)
-              .map((c) => (
-                <details key={c.id} className="rounded-2xl border border-sauge/30 bg-white px-5 py-4">
+            <div className="space-y-3 px-4 pb-5">
+              {cartesTheme.map((c) => (
+                <details key={c.id} className="rounded-2xl border border-sauge/30 bg-creme/40 px-5 py-4">
                   <summary className="cursor-pointer font-semibold">{c.titre}</summary>
                   <p className="mt-3 leading-relaxed">{c.texte}</p>
                   {c.essaye && (
@@ -52,9 +65,10 @@ export default async function Savoir() {
                   )}
                 </details>
               ))}
-          </div>
-        </section>
-      ))}
+            </div>
+          </details>
+        );
+      })}
 
       </Verrou>
 
