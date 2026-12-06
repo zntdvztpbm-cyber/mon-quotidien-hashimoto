@@ -97,30 +97,27 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         <fieldset>
           <legend className="text-lg font-semibold">Ta situation</legend>
           <p className="text-sm text-brun/70">Tu peux en cocher plusieurs : tu verras les contenus qui te concernent.</p>
-          <div className="mt-2 space-y-2">
-            {maladiesChoix.map((m) => (
-              <label key={m.id} className="flex cursor-pointer items-center gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-3 text-lg">
+          <div className="mt-2 flex flex-col gap-2">
+          {/* La question s'ouvre juste sous Hashimoto (ou sous Basedow si seul Basedow est coché). */}
+          <style>{`.bloc-thyroide{display:none;order:2}form:has(input[name=maladie][value=hashimoto]:checked) .bloc-thyroide,form:has(input[name=maladie][value=basedow]:checked) .bloc-thyroide{display:block}form:has(input[name=maladie][value=hashimoto]:not(:checked)) .bloc-thyroide{order:4}`}</style>
+            {maladiesChoix.map((m, i) => (
+              <label key={m.id} style={{ order: i * 2 + 1 }} className="flex cursor-pointer items-center gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-3 text-lg">
                 <input type="checkbox" name="maladie" value={m.id} defaultChecked={maladiesActuelles.includes(m.id)} className="h-5 w-5 accent-sauge" />
                 {m.label}
               </label>
             ))}
+            <label className="bloc-thyroide ml-4 rounded-2xl border-l-4 border-sauge bg-white px-5 py-4 text-lg font-semibold">
+              Où en est ta thyroïde en ce moment ?
+              <select name="phase" defaultValue={p?.phase_thyroide ?? "inconnu"} className={champ}>
+                {phasesHashimoto.map((ph) => (
+                  <option key={ph.id} value={ph.id}>
+                    {ph.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
         </fieldset>
-
-        {/* Visible seulement si Hashimoto ou Basedow est coché juste au-dessus. */}
-        <style>{`.bloc-thyroide{display:none}form:has(input[name=maladie][value=hashimoto]:checked) .bloc-thyroide,form:has(input[name=maladie][value=basedow]:checked) .bloc-thyroide{display:block}`}</style>
-        {(
-          <label className="bloc-thyroide -mt-4 rounded-2xl border-l-4 border-sauge bg-white px-5 py-4 text-lg font-semibold">
-            Hashimoto ou Basedow : où en est ta thyroïde en ce moment ?
-            <select name="phase" defaultValue={p?.phase_thyroide ?? "inconnu"} className={champ}>
-              {phasesHashimoto.map((ph) => (
-                <option key={ph.id} value={ph.id}>
-                  {ph.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
 
         <fieldset>
           <legend className="text-lg font-semibold">Tes régimes alimentaires</legend>
