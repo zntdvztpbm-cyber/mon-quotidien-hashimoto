@@ -68,6 +68,7 @@ export async function enregistrerJournee(_avant: string, donnees: FormData): Pro
         heure_soir: texte(donnees, "heure_soir", 5),
         ressenti_soir: texte(donnees, "ressenti_soir", 1000),
         note_du_soir: texte(donnees, "note_du_soir", 3000),
+        gratitudes: texte(donnees, "gratitudes", 2000),
         modifie_le: new Date().toISOString(),
       },
       { onConflict: "email,jour" }

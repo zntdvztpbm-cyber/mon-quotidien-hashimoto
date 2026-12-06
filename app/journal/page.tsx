@@ -143,6 +143,7 @@ export default async function Journal({
     repas_soir: chaine(ligne?.repas_soir),
     heure_soir: chaine(ligne?.heure_soir),
     ressenti_soir: chaine(ligne?.ressenti_soir),
+    gratitudes: chaine(ligne?.gratitudes),
     // Anciennes notes (avant la nouvelle présentation) : gardées dans « Mes notes de la journée ».
     note_du_soir: [chaine(ligne?.note_du_soir), chaine(ligne?.repas) && !chaine(ligne?.repas_matin) ? `Repas : ${chaine(ligne?.repas)}` : ""]
       .filter(Boolean)

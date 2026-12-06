@@ -21,6 +21,7 @@ export type Valeurs = {
   heure_soir: string;
   ressenti_soir: string;
   note_du_soir: string;
+  gratitudes: string;
 };
 
 const champ = "mt-2 block w-full rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg";
@@ -137,8 +138,22 @@ export default function FormulaireJournal({ valeurs, jour }: { valeurs: Valeurs;
       <Repas cle="soir" titre="Mon dîner" apres="Comment je me sens après mon dîner ?" valeurs={valeurs} />
 
       <div className="mt-5">
+        <label htmlFor="gratitudes" className="block text-lg font-semibold">
+          Gratitudes et intention
+        </label>
+        <textarea
+          id="gratitudes"
+          name="gratitudes"
+          rows={3}
+          defaultValue={valeurs.gratitudes}
+          placeholder="Ce qui t'a fait du bien aujourd'hui, et ton intention pour demain"
+          className={champ}
+        />
+      </div>
+
+      <div className="mt-5">
         <label htmlFor="note_du_soir" className="block text-lg font-semibold">
-          Mes notes de la journée
+          Notes personnelles
         </label>
         <textarea id="note_du_soir" name="note_du_soir" rows={4} defaultValue={valeurs.note_du_soir} className={champ} />
       </div>
