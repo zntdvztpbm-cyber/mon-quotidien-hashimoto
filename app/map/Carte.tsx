@@ -136,7 +136,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         setGrappes([]);
         setEtat("chargement");
         try {
-          const r = await fetch(`/api/lieux?bbox=${[b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map((x) => x.toFixed(3)).join(",")}`, {
+          const r = await fetch(`/api/lieux?bbox=${[Math.floor(b.getSouth() * 1e4) / 1e4, Math.floor(b.getWest() * 1e4) / 1e4, Math.ceil(b.getNorth() * 1e4) / 1e4, Math.ceil(b.getEast() * 1e4) / 1e4].join(",")}`, {
             signal: requete.signal,
           });
           const json = (await r.json()) as { lieux: Lieu[]; indisponible?: boolean; tropLarge?: boolean };

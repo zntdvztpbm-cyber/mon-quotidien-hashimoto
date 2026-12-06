@@ -125,7 +125,16 @@ export async function GET(req: Request) {
   }
   const osm = cases.flatMap((c) => memoire.get(c.cle)?.lieux ?? []);
   const [membres] = await Promise.all([
-    admin.from("lieux").select("id, nom, type, lat, lon, regimes, adresse").gte("lat", s).lte("lat", n).gte("lon", w).lte("lon", e).limit(300),
+    // Lieux des membres : sur les mêmes carrés que ceux d'OpenStreetMap (et pas seulement la zone exacte
+    // demandée, trop étroite quand on zoome beaucoup).
+    admin
+      .from("lieux")
+      .select("id, nom, type, lat, lon, regimes, adresse")
+      .gte("lat", Math.floor(s * CASE) / CASE)
+      .lte("lat", (Math.floor(n * CASE) + 1) / CASE)
+      .gte("lon", Math.floor(w * CASE) / CASE)
+      .lte("lon", (Math.floor(e * CASE) + 1) / CASE)
+      .limit(1000),
   ]);
 
   const lieux: Lieu[] = [
