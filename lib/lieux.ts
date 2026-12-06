@@ -66,6 +66,7 @@ export const TYPES_LIEUX: { id: string; label: string; pluriel: string }[] = [
   { id: "bar", label: "Bar", pluriel: "Bars" },
   { id: "boulangerie", label: "Boulangerie", pluriel: "Boulangeries" },
   { id: "patisserie", label: "Pâtisserie", pluriel: "Pâtisseries" },
+  { id: "boulangerie-patisserie", label: "Boulangerie-pâtisserie", pluriel: "Boulangeries-pâtisseries" },
   { id: "glacier", label: "Glacier", pluriel: "Glaciers" },
   { id: "rapide", label: "Fast-food", pluriel: "Fast-foods" },
 ];
@@ -151,7 +152,7 @@ export function compter(c: Record<string, number>, regimes: string[], types: str
   let n = 0;
   for (const [k, v] of Object.entries(c)) {
     const [type, liste] = k.split("|");
-    if (types.length && !types.includes(type)) continue;
+    if (types.length && !correspondType(type, types)) continue;
     const items = liste ? liste.split(",") : [];
     const ok = items.some((it) => {
       const cent = it.endsWith("!");
@@ -170,3 +171,9 @@ export const CUISINES_CHOIX = [
   "mexicaine", "américaine", "burgers", "africaine", "antillaise", "brunch", "crêpes", "poke bowls", "salades",
   "sandwichs", "healthy", "café", "pâtisseries", "boulangerie", "glaces",
 ];
+
+// Filtre par type : une boulangerie-pâtisserie apparaît aussi avec « Boulangeries » ou « Pâtisseries ».
+export function correspondType(type: string, types: string[]) {
+  if (types.includes(type)) return true;
+  return type === "boulangerie-patisserie" && (types.includes("boulangerie") || types.includes("patisserie"));
+}

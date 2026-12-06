@@ -4,7 +4,7 @@ import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Verrou from "../Verrou";
-import { CUISINES_CHOIX, REGIMES_LIEUX, TYPES_LIEUX, compter, type Lieu } from "@/lib/lieux";
+import { CUISINES_CHOIX, REGIMES_LIEUX, TYPES_LIEUX, compter, correspondType, type Lieu } from "@/lib/lieux";
 import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, signalerRegime, supprimerLieu, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
 const SAUGE = "#4f6b57";
@@ -22,6 +22,7 @@ const ICONES: Record<string, string> = {
   bar: '<path d="M5 4h14l-7 8-7-8zM12 12v8M8 20h8"/>',
   boulangerie: '<path d="M3 15c0-4.5 4-8 9-8s9 3.5 9 8c0 1.5-1 2-2 2H5c-1 0-2-.5-2-2zM9 8l1.5 9M15 8l-1.5 9"/>',
   patisserie: '<path d="M4 20h16M5 20v-6h14v6M5 14c0-2 1.5-3 3.5-3h7c2 0 3.5 1 3.5 3M12 11V7M12 7c-1 0-1.5-1-1-2l1-2 1 2c.5 1 0 2-1 2z"/>',
+  "boulangerie-patisserie": '<path d="M3 15c0-4.5 4-8 9-8s9 3.5 9 8c0 1.5-1 2-2 2H5c-1 0-2-.5-2-2zM9 8l1.5 9M15 8l-1.5 9"/>',
   glacier: '<path d="M8 11l4 10 4-10M7 11a5 5 0 0 1 10 0z"/>',
   rapide: '<path d="M4 10a8 5 0 0 1 16 0zM4 13h16M5 16h14a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/>',
 };
@@ -276,7 +277,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
   const visibles = useMemo(
     () =>
       lieux.filter((l) => {
-        if (filtreTypes.length && !filtreTypes.includes(l.type)) return false;
+        if (filtreTypes.length && !correspondType(l.type, filtreTypes)) return false;
         const regs = filtreRegimes.length ? filtreRegimes : Object.keys(l.regimes);
         return regs.some((r) => l.regimes[r] && (!specialises || l.regimes[r] === "100"));
       }),
