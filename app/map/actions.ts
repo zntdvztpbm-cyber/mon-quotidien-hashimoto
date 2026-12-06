@@ -1,0 +1,89 @@
+"use server";
+
+import { clientAdmin } from "@/lib/supabase";
+import { lecteur } from "@/lib/acces";
+import { REGIMES_LIEUX, TYPES_LIEUX, type Niveau } from "@/lib/lieux";
+
+export type Avis = { id: string; pseudo: string; note: number; regimes: string[]; souci: boolean; texte: string; date: string; mien: boolean };
+
+const propre = (x: unknown, max: number) => String(x ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+const cleValide = (c: string) => /^(osm:[nwr]\d{1,15}|m:[0-9a-f-]{36})$/.test(c);
+
+export async function chargerAvis(lieu: string): Promise<Avis[]> {
+  if (!cleValide(lieu)) return [];
+  const { email } = await lecteur();
+  const { data } = await clientAdmin()
+    .from("lieux_avis")
+    .select("id, email, pseudo, note, regimes, souci, texte, cree_le")
+    .eq("lieu", lieu)
+    .order("cree_le", { ascending: false })
+    .limit(50);
+  return (data ?? []).map((a) => ({
+    id: a.id,
+    pseudo: a.pseudo,
+    note: a.note,
+    regimes: a.regimes ?? [],
+    souci: !!a.souci,
+    texte: a.texte ?? "",
+    date: new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date(a.cree_le)),
+    mien: !!email && a.email === email,
+  }));
+}
+
+export async function envoyerAvis(_: unknown, f: FormData): Promise<{ ok: boolean; message: string }> {
+  const { email, abonne } = await lecteur();
+  if (!email || !abonne) return { ok: false, message: "Connecte-toi pour laisser un avis." };
+  const lieu = propre(f.get("lieu"), 60);
+  const note = Math.round(Number(f.get("note")));
+  const texte = propre(f.get("texte"), 1000);
+  const souci = f.get("souci") === "oui";
+  const regimes = f.getAll("regimes").map(String).filter((r) => REGIMES_LIEUX.some((x) => x.id === r));
+  let pseudo = propre(f.get("pseudo"), 30);
+  if (!cleValide(lieu)) return { ok: false, message: "Lieu introuvable." };
+  if (!(note >= 1 && note <= 5)) return { ok: false, message: "Choisis une note de 1 à 5 étoiles." };
+  if (texte.length < 10) return { ok: false, message: "Écris quelques mots sur ton expérience." };
+
+  const admin = clientAdmin();
+  if (pseudo.length >= 2) await admin.from("abonnes").update({ pseudo }).eq("email", email);
+  else {
+    const { data } = await admin.from("abonnes").select("pseudo").eq("email", email).maybeSingle();
+    pseudo = data?.pseudo ?? "";
+  }
+  if (pseudo.length < 2) return { ok: false, message: "Choisis un pseudo (2 caractères minimum)." };
+
+  const { error } = await admin.from("lieux_avis").upsert(
+    { lieu, lieu_nom: propre(f.get("lieu_nom"), 120), email, pseudo, note, regimes, souci, texte, cree_le: new Date().toISOString() },
+    { onConflict: "lieu,email" },
+  );
+  if (error) return { ok: false, message: "L'avis n'a pas pu être enregistré. Réessaie dans un instant." };
+  return { ok: true, message: "Merci, ton avis est publié." };
+}
+
+export async function supprimerAvis(id: string) {
+  const { email } = await lecteur();
+  if (!email || !/^[0-9a-f-]{36}$/.test(id)) return;
+  await clientAdmin().from("lieux_avis").delete().eq("id", id).eq("email", email);
+}
+
+export async function ajouterLieu(_: unknown, f: FormData): Promise<{ ok: boolean; message: string; cle?: string }> {
+  const { email, abonne } = await lecteur();
+  if (!email || !abonne) return { ok: false, message: "Connecte-toi pour ajouter un lieu." };
+  const nom = propre(f.get("nom"), 80);
+  const type = String(f.get("type"));
+  const lat = Number(f.get("lat"));
+  const lon = Number(f.get("lon"));
+  const adresse = propre(f.get("adresse"), 140) || null;
+  const regimes: Record<string, Niveau> = {};
+  for (const r of REGIMES_LIEUX) {
+    const v = f.get("r-" + r.id);
+    if (v === "option" || v === "100") regimes[r.id] = v;
+  }
+  if (nom.length < 2) return { ok: false, message: "Indique le nom du lieu." };
+  if (!TYPES_LIEUX.some((t) => t.id === type)) return { ok: false, message: "Choisis le type de lieu." };
+  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return { ok: false, message: "Touche la carte pour placer le lieu." };
+  if (!Object.keys(regimes).length) return { ok: false, message: "Indique au moins un régime proposé." };
+
+  const { data, error } = await clientAdmin().from("lieux").insert({ nom, type, lat, lon, adresse, regimes, email }).select("id").single();
+  if (error || !data) return { ok: false, message: "Le lieu n'a pas pu être ajouté. Réessaie dans un instant." };
+  return { ok: true, message: "Merci, le lieu est ajouté à la carte.", cle: "m:" + data.id };
+}

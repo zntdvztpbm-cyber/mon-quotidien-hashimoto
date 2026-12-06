@@ -1,0 +1,495 @@
+"use client";
+
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import Verrou from "../Verrou";
+import { REGIMES_LIEUX, TYPES_LIEUX, type Lieu } from "@/lib/lieux";
+import { ajouterLieu, chargerAvis, envoyerAvis, supprimerAvis, type Avis } from "./actions";
+
+const SAUGE = "#4f6b57";
+const BRUN = "#2e2622";
+const TERRACOTTA = "#a85a38";
+const ZOOM_MIN = 10;
+
+const puce = (actif: boolean) =>
+  `rounded-full border px-3 py-1.5 text-sm ${actif ? "border-sauge bg-sauge text-white" : "border-sauge/40 bg-white text-sauge"}`;
+const nomType = (id: string) => TYPES_LIEUX.find((t) => t.id === id)?.label ?? "Lieu";
+const nomRegime = (id: string) => REGIMES_LIEUX.find((r) => r.id === id)?.label ?? id;
+
+function Etoiles({ note }: { note: number }) {
+  return (
+    <span aria-label={`${note} sur 5`} className="text-terracotta">
+      {"★★★★★".slice(0, Math.round(note))}
+      <span className="text-brun/20">{"★★★★★".slice(Math.round(note))}</span>
+    </span>
+  );
+}
+
+export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boolean; regimesProfil: string[]; pseudo: string }) {
+  const boite = useRef<HTMLDivElement>(null);
+  const carte = useRef<maplibregl.Map | null>(null);
+  const marqueurs = useRef<maplibregl.Marker[]>([]);
+  const repere = useRef<maplibregl.Marker | null>(null);
+  const modeAjout = useRef(false);
+
+  const [lieux, setLieux] = useState<Lieu[]>([]);
+  const [etat, setEtat] = useState<"zoom" | "chargement" | "ok" | "erreur">("zoom");
+  const [choisi, setChoisi] = useState<Lieu | null>(null);
+  const [filtreRegimes, setFiltreRegimes] = useState<string[]>(() =>
+    regimesProfil.filter((r) => REGIMES_LIEUX.some((x) => x.id === r)),
+  );
+  const [filtreTypes, setFiltreTypes] = useState<string[]>([]);
+  const [specialises, setSpecialises] = useState(false);
+  const [recherche, setRecherche] = useState("");
+  const [message, setMessage] = useState("");
+  const [ajout, setAjout] = useState<{ lat: number; lon: number } | null | "attente">(null);
+  const [rafraichir, setRafraichir] = useState(0);
+
+  // --- Carte
+  useEffect(() => {
+    if (!boite.current || carte.current) return;
+    const m = new maplibregl.Map({
+      container: boite.current,
+      style: "https://tiles.openfreemap.org/styles/positron",
+      center: [2.5, 46.6],
+      zoom: 4.3,
+      attributionControl: { compact: true },
+    });
+    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    carte.current = m;
+
+    let minuteur: ReturnType<typeof setTimeout> | undefined;
+    let requete: AbortController | undefined;
+    const charger = () => {
+      clearTimeout(minuteur);
+      minuteur = setTimeout(async () => {
+        if (m.getZoom() < ZOOM_MIN) {
+          setEtat("zoom");
+          setLieux([]);
+          return;
+        }
+        const b = m.getBounds();
+        requete?.abort();
+        requete = new AbortController();
+        setEtat("chargement");
+        try {
+          const r = await fetch(`/api/lieux?bbox=${[b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map((x) => x.toFixed(3)).join(",")}`, {
+            signal: requete.signal,
+          });
+          const json = (await r.json()) as { lieux: Lieu[]; indisponible?: boolean; tropLarge?: boolean };
+          if (json.tropLarge) return setEtat("zoom");
+          setLieux(json.lieux);
+          setEtat(json.indisponible && !json.lieux.length ? "erreur" : "ok");
+        } catch (e) {
+          if ((e as Error).name !== "AbortError") setEtat("erreur");
+        }
+      }, 400);
+    };
+    m.on("moveend", charger);
+    m.on("click", (e) => {
+      if (!modeAjout.current) return;
+      const pos = { lat: e.lngLat.lat, lon: e.lngLat.lng };
+      repere.current?.remove();
+      repere.current = new maplibregl.Marker({ color: TERRACOTTA }).setLngLat([pos.lon, pos.lat]).addTo(m);
+      setAjout(pos);
+    });
+    return () => {
+      clearTimeout(minuteur);
+      m.remove();
+      carte.current = null;
+    };
+  }, []);
+
+  // Relance le chargement (après l'ajout d'un lieu ou d'un avis).
+  useEffect(() => {
+    if (rafraichir) carte.current?.fire("moveend");
+  }, [rafraichir]);
+
+  const visibles = useMemo(
+    () =>
+      lieux.filter((l) => {
+        if (filtreTypes.length && !filtreTypes.includes(l.type)) return false;
+        const regs = filtreRegimes.length ? filtreRegimes : Object.keys(l.regimes);
+        return regs.some((r) => l.regimes[r] && (!specialises || l.regimes[r] === "100"));
+      }),
+    [lieux, filtreRegimes, filtreTypes, specialises],
+  );
+
+  // --- Marqueurs
+  useEffect(() => {
+    const m = carte.current;
+    if (!m) return;
+    marqueurs.current.forEach((x) => x.remove());
+    marqueurs.current = visibles.map((l) => {
+      const cent = Object.values(l.regimes).includes("100");
+      const el = document.createElement("button");
+      el.type = "button";
+      el.setAttribute("aria-label", l.nom);
+      const taille = cent ? 22 : 16;
+      Object.assign(el.style, {
+        width: taille + "px",
+        height: taille + "px",
+        borderRadius: "50%",
+        background: cent ? BRUN : SAUGE,
+        border: "2px solid white",
+        boxShadow: l.avis?.soucis ? `0 0 0 3px ${TERRACOTTA}` : "0 1px 3px rgba(0,0,0,.35)",
+        cursor: "pointer",
+        padding: "0",
+      });
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setChoisi(l);
+      });
+      return new maplibregl.Marker({ element: el }).setLngLat([l.lon, l.lat]).addTo(m);
+    });
+  }, [visibles]);
+
+  useEffect(() => {
+    if (choisi) document.getElementById("fiche-lieu")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [choisi]);
+
+  async function chercher(e: React.FormEvent) {
+    e.preventDefault();
+    if (!recherche.trim()) return;
+    setMessage("");
+    const r = await fetch(`/api/ville?q=${encodeURIComponent(recherche)}`).then((x) => x.json());
+    if (!r.trouve) return setMessage("Je ne trouve pas ce lieu. Essaie avec le nom de la ville.");
+    const [w, s, e2, n] = r.bbox as number[];
+    if (n - s > 0.05 || e2 - w > 0.05) carte.current?.flyTo({ center: [r.lon, r.lat], zoom: 13 });
+    else carte.current?.fitBounds([[w, s], [e2, n]], { maxZoom: 16, padding: 20 });
+  }
+
+  function autourDeMoi() {
+    setMessage("");
+    if (!navigator.geolocation) return setMessage("Ton téléphone ne permet pas de te localiser.");
+    navigator.geolocation.getCurrentPosition(
+      (p) => carte.current?.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 14 }),
+      () => setMessage("Je n'ai pas accès à ta position. Tu peux chercher ta ville à la place."),
+      { enableHighAccuracy: false, timeout: 10000 },
+    );
+  }
+
+  function commencerAjout() {
+    modeAjout.current = true;
+    setChoisi(null);
+    setAjout("attente");
+    if ((carte.current?.getZoom() ?? 0) < 14) setMessage("Zoome sur la rue du lieu, puis touche la carte à son emplacement.");
+  }
+  function finirAjout() {
+    modeAjout.current = false;
+    repere.current?.remove();
+    repere.current = null;
+    setAjout(null);
+    setMessage("");
+  }
+
+  const bascule = (liste: string[], id: string) => (liste.includes(id) ? liste.filter((x) => x !== id) : [...liste, id]);
+
+  return (
+    <div className="mt-5">
+      <form onSubmit={chercher} className="flex gap-2">
+        <input
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+          placeholder="Une ville, une adresse…"
+          aria-label="Chercher une ville"
+          className="min-w-0 flex-1 rounded-2xl border border-sauge/40 bg-white px-4 py-3 text-lg"
+        />
+        <button className="rounded-2xl bg-sauge px-4 py-3 font-semibold text-white">Chercher</button>
+      </form>
+      <button type="button" onClick={autourDeMoi} className="mt-2 text-sm font-semibold text-sauge underline">
+        Autour de moi
+      </button>
+      {message && <p className="mt-2 text-sm text-terracotta">{message}</p>}
+
+      <div className="relative mt-3 overflow-hidden rounded-2xl border border-sauge/30">
+        <div ref={boite} className="h-[58vh] min-h-[320px] w-full bg-creme" />
+        {ajout === "attente" && (
+          <p className="absolute inset-x-3 top-3 rounded-xl bg-white/95 px-3 py-2 text-sm font-semibold shadow">
+            Touche la carte à l&rsquo;endroit du lieu.
+          </p>
+        )}
+        {etat !== "ok" && ajout !== "attente" && (
+          <p className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-white/95 px-3 py-2 text-sm shadow">
+            {etat === "zoom" && "Zoome sur une ville, ou cherche-la, pour voir les lieux."}
+            {etat === "chargement" && "Je cherche les lieux autour…"}
+            {etat === "erreur" && "La carte des lieux ne répond pas pour l'instant. Réessaie dans un moment."}
+          </p>
+        )}
+      </div>
+
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-brun/70">
+        <span><span className="mr-1 inline-block h-3 w-3 rounded-full align-middle" style={{ background: SAUGE }} />Propose des options</span>
+        <span><span className="mr-1 inline-block h-3 w-3 rounded-full align-middle" style={{ background: BRUN }} />100 % spécialisé</span>
+        <span><span className="mr-1 inline-block h-3 w-3 rounded-full align-middle" style={{ boxShadow: `0 0 0 2px ${TERRACOTTA}` }} />Souci signalé dans un avis</span>
+      </p>
+
+      <div className="mt-4">
+        <p className="font-semibold">Régimes</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {REGIMES_LIEUX.map((r) => (
+            <button key={r.id} type="button" className={puce(filtreRegimes.includes(r.id))} onClick={() => setFiltreRegimes((x) => bascule(x, r.id))}>
+              {r.label}
+            </button>
+          ))}
+        </div>
+        <label className="mt-3 flex items-center gap-2">
+          <input type="checkbox" checked={specialises} onChange={(e) => setSpecialises(e.target.checked)} className="h-5 w-5 accent-sauge" />
+          Seulement les lieux 100 % spécialisés
+        </label>
+        <p className="mt-3 font-semibold">Lieux</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {TYPES_LIEUX.map((t) => (
+            <button key={t.id} type="button" className={puce(filtreTypes.includes(t.id))} onClick={() => setFiltreTypes((x) => bascule(x, t.id))}>
+              {t.pluriel}
+            </button>
+          ))}
+        </div>
+        {etat === "ok" && (
+          <p className="mt-3 text-sm text-brun/70">
+            {visibles.length ? `${visibles.length} lieu${visibles.length > 1 ? "x" : ""} sur cette zone.` : "Aucun lieu avec ces filtres sur cette zone."}
+          </p>
+        )}
+      </div>
+
+      {choisi && <FicheLieu key={choisi.cle} lieu={choisi} abonne={abonne} pseudo={pseudo} fermer={() => setChoisi(null)} apres={() => setRafraichir((x) => x + 1)} />}
+
+      <div className="mt-6">
+        {ajout === null ? (
+          <Verrou actif={!abonne}>
+            <button type="button" onClick={commencerAjout} className="w-full rounded-2xl border border-sauge px-4 py-3 font-semibold text-sauge">
+              Ajouter un lieu qui manque
+            </button>
+          </Verrou>
+        ) : (
+          <FormLieu
+            position={ajout === "attente" ? null : ajout}
+            annuler={finirAjout}
+            fini={() => {
+              finirAjout();
+              setRafraichir((x) => x + 1);
+            }}
+          />
+        )}
+      </div>
+
+      <p className="mt-6 text-xs leading-relaxed text-brun/60">
+        Les lieux viennent d&rsquo;OpenStreetMap et des membres d&rsquo;Alliée. Les informations peuvent changer : vérifie toujours
+        auprès du lieu, surtout pour une allergie ou une maladie cœliaque.
+      </p>
+    </div>
+  );
+}
+
+function FicheLieu({ lieu, abonne, pseudo, fermer, apres }: { lieu: Lieu; abonne: boolean; pseudo: string; fermer: () => void; apres: () => void }) {
+  const [avis, setAvis] = useState<Avis[] | null>(null);
+  const [ecrire, setEcrire] = useState(false);
+  const recharger = () => chargerAvis(lieu.cle).then(setAvis, () => setAvis([]));
+  useEffect(() => {
+    recharger();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lieu.cle]);
+
+  const soucis = avis?.filter((a) => a.souci).length ?? 0;
+  const moyenne = avis?.length ? Math.round((avis.reduce((s, a) => s + a.note, 0) / avis.length) * 10) / 10 : 0;
+  const itineraire = `https://maps.apple.com/?daddr=${lieu.lat},${lieu.lon}`;
+
+  return (
+    <section id="fiche-lieu" className="mt-5 scroll-mt-4 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm text-brun/60">{nomType(lieu.type)}</p>
+          <h2 className="font-titre text-xl font-semibold">{lieu.nom}</h2>
+        </div>
+        <button type="button" onClick={fermer} aria-label="Fermer" className="rounded-full px-2 text-2xl leading-none text-brun/50">
+          ×
+        </button>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {Object.entries(lieu.regimes).map(([r, n]) => (
+          <span key={r} className={`rounded-full px-3 py-1 text-sm ${n === "100" ? "bg-brun text-white" : "bg-sauge/10 text-sauge"}`}>
+            {nomRegime(r)} : {n === "100" ? "100 %" : "options"}
+          </span>
+        ))}
+      </div>
+      {lieu.adresse && <p className="mt-3">{lieu.adresse}</p>}
+      {lieu.horaires && <p className="mt-1 text-sm text-brun/70">Horaires : {lieu.horaires}</p>}
+      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-semibold">
+        <a href={itineraire} target="_blank" rel="noreferrer" className="text-sauge underline">Itinéraire</a>
+        {lieu.site && <a href={lieu.site.startsWith("http") ? lieu.site : "https://" + lieu.site} target="_blank" rel="noreferrer" className="text-sauge underline">Site</a>}
+        {lieu.tel && <a href={`tel:${lieu.tel.replace(/\s/g, "")}`} className="text-sauge underline">Appeler</a>}
+      </p>
+
+      <h3 className="mt-5 font-semibold">Avis des membres</h3>
+      {avis === null && <p className="mt-1 text-sm text-brun/60">Chargement…</p>}
+      {avis?.length === 0 && <p className="mt-1 text-sm text-brun/70">Pas encore d&rsquo;avis. Sois la première à partager ton expérience.</p>}
+      {!!avis?.length && (
+        <p className="mt-1">
+          <Etoiles note={moyenne} /> <span className="text-sm text-brun/70">{moyenne.toString().replace(".", ",")} sur 5, {avis.length} avis</span>
+        </p>
+      )}
+      {soucis > 0 && (
+        <p className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed">
+          <strong>Attention :</strong> {soucis === 1 ? "1 membre signale" : `${soucis} membres signalent`} un souci avec son régime ici
+          (contamination croisée ou erreur). Lis les avis et précise bien tes besoins en commandant.
+        </p>
+      )}
+      <ul className="mt-3 space-y-3">
+        {avis?.map((a) => (
+          <li key={a.id} className="rounded-xl bg-creme px-4 py-3">
+            <p className="flex flex-wrap items-center gap-x-2">
+              <strong>{a.pseudo}</strong> <Etoiles note={a.note} /> <span className="text-xs text-brun/60">{a.date}</span>
+            </p>
+            {!!a.regimes.length && <p className="text-xs text-brun/60">Testé en : {a.regimes.map(nomRegime).join(", ")}</p>}
+            {a.souci && <p className="mt-1 text-sm font-semibold text-terracotta">A eu un souci avec son régime</p>}
+            <p className="mt-1 whitespace-pre-line leading-relaxed">{a.texte}</p>
+            {a.mien && (
+              <button type="button" onClick={() => supprimerAvis(a.id).then(() => (recharger(), apres()))} className="mt-1 text-xs text-brun/60 underline">
+                Supprimer mon avis
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {ecrire ? (
+        <FormAvis lieu={lieu} pseudo={pseudo} fini={() => (setEcrire(false), recharger(), apres())} annuler={() => setEcrire(false)} />
+      ) : (
+        <Verrou actif={!abonne}>
+          <button type="button" onClick={() => setEcrire(true)} className="mt-4 w-full rounded-2xl bg-sauge px-4 py-3 font-semibold text-white">
+            {avis?.some((a) => a.mien) ? "Modifier mon avis" : "Laisser un avis"}
+          </button>
+        </Verrou>
+      )}
+    </section>
+  );
+}
+
+function FormAvis({ lieu, pseudo, fini, annuler }: { lieu: Lieu; pseudo: string; fini: () => void; annuler: () => void }) {
+  const [note, setNote] = useState(0);
+  const [res, action, enCours] = useActionState(envoyerAvis, null);
+  useEffect(() => {
+    if (res?.ok) fini();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [res]);
+
+  return (
+    <form action={action} className="mt-4 space-y-4 border-t border-sauge/20 pt-4">
+      <input type="hidden" name="lieu" value={lieu.cle} />
+      <input type="hidden" name="lieu_nom" value={lieu.nom} />
+      <input type="hidden" name="note" value={note} />
+      {!pseudo && (
+        <label className="block">
+          <span className="font-semibold">Ton pseudo</span>
+          <span className="block text-sm text-brun/60">C&rsquo;est le nom que les autres membres verront.</span>
+          <input name="pseudo" maxLength={30} required className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
+        </label>
+      )}
+      <div>
+        <p className="font-semibold">Ta note</p>
+        <div className="mt-1 flex gap-1">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} type="button" aria-label={`${n} étoile${n > 1 ? "s" : ""}`} onClick={() => setNote(n)} className={`text-3xl ${n <= note ? "text-terracotta" : "text-brun/20"}`}>
+              ★
+            </button>
+          ))}
+        </div>
+      </div>
+      <fieldset>
+        <legend className="font-semibold">Tu y as mangé en</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {REGIMES_LIEUX.map((r) => (
+            <label key={r.id} className="flex items-center gap-2 rounded-full border border-sauge/40 bg-white px-3 py-1.5 text-sm has-[:checked]:border-sauge has-[:checked]:bg-sauge has-[:checked]:text-white">
+              <input type="checkbox" name="regimes" value={r.id} className="sr-only" />
+              {r.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="font-semibold">Côté régime, tout s&rsquo;est bien passé ?</legend>
+        <label className="mt-2 flex items-center gap-2">
+          <input type="radio" name="souci" value="non" defaultChecked className="h-5 w-5 accent-sauge" /> Oui, aucun souci
+        </label>
+        <label className="mt-1 flex items-center gap-2">
+          <input type="radio" name="souci" value="oui" className="h-5 w-5 accent-sauge" /> Non, j&rsquo;ai eu un souci (contamination croisée, erreur…)
+        </label>
+      </fieldset>
+      <label className="block">
+        <span className="font-semibold">Ton expérience</span>
+        <span className="block text-sm text-brun/60">Accueil, service, ambiance, ce que tu as mangé, ce qu&rsquo;il faut savoir avant d&rsquo;y aller.</span>
+        <textarea name="texte" rows={5} maxLength={1000} required className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
+      </label>
+      {res && !res.ok && <p className="text-sm text-terracotta">{res.message}</p>}
+      <div className="flex gap-3">
+        <button disabled={enCours} className="flex-1 rounded-2xl bg-sauge px-4 py-3 font-semibold text-white disabled:opacity-50">
+          {enCours ? "Envoi…" : "Publier mon avis"}
+        </button>
+        <button type="button" onClick={annuler} className="rounded-2xl px-4 py-3 font-semibold text-brun/70">
+          Annuler
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function FormLieu({ position, annuler, fini }: { position: { lat: number; lon: number } | null; annuler: () => void; fini: () => void }) {
+  const [res, action, enCours] = useActionState(ajouterLieu, null);
+  useEffect(() => {
+    if (res?.ok) fini();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [res]);
+
+  return (
+    <form action={action} className="space-y-4 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
+      <h2 className="font-titre text-xl font-semibold">Ajouter un lieu</h2>
+      <p className={`text-sm ${position ? "text-sauge" : "text-terracotta"}`}>
+        {position ? "Emplacement choisi. Tu peux toucher la carte pour le déplacer." : "Touche d'abord la carte à l'endroit du lieu."}
+      </p>
+      <input type="hidden" name="lat" value={position?.lat ?? ""} />
+      <input type="hidden" name="lon" value={position?.lon ?? ""} />
+      <label className="block">
+        <span className="font-semibold">Nom du lieu</span>
+        <input name="nom" maxLength={80} required className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
+      </label>
+      <label className="block">
+        <span className="font-semibold">Type</span>
+        <select name="type" required defaultValue="" className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3">
+          <option value="" disabled>Choisir…</option>
+          {TYPES_LIEUX.map((t) => (
+            <option key={t.id} value={t.id}>{t.label}</option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        <span className="font-semibold">Adresse (facultatif)</span>
+        <input name="adresse" maxLength={140} className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
+      </label>
+      <fieldset>
+        <legend className="font-semibold">Ce que le lieu propose</legend>
+        <div className="mt-2 space-y-2">
+          {REGIMES_LIEUX.map((r) => (
+            <label key={r.id} className="flex items-center justify-between gap-3">
+              <span>{r.label}</span>
+              <select name={"r-" + r.id} defaultValue="" className="rounded-xl border border-sauge/40 bg-white px-3 py-2 text-sm">
+                <option value="">Non</option>
+                <option value="option">Des options</option>
+                <option value="100">100 % spécialisé</option>
+              </select>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {res && !res.ok && <p className="text-sm text-terracotta">{res.message}</p>}
+      <div className="flex gap-3">
+        <button disabled={enCours || !position} className="flex-1 rounded-2xl bg-sauge px-4 py-3 font-semibold text-white disabled:opacity-50">
+          {enCours ? "Ajout…" : "Ajouter à la carte"}
+        </button>
+        <button type="button" onClick={annuler} className="rounded-2xl px-4 py-3 font-semibold text-brun/70">
+          Annuler
+        </button>
+      </div>
+    </form>
+  );
+}

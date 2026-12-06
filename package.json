@@ -2,10 +2,15 @@
   "name": "mon-quotidien-hashimoto",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
   "dependencies": {
     "@supabase/ssr": "latest",
     "@supabase/supabase-js": "latest",
+    "maplibre-gl": "^5.24.1",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
