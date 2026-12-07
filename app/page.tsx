@@ -1,3 +1,4 @@
+import Intro from "./Intro";
 const maladies = [
   "Hashimoto",
   "Basedow",
@@ -35,6 +36,8 @@ const bienfaits = [
 
 export default function Accueil() {
   return (
+    <>
+    <Intro />
     <main className="mx-auto max-w-xl px-6 pb-16 pt-12">
       <p className="font-titre text-xl font-semibold text-sauge">Alliée</p>
       <h1 className="mt-3 font-titre text-4xl font-bold leading-tight">
@@ -86,5 +89,6 @@ export default function Accueil() {
         Alliée accompagne, elle ne soigne pas. Ce contenu ne remplace pas le suivi de ton médecin ni ton traitement.
       </footer>
     </main>
+    </>
   );
 }
