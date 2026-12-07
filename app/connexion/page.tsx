@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { connecterMotDePasse, demanderConnexion, verifierCode, type Etat } from "./actions";
+import { rangerClavier } from "../Chargement";
 
 const depart: Etat = { etape: "email", email: "", message: "" };
 
@@ -31,6 +32,7 @@ export default function Connexion() {
       } catch {}
       if (/.+@.+\..+/.test(mail) && ((avant === 0 && mdp.length >= 6) || (rempliAuto && mdp.length > 0))) {
         dejaEnvoye.current = true;
+        rangerClavier();
         f.requestSubmit();
       }
       avant = mdp.length;

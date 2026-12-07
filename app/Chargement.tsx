@@ -12,6 +12,17 @@ const DUREE_A = 1.0;
 const DUREE_COEUR = 1.6;
 const DUREE_MIN = (DUREE_A + DUREE_COEUR) * 1000 + 300;
 
+// Sur iPhone, un simple blur() ne suffit pas toujours à baisser le clavier quand rien n'a été touché :
+// on passe un instant les champs en lecture seule, ce qui force Safari à le ranger.
+export function rangerClavier() {
+  const champs = Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea"));
+  const dejaLectureSeule = champs.map((c) => c.readOnly);
+  champs.forEach((c) => (c.readOnly = true));
+  (document.activeElement as HTMLElement | null)?.blur?.();
+  champs.forEach((c) => c.blur());
+  window.setTimeout(() => champs.forEach((c, i) => (c.readOnly = dejaLectureSeule[i])), 300);
+}
+
 export default function Chargement() {
   const [visible, setVisible] = useState(false);
   const enCours = useRef(0);
@@ -33,7 +44,7 @@ export default function Chargement() {
   const montrer = () => {
     enCours.current++;
     // Le clavier se range dès que le chargement commence (ex. connexion lancée par le remplissage automatique de Safari).
-    (document.activeElement as HTMLElement | null)?.blur?.();
+    rangerClavier();
     if (fermeture.current !== null) { clearTimeout(fermeture.current); fermeture.current = null; }
     setVisible((v) => {
       if (!v) debutVoile.current = performance.now();
