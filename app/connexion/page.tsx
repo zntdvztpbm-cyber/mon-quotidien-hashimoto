@@ -23,7 +23,13 @@ export default function Connexion() {
       if (!f || dejaEnvoye.current) return;
       const mdp = (f.elements.namedItem("motdepasse") as HTMLInputElement | null)?.value ?? "";
       const mail = (f.elements.namedItem("email") as HTMLInputElement | null)?.value ?? "";
-      if (avant === 0 && mdp.length >= 6 && /.+@.+\..+/.test(mail)) {
+      const champMdp = f.elements.namedItem("motdepasse") as HTMLInputElement | null;
+      // Safari marque les champs remplis par Face ID ou le trousseau (fond jaune) : on s'en sert aussi pour les repérer.
+      let rempliAuto = false;
+      try {
+        rempliAuto = !!champMdp && (champMdp.matches(":-webkit-autofill") || champMdp.matches(":autofill"));
+      } catch {}
+      if (/.+@.+\..+/.test(mail) && ((avant === 0 && mdp.length >= 6) || (rempliAuto && mdp.length > 0))) {
         dejaEnvoye.current = true;
         f.requestSubmit();
       }
