@@ -12,12 +12,14 @@ export default async function ListeRecettes({
   ici,
   garder,
   regime,
+  entete,
 }: {
   titre: string;
   retour: { href: string; label: string };
   ici: string;
   garder: (r: Recette) => boolean;
   regime?: string;
+  entete?: React.ReactNode;
 }) {
   const { membre, abonne, pathologies } = await lecteur();
   const { profil, total, facteur } = await chargerBesoins(membre, pathologies);
@@ -31,6 +33,7 @@ export default async function ListeRecettes({
       {!abonne && <Bandeau />}
       <Retour href={retour.href} label={retour.label} />
       <h1 className="mt-2 font-titre text-3xl font-bold leading-tight">{titre}</h1>
+      {entete}
 
       {proposes.length > 0 && (
         <>
@@ -42,7 +45,7 @@ export default async function ListeRecettes({
               return (
                 <a
                   key={x.id}
-                  href={`${ici}?regime=${suivant.length ? suivant.join(",") : "aucun"}`}
+                  href={`${ici}${ici.includes("?") ? "&" : "?"}regime=${suivant.length ? suivant.join(",") : "aucun"}`}
                   aria-pressed={actif}
                   className={`rounded-full border border-sauge px-4 py-2 ${actif ? "bg-sauge text-white" : "text-sauge"}`}
                 >

@@ -2,11 +2,13 @@
 export type Regime = "sans-lactose" | "sans-gluten" | "sans-fodmap" | "vegetarien" | "vegan" | "paleo" | "anti-inflammatoire" | "aucun";
 
 // rubrique / sous : où la recette est rangée (voir app/recettes/rubriques.ts).
-export type Recette = { titre: string; rubrique: string; sous: string; detail?: string; tags: Regime[]; ingredients: string[]; astuce: string };
+// phases : phases du cycle où la recette est mise en avant (menstruelle : fer + vitamine C ; lutéale : calcium, zinc, vitamine B6).
+export type Recette = { titre: string; rubrique: string; sous: string; detail?: string; phases?: string[]; tags: Regime[]; ingredients: string[]; astuce: string };
 
 export const recettes: Recette[] = [
   {
     titre: "Bowl saumon, patate douce, épinards",
+    phases: ["menstruelle", "luteale"],
     rubrique: "repas",
     sous: "cuisine-du-monde",
     detail: "americaine",
@@ -16,6 +18,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Porridge de sarrasin, banane, noix",
+    phases: ["menstruelle"],
     rubrique: "petits-dejeuners",
     sous: "sucres",
     tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten", "sans-fodmap"],
@@ -24,6 +27,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Curry de lentilles corail et lait de coco",
+    phases: ["menstruelle"],
     rubrique: "repas",
     sous: "cuisine-du-monde",
     detail: "asiatique",
@@ -33,6 +37,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Omelette courgette et chèvre, yaourt en dessert",
+    phases: ["luteale"],
     rubrique: "petits-dejeuners",
     sous: "sales",
     tags: ["vegetarien", "sans-gluten"],
@@ -41,6 +46,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Poulet rôti, quinoa, brocoli",
+    phases: ["menstruelle"],
     rubrique: "repas",
     sous: "de-saison",
     tags: ["sans-gluten", "sans-lactose"],

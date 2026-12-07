@@ -5,6 +5,9 @@ import type { SituationId } from "../compatibilite/avis";
 import { recettesPour } from "../app/donnees";
 import { RUBRIQUES } from "./rubriques";
 import Tuiles from "./Tuiles";
+import CycleRecettes from "./Cycle";
+import { phaseDuJour } from "./phases";
+import { clientAdmin } from "@/lib/supabase";
 import Verrou, { Bandeau } from "../Verrou";
 import Frigo from "./Frigo";
 
@@ -19,6 +22,26 @@ export default async function Recettes() {
   const disponibles = TOUTES.filter((id) => pathologies.includes(id));
 
   const enregistres = (profil.regimes ?? []).filter((r) => r !== "aucun");
+
+  // « Selon ton cycle » : masqué pour les hommes ; la phase du moment vient des règles notées dans le journal.
+  const montrerCycle = (profil as { sexe?: string | null }).sexe !== "homme";
+  let actuelle = null;
+  if (montrerCycle && membre) {
+    const base = clientAdmin();
+    const [{ data: regles }, { data: ab }] = await Promise.all([
+      base.from("cycle").select("jour").eq("email", membre).eq("regles", true).order("jour", { ascending: false }).limit(15),
+      base.from("abonnes").select("duree_cycle").eq("email", membre).maybeSingle(),
+    ]);
+    // Premier jour des dernières règles : on remonte tant que les jours se suivent.
+    const jours = (regles ?? []).map((r) => r.jour as string);
+    let debut = jours[0] ?? null;
+    for (let i = 1; i < jours.length; i++) {
+      const ecart = (new Date(jours[i - 1]).getTime() - new Date(jours[i]).getTime()) / 86400000;
+      if (ecart > 1.5) break;
+      debut = jours[i];
+    }
+    actuelle = phaseDuJour(debut, Number(ab?.duree_cycle) || 28);
+  }
   // Recettes compatibles avec la situation et les régimes enregistrés (nombre affiché sous chaque rubrique).
   const toutes = recettesPour(enregistres.length ? enregistres : ["aucun"], pathologies);
 
@@ -41,6 +64,8 @@ export default async function Recettes() {
         </Verrou>
       </section>
 
+
+      {montrerCycle && <CycleRecettes actuelle={actuelle} />}
 
       <section className="mt-10">
         <h2 className="font-titre text-xl font-semibold text-sauge">Mes recettes</h2>
