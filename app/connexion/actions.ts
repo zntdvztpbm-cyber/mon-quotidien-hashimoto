@@ -57,7 +57,8 @@ export async function verifierCode(_avant: string, donnees: FormData): Promise<s
 
 // Petit repère lisible par l'appli (textes des fenêtres « accès complet ») : abonnée ou accès gratuit.
 async function memoriserStatut(email: string) {
-  const { data } = await clientAdmin().from("abonnes").select("statut, sexe").eq("email", email).maybeSingle();
+  const { data } = await clientAdmin().from("abonnes").select("statut, sexe, suivre_position").eq("email", email).maybeSingle();
+  (await cookies()).set("alliee_suivi", data?.statut === "actif" && data?.suivre_position ? "1" : "0", { path: "/", maxAge: 31536000, sameSite: "lax" });
   (await cookies()).set("alliee_sexe", data?.sexe === "homme" ? "homme" : data?.sexe === "femme" ? "femme" : "inconnu", { path: "/", maxAge: 31536000, sameSite: "lax" });
   (await cookies()).set("alliee_membre", data?.statut === "actif" ? "actif" : "gratuit", { path: "/", maxAge: 31536000, sameSite: "lax" });
 }

@@ -5,6 +5,7 @@ import BarreMenu from "./BarreMenu";
 import NouveauJour from "./NouveauJour";
 import Genre from "./Genre";
 import Chargement from "./Chargement";
+import SuiviPosition from "./SuiviPosition";
 import { Suspense } from "react";
 
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", weight: ["600", "700"] });
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BarreMenu />
         <NouveauJour />
         <Genre />
+        <SuiviPosition />
         <Suspense fallback={null}>
           <Chargement />
         </Suspense>

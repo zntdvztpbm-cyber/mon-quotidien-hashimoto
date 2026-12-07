@@ -5,6 +5,7 @@ import { NIVEAUX } from "@/lib/besoins";
 import { regimes, phasesHashimoto, maladiesChoix, gGenes, besoins } from "../app/donnees";
 import { changerMotDePasse, enregistrerInfos, enregistrerMesures, enregistrerSituation, enregistrerVisibilite } from "./actions";
 import PhotoProfil from "./PhotoProfil";
+import CaseSuivi from "./CaseSuivi";
 
 export const metadata = { title: "Mon profil – Alliée" };
 
@@ -37,7 +38,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
 
   const { data } = await clientAdmin()
     .from("abonnes")
-    .select("pathologies, sexe, taille_cm, poids_kg, nap, regimes, phase_thyroide, pseudo, photo, prenom, date_naissance, genes, besoins, visible, ville, montrer_maladies, montrer_regimes")
+    .select("pathologies, sexe, taille_cm, poids_kg, nap, regimes, phase_thyroide, pseudo, photo, prenom, date_naissance, genes, besoins, visible, ville, montrer_maladies, montrer_regimes, suivre_position")
     .eq("email", email)
     .maybeSingle();
   const p = data ?? null;
@@ -80,6 +81,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
                 <span className="block text-base text-brun/70">Tu peux le désactiver à tout moment.</span>
               </span>
             </label>
+            <CaseSuivi actif={!!p?.suivre_position} />
             <label className="block text-lg font-semibold">
               Ma ville
               <input name="ville" autoComplete="address-level2" maxLength={80} defaultValue={(p?.ville as string | null) ?? ""} placeholder="Ex. : Montpellier" className={champ} />

@@ -109,6 +109,38 @@ async function trouverVille(saisie: string): Promise<{ nom: string; lat: number;
   }
 }
 
+// Ville à partir d'une position (latitude, longitude) : seule la ville est gardée, jamais la position exacte.
+async function villeDePosition(lat: number, lon: number): Promise<{ nom: string; lat: number; lon: number } | null> {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&addressdetails=1&accept-language=fr&lat=${lat}&lon=${lon}`, {
+      headers: { "User-Agent": "Alliee/1.0 (application de nutrition)" },
+      signal: AbortSignal.timeout(8000),
+    });
+    const j = (await r.json()) as { address?: Record<string, string> };
+    const a = j.address ?? {};
+    const nom = a.city || a.town || a.village || a.municipality;
+    if (!nom) return null;
+    // Le centre de la ville, pas la position de la personne.
+    return (await trouverVille(`${nom}${a.postcode ? " " + a.postcode : ""}${a.country ? ", " + a.country : ""}`)) ?? (await trouverVille(nom));
+  } catch {
+    return null;
+  }
+}
+
+// Appelée à l'ouverture de l'appli quand « Suivre ma position » est activé : met à jour la ville si elle a changé.
+export async function majVillePosition(lat: number, lon: number): Promise<string | null> {
+  const { email, statut } = await membreConnecte();
+  if (statut !== "actif") return null;
+  const admin = clientAdmin();
+  const { data } = await admin.from("abonnes").select("suivre_position, ville").eq("email", email).maybeSingle();
+  if (!data?.suivre_position) return null;
+  const v = await villeDePosition(lat, lon);
+  if (!v) return null;
+  if (v.nom !== data.ville) await admin.from("abonnes").update({ ville: v.nom, ville_lat: v.lat, ville_lon: v.lon }).eq("email", email);
+  return v.nom;
+}
+
 // Visibilité sur la Map (accès complet) : ville, et ce que la personne accepte de montrer.
 export async function enregistrerVisibilite(donnees: FormData) {
   const { email, statut } = await membreConnecte();
@@ -119,11 +151,18 @@ export async function enregistrerVisibilite(donnees: FormData) {
     visible,
     montrer_maladies: donnees.get("maladies") === "oui",
     montrer_regimes: donnees.get("regimes") === "oui",
+    suivre_position: donnees.get("suivre") === "oui",
   };
-  if (saisie) {
+  // Position du téléphone au moment de l'enregistrement : elle a priorité sur la ville tapée.
+  if (maj.suivre_position) {
+    const v = await villeDePosition(Number(donnees.get("lat")), Number(donnees.get("lon")));
+    if (v) Object.assign(maj, { ville: v.nom, ville_lat: v.lat, ville_lon: v.lon });
+  }
+  (await cookies()).set("alliee_suivi", maj.suivre_position ? "1" : "0", { path: "/", maxAge: 31536000, sameSite: "lax" });
+  if (saisie && !maj.ville) {
     const v = await trouverVille(saisie);
     if (!v) redirect("/profil?section=visibilite&erreur=ville");
     Object.assign(maj, { ville: v.nom, ville_lat: v.lat, ville_lon: v.lon });
-  } else if (visible) redirect("/profil?section=visibilite&erreur=ville");
+  } else if (visible && !maj.ville && !saisie) redirect("/profil?section=visibilite&erreur=ville");
   await enregistrer(email, "visibilite", maj);
 }
