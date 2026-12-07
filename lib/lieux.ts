@@ -51,6 +51,16 @@ export function nettoyerInstagram(v?: string) {
   return m ? m[1] : undefined;
 }
 
+// Ce qui est vegan est forcément végétarien et sans lactose (aucun produit animal) :
+// un lieu 100 % vegan compte aussi comme 100 % végétarien et 100 % sans lactose, une option vegan comme une option.
+export function deduireRegimes(r: Partial<Record<string, Niveau>>): Partial<Record<string, Niveau>> {
+  const v = r["vegan"];
+  if (!v) return r;
+  const sortie = { ...r };
+  for (const id of ["vegetarien", "sans-lactose"]) if (!sortie[id] || (sortie[id] !== "100" && v === "100")) sortie[id] = v;
+  return sortie;
+}
+
 export const REGIMES_LIEUX: { id: string; label: string; osm?: string }[] = [
   { id: "sans-gluten", label: "Sans gluten", osm: "gluten_free" },
   { id: "sans-lactose", label: "Sans lactose", osm: "lactose_free" },
@@ -130,7 +140,7 @@ export function requeteOverpass(s: number, w: number, n: number, e: number) {
 export type Resume = { lat: number; lon: number; c: Record<string, number> };
 
 export const cleCombo = (l: Pick<Lieu, "type" | "regimes">) =>
-  `${l.type}|${Object.entries(l.regimes)
+  `${l.type}|${Object.entries(deduireRegimes(l.regimes))
     .map(([r, n]) => (n === "100" ? r + "!" : r))
     .sort()
     .join(",")}`;

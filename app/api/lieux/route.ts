@@ -1,6 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { clientAdmin } from "@/lib/supabase";
-import { depuisOsm, requeteOverpass, resumer, type Lieu, type Resume } from "@/lib/lieux";
+import { deduireRegimes, depuisOsm, requeteOverpass, resumer, type Lieu, type Resume } from "@/lib/lieux";
 
 export const maxDuration = 40;
 
@@ -185,6 +185,7 @@ export async function GET(req: Request) {
     if (l.lat < s || l.lat > n || l.lon < w || l.lon > e) return false;
     const ajout = ajouts.get(l.cle);
     if (ajout) l.regimes = { ...l.regimes, ...ajout };
+    l.regimes = deduireRegimes(l.regimes);
     return !voulus.length || voulus.some((r) => l.regimes[r]);
   });
 
@@ -218,7 +219,7 @@ export async function GET(req: Request) {
       if (info?.instagram) l.instagram = info.instagram;
       if (info?.cuisine && !l.cuisine?.length) l.cuisine = [info.cuisine];
       // Régimes signalés par les membres (ex. pâtisseries sans gluten) : ils complètent OpenStreetMap.
-      if (info?.regimes) l.regimes = { ...l.regimes, ...info.regimes };
+      if (info?.regimes) l.regimes = deduireRegimes({ ...l.regimes, ...info.regimes });
       if (info?.precision) l.precision = info.precision;
     }
   }
