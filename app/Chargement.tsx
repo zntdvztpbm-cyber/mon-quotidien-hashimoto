@@ -23,6 +23,12 @@ export default function Chargement() {
   const rideau = useRef<SVGRectElement>(null);
   const chemin = usePathname();
   const params = useSearchParams();
+  // Adresse affichée : quand une action redirige, le voile attend que la nouvelle page soit vraiment affichée.
+  const adresse = `${chemin}?${params?.toString() ?? ""}`;
+  const adresseRef = useRef(adresse);
+  adresseRef.current = adresse;
+  const attenteDepuis = useRef<string | null>(null);
+  const secours = useRef<number | null>(null);
 
   const montrer = () => {
     enCours.current++;
@@ -35,6 +41,11 @@ export default function Chargement() {
   // Le voile part quand tout est fini, mais jamais avant la fin du tracé du cœur.
   const fermerQuandPossible = () => {
     if (enCours.current > 0) return;
+    if (attenteDepuis.current !== null) {
+      if (attenteDepuis.current === adresseRef.current) return;
+      attenteDepuis.current = null;
+      if (secours.current !== null) { clearTimeout(secours.current); secours.current = null; }
+    }
     const reste = Math.max(0, debutVoile.current + DUREE_MIN - performance.now());
     if (fermeture.current !== null) clearTimeout(fermeture.current);
     fermeture.current = window.setTimeout(() => { fermeture.current = null; if (enCours.current === 0) setVisible(false); }, reste);
@@ -55,7 +66,14 @@ export default function Chargement() {
       arme.current = 0;
       montrer();
       try {
-        return await original(...args);
+        const reponse = await original(...args);
+        // Redirection vers une autre page (connexion, déconnexion, enregistrement) : le voile reste jusqu'à son affichage.
+        if (reponse.headers.get("x-action-redirect")) {
+          attenteDepuis.current = adresseRef.current;
+          if (secours.current !== null) clearTimeout(secours.current);
+          secours.current = window.setTimeout(() => { attenteDepuis.current = null; secours.current = null; fermerQuandPossible(); }, 10000);
+        }
+        return reponse;
       } finally {
         enCours.current = Math.max(0, enCours.current - 1);
         fermerQuandPossible();
@@ -77,6 +95,12 @@ export default function Chargement() {
       window.fetch = original;
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Les pages qui ont leur propre animation (l'accueil) attendent que le voile soit parti pour la commencer.
+  useEffect(() => {
+    const w = window as unknown as { __allieeVoile?: boolean };
+    w.__allieeVoile = visible;
+    if (!visible) window.dispatchEvent(new Event("alliee:voile-parti"));
+  }, [visible]);
   // Animation : le A se colore de gauche à droite (1,2 s), puis le cœur se trace en boucle.
   useEffect(() => {
     if (!visible || !modele.current) return;
@@ -123,7 +147,7 @@ export default function Chargement() {
       aria-hidden={!visible}
       role={visible ? "status" : undefined}
       aria-label={visible ? "Chargement" : undefined}
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-white/85 transition-opacity duration-200 ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-creme ${visible ? "" : "pointer-events-none invisible"}`}
     >
       <style>{`.chargement-a{fill:none;stroke:#4f6b57;stroke-width:1.2;stroke-dasharray:500;stroke-dashoffset:500}.chargement-on .chargement-a{animation:chargement-trace 1s linear forwards}@keyframes chargement-trace{to{stroke-dashoffset:0}}`}</style>
       <svg viewBox="0 0 140 140" width="180" height="180" className={visible ? "chargement-on" : ""} style={{ overflow: "visible" }} aria-hidden="true">

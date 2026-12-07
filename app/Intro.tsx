@@ -161,7 +161,12 @@ export default function Intro() {
       zone.appendChild(mesure);
     }
 
-    (document.fonts?.ready ?? Promise.resolve()).then(() => {
+    // Après une déconnexion, l'écran de chargement (le A et le cœur) se termine d'abord ; l'animation commence ensuite.
+    const voile = () =>
+      (window as unknown as { __allieeVoile?: boolean }).__allieeVoile
+        ? new Promise<void>((ok) => window.addEventListener("alliee:voile-parti", () => ok(), { once: true }))
+        : Promise.resolve();
+    Promise.all([document.fonts?.ready ?? Promise.resolve(), voile()]).then(() => {
       dessiner(MALADIES[0], 0);
       setEtape(1);
       const debut = performance.now();
