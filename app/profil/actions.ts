@@ -90,3 +90,40 @@ export async function changerMotDePasse(donnees: FormData) {
   revalidatePath("/", "layout");
   redirect("/compte?enregistre=1");
 }
+
+// Ville d'une saisie libre (« montpellier », « 34000 ») : nom officiel et centre de la ville, jamais une adresse.
+async function trouverVille(saisie: string): Promise<{ nom: string; lat: number; lon: number } | null> {
+  try {
+    const r = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&featuretype=settlement&accept-language=fr&q=${encodeURIComponent(saisie)}`,
+      { headers: { "User-Agent": "Alliee/1.0 (application de nutrition)" }, signal: AbortSignal.timeout(8000) },
+    );
+    const [p] = (await r.json()) as { lat: string; lon: string; name?: string; address?: Record<string, string> }[];
+    if (!p) return null;
+    const a = p.address ?? {};
+    const nom = a.city || a.town || a.village || a.municipality || p.name;
+    if (!nom) return null;
+    return { nom, lat: Math.round(Number(p.lat) * 100) / 100, lon: Math.round(Number(p.lon) * 100) / 100 };
+  } catch {
+    return null;
+  }
+}
+
+// Visibilité sur la Map (accès complet) : ville, et ce que la personne accepte de montrer.
+export async function enregistrerVisibilite(donnees: FormData) {
+  const { email, statut } = await membreConnecte();
+  if (statut !== "actif") redirect("/plan");
+  const visible = donnees.get("visible") === "oui";
+  const saisie = String(donnees.get("ville") ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+  const maj: Record<string, unknown> = {
+    visible,
+    montrer_maladies: donnees.get("maladies") === "oui",
+    montrer_regimes: donnees.get("regimes") === "oui",
+  };
+  if (saisie) {
+    const v = await trouverVille(saisie);
+    if (!v) redirect("/profil?section=visibilite&erreur=ville");
+    Object.assign(maj, { ville: v.nom, ville_lat: v.lat, ville_lon: v.lon });
+  } else if (visible) redirect("/profil?section=visibilite&erreur=ville");
+  await enregistrer(email, "visibilite", maj);
+}

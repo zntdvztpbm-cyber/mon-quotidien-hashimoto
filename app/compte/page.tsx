@@ -81,6 +81,16 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
             <span>Mes mesures et mon activité</span>
             <Fleche />
           </Link>
+          <Link prefetch={true} href="/profil?section=visibilite" className={ligne}>
+            <span>Ma visibilité sur la Map</span>
+            <Fleche />
+          </Link>
+          {statut === "actif" && (
+            <Link prefetch={true} href="/messages" className={ligne}>
+              <span>Mes messages</span>
+              <Fleche />
+            </Link>
+          )}
         </div>
       </section>
 

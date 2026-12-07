@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Verrou, { FenetreAcces } from "../Verrou";
+import CoucheMembres from "./CoucheMembres";
 import { CUISINES_CHOIX, REGIMES_LIEUX, TYPES_LIEUX, compter, correspondType, type Lieu } from "@/lib/lieux";
 import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, signalerRegime, supprimerLieu, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
@@ -74,6 +75,7 @@ function Etoiles({ note }: { note: number }) {
 export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boolean; regimesProfil: string[]; pseudo: string }) {
   // Sans abonnement : les bulles et les lieux restent visibles, mais les toucher ouvre la fenêtre d'accès complet.
   const [payer, setPayer] = useState(false);
+  const [voirMembres, setVoirMembres] = useState(false);
   const libre = useRef(abonne);
   libre.current = abonne;
   const boite = useRef<HTMLDivElement>(null);
@@ -442,6 +444,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
     setMessage("");
   }
 
+  const ouvrirPaiement = useCallback(() => setPayer(true), []);
   const bascule = (liste: string[], id: string) => (liste.includes(id) ? liste.filter((x) => x !== id) : [...liste, id]);
 
   return (
@@ -461,14 +464,24 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       </button>
       {message && <p className="mt-2 text-sm text-terracotta">{message}</p>}
 
-      <div className="relative mt-3 overflow-hidden rounded-2xl border border-sauge/30">
+      <div role="group" aria-label="Afficher sur la carte" className="mt-3 grid grid-cols-2 rounded-full border border-sauge/40 bg-white p-1">
+        <button type="button" aria-pressed={!voirMembres} onClick={() => setVoirMembres(false)} className={`rounded-full py-2 font-semibold ${!voirMembres ? "bg-sauge text-white" : "text-sauge"}`}>
+          Les lieux
+        </button>
+        <button type="button" aria-pressed={voirMembres} onClick={() => setVoirMembres(true)} className={`rounded-full py-2 font-semibold ${voirMembres ? "bg-terracotta text-white" : "text-sauge"}`}>
+          Voir les membres
+        </button>
+      </div>
+
+      <div className={`relative mt-3 overflow-hidden rounded-2xl border border-sauge/30 ${voirMembres ? "membres-actifs" : ""}`}>
         <div ref={boite} className="h-[58vh] min-h-[320px] w-full bg-creme" />
         {ajout === "attente" && (
           <p className="absolute inset-x-3 top-3 rounded-xl bg-white/95 px-3 py-2 text-sm font-semibold shadow">
             Touche la carte à l&rsquo;endroit du lieu.
           </p>
         )}
-        {etat !== "ok" && !(etat === "zoom" && grappes.length) && ajout !== "attente" && (
+        <CoucheMembres carte={carte} actif={voirMembres} abonne={abonne} payer={ouvrirPaiement} />
+        {!voirMembres && etat !== "ok" && !(etat === "zoom" && grappes.length) && ajout !== "attente" && (
           <p className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-white/95 px-3 py-2 text-sm shadow">
             {etat === "zoom" && !grappes.length && "Zoome sur une ville, ou cherche-la, pour voir les lieux."}
             {etat === "chargement" && "Je cherche les lieux autour…"}

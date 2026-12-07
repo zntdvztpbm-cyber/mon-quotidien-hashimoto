@@ -14,3 +14,8 @@ body {
   color: var(--color-brun);
   font-family: var(--font-texte);
 }
+
+/* Map : quand on regarde les membres, les repères des lieux sont masqués. */
+.membres-actifs .maplibregl-marker:not(.membre) {
+  display: none;
+}

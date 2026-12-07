@@ -3,7 +3,7 @@ import { membreConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
 import { NIVEAUX } from "@/lib/besoins";
 import { regimes, phasesHashimoto, maladiesChoix, gGenes, besoins } from "../app/donnees";
-import { changerMotDePasse, enregistrerInfos, enregistrerMesures, enregistrerSituation } from "./actions";
+import { changerMotDePasse, enregistrerInfos, enregistrerMesures, enregistrerSituation, enregistrerVisibilite } from "./actions";
 import PhotoProfil from "./PhotoProfil";
 
 export const metadata = { title: "Mon profil – Alliée" };
@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   accord: "Coche la case d’accord pour que je puisse enregistrer ces informations.",
   infos: "Vérifie ton prénom et ta date de naissance (18 ans ou plus).",
   situation: "Coche au moins une situation.",
+  ville: "Je n’ai pas trouvé cette ville. Écris son nom, par exemple Montpellier.",
   mesures: "Vérifie que tout est rempli : ta taille en centimètres, ton poids en kilos et ton activité.",
   mdp: "Ton mot de passe doit faire au moins 8 caractères.",
   confirmation: "Les deux mots de passe ne sont pas identiques.",
@@ -24,18 +25,19 @@ const TITRES: Record<string, string> = {
   motdepasse: "Mon mot de passe",
   situation: "Ma situation et mes régimes",
   mesures: "Mes mesures et mon activité",
+  visibilite: "Ma visibilité sur la Map",
 };
 
 const champ = "mt-2 block w-full rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg";
 
 export default async function Profil({ searchParams }: { searchParams: Promise<{ erreur?: string; section?: string }> }) {
-  const { email } = await membreConnecte();
+  const { email, statut } = await membreConnecte();
   const { erreur, section: demandee } = await searchParams;
   const section = demandee && TITRES[demandee] ? demandee : "mesures";
 
   const { data } = await clientAdmin()
     .from("abonnes")
-    .select("pathologies, sexe, taille_cm, poids_kg, nap, regimes, phase_thyroide, pseudo, photo, prenom, date_naissance, genes, besoins")
+    .select("pathologies, sexe, taille_cm, poids_kg, nap, regimes, phase_thyroide, pseudo, photo, prenom, date_naissance, genes, besoins, visible, ville, montrer_maladies, montrer_regimes")
     .eq("email", email)
     .maybeSingle();
   const p = data ?? null;
@@ -56,6 +58,48 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
       )}
 
       {section === "identite" && <PhotoProfil photo={(p?.photo as string | null) ?? null} pseudo={(p?.pseudo as string | null) ?? ""} />}
+
+      {section === "visibilite" &&
+        (statut !== "actif" ? (
+          <div className="mt-6 rounded-2xl border border-sauge/30 bg-white px-5 py-5 leading-relaxed">
+            <p>Se rendre visible et écrire aux autres membres fait partie de l’accès complet.</p>
+            <Link prefetch={true} href="/plan" className="mt-4 inline-block rounded-full bg-terracotta px-6 py-3 font-semibold text-white">
+              Passer à l’accès complet
+            </Link>
+          </div>
+        ) : (
+          <form action={enregistrerVisibilite} className="mt-6 space-y-6">
+            <p className="leading-relaxed text-brun/80">
+              Les membres visibles apparaissent dans la bulle de leur ville sur la Map, et les autres membres peuvent leur écrire. Seuls ton pseudo, ta photo et ta
+              ville sont montrés, jamais ton adresse, ton prénom, ton âge ni ton e-mail.
+            </p>
+            <label className="flex items-start gap-3 rounded-2xl border border-sauge/30 bg-white px-5 py-4 text-lg has-[:checked]:border-sauge has-[:checked]:bg-sauge/10">
+              <input type="checkbox" name="visible" value="oui" defaultChecked={!!p?.visible} className="mt-1.5 h-5 w-5 accent-[#4f6b57]" />
+              <span>
+                <span className="font-semibold">Me rendre visible</span>
+                <span className="block text-base text-brun/70">Tu peux le désactiver à tout moment.</span>
+              </span>
+            </label>
+            <label className="block text-lg font-semibold">
+              Ma ville
+              <input name="ville" autoComplete="address-level2" maxLength={80} defaultValue={(p?.ville as string | null) ?? ""} placeholder="Ex. : Montpellier" className={champ} />
+            </label>
+            <fieldset className="space-y-3">
+              <legend className="text-lg font-semibold">Ce que je montre aussi</legend>
+              <label className="flex items-center gap-3 rounded-2xl border border-sauge/30 bg-white px-5 py-4 text-lg has-[:checked]:border-sauge has-[:checked]:bg-sauge/10">
+                <input type="checkbox" name="maladies" value="oui" defaultChecked={!!p?.montrer_maladies} className="h-5 w-5 accent-[#4f6b57]" />
+                Mes maladies
+              </label>
+              <label className="flex items-center gap-3 rounded-2xl border border-sauge/30 bg-white px-5 py-4 text-lg has-[:checked]:border-sauge has-[:checked]:bg-sauge/10">
+                <input type="checkbox" name="regimes" value="oui" defaultChecked={!!p?.montrer_regimes} className="h-5 w-5 accent-[#4f6b57]" />
+                Mes régimes
+              </label>
+            </fieldset>
+            <button type="submit" className="block w-full rounded-full bg-sauge px-6 py-4 text-lg font-semibold text-white">
+              Enregistrer
+            </button>
+          </form>
+        ))}
 
       {section === "infos" && (
       <form action={enregistrerInfos} className="mt-6 space-y-6">
