@@ -98,8 +98,31 @@ export async function ajouterLieu(_: unknown, f: FormData): Promise<{ ok: boolea
     { nom, type, lat, lon, adresse, regimes, email },
     ...autres.map((a) => ({ nom, type, lat: Number(a.lat), lon: Number(a.lon), adresse: propre(a.adresse, 140) || null, regimes, email })),
   ];
-  const { data, error } = await clientAdmin().from("lieux").insert(lignes).select("id");
+  // Infos facultatives, les mêmes que dans « Modifier cet établissement ».
+  const cuisine = String(f.get("cuisine") ?? "");
+  const siteBrut = propre(f.get("site"), 200);
+  const site = siteBrut && /^[\w.-]+\.[a-z]{2,}(\/.*)?$|^https?:\/\//i.test(siteBrut) ? siteBrut : siteBrut ? null : "";
+  if (site === null) return { ok: false, message: "L'adresse du site ne semble pas valide (ex. : www.monresto.fr)." };
+  const tel = propre(f.get("tel"), 30).replace(/[^\d+ .]/g, "");
+  const instaBrut = propre(f.get("instagram"), 200);
+  const instagram = instaBrut ? nettoyerInstagram(instaBrut) : "";
+  if (instaBrut && !instagram) return { ok: false, message: "Écris le compte Instagram, par exemple @lacasadelappel." };
+  const precision = propre(f.get("precision"), 120);
+
+  const admin = clientAdmin();
+  const { data, error } = await admin.from("lieux").insert(lignes).select("id");
   if (error || !data?.length) return { ok: false, message: "Le lieu n'a pas pu être ajouté. Réessaie dans un instant." };
+  const infos = {
+    cuisine: CUISINES_CHOIX.includes(cuisine) ? cuisine : null,
+    site: site || null,
+    tel: tel || null,
+    instagram: instagram || null,
+    precision: precision || null,
+  };
+  if (Object.values(infos).some(Boolean)) {
+    const { error: e2 } = await admin.from("lieux_infos").upsert(data.map((d) => ({ lieu: "m:" + d.id, email, ...infos })), { onConflict: "lieu" });
+    if (e2) console.error("ajouterLieu infos", e2.message);
+  }
   return {
     ok: true,
     message: lignes.length > 1 ? `Merci, les ${lignes.length} adresses sont ajoutées à la carte.` : "Merci, le lieu est ajouté à la carte.",

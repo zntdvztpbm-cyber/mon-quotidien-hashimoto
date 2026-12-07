@@ -1092,6 +1092,15 @@ function FormLieu({
         </select>
       </label>
       <label className="block">
+        <span className="font-semibold">Cuisine</span>
+        <select name="cuisine" defaultValue="" className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3">
+          <option value="">Non précisée</option>
+          {CUISINES_CHOIX.map((c) => (
+            <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
         <span className="font-semibold">Adresse</span>
         <div className="mt-1 flex gap-2">
           <input
@@ -1159,6 +1168,28 @@ function FormLieu({
       <button type="button" onClick={() => setAutres((x) => [...x, { adresse: "", position: null, etat: "" }])} className="text-sm font-semibold text-sauge underline">
         + Ajouter une autre adresse de cet établissement
       </button>
+      <label className="block">
+        <span className="font-semibold">Site internet</span>
+        <input name="site" maxLength={200} inputMode="url" autoCapitalize="none" placeholder="www.monresto.fr" className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
+      </label>
+      <label className="block">
+        <span className="font-semibold">Téléphone</span>
+        <input name="tel" maxLength={30} inputMode="tel" className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
+      </label>
+      <label className="block">
+        <span className="font-semibold">Instagram</span>
+        <input name="instagram" maxLength={200} autoCapitalize="none" placeholder="@compte ou lien du profil" className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
+        {nom.trim().length >= 2 && (
+          <a
+            href={`https://duckduckgo.com/?q=${encodeURIComponent(`\\site:instagram.com ${nom} ${adresse.match(/\d{5}\s+([^,]+)$/)?.[1] ?? ""}`.trim())}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 inline-block text-sm font-semibold text-sauge underline"
+          >
+            Chercher « {nom} » sur Instagram
+          </a>
+        )}
+      </label>
       <fieldset>
         <legend className="font-semibold">Ce que le lieu propose</legend>
         <div className="mt-2 space-y-2">
@@ -1174,13 +1205,17 @@ function FormLieu({
           ))}
         </div>
       </fieldset>
+      <label className="block">
+        <span className="font-semibold">Une précision ?</span>
+        <input name="precision" maxLength={120} placeholder="Ex. : pain sans gluten le vendredi" className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
+      </label>
       {proche && (
         <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed">
           <strong>{proche.nom}</strong> est déjà sur la carte, tout près. Si c&rsquo;est le même lieu,{" "}
           <button type="button" onClick={() => ouvrir(proche)} className="font-semibold text-sauge underline">
             ouvre sa fiche
           </button>{" "}
-          et touche « Complète » pour ajouter ce qu&rsquo;il propose.
+          et touche « Modifier cet établissement » pour le compléter.
         </p>
       )}
       {res && !res.ok && <p className="text-sm text-terracotta">{res.message}</p>}
