@@ -48,7 +48,7 @@ export default async function Journal({
 }: {
   searchParams: Promise<{ jour?: string; annee?: string; calendrier?: string }>;
 }) {
-  const { email, abonne, consentement } = await lecteur();
+  const { email, abonne, consentement, membre } = await lecteur();
 
   if (abonne && !consentement) {
     return (
@@ -105,7 +105,9 @@ export default async function Journal({
     : [{ data: [] }, { data: null }, { data: [] }];
   const cycle = (cycleBrut ?? []) as { jour: string; regles: boolean; flux: number | null; symptomes: string[] | null }[];
   const reglages = (sexeBrut ?? null) as { sexe?: string; duree_regles?: number | null; duree_cycle?: number | null } | null;
-  const afficherCycle = reglages?.sexe !== "homme";
+  // Compte gratuit : on regarde aussi son sexe, pour ne pas montrer le cycle à un homme.
+  const sexeMembre = !email && membre ? ((await base.from("abonnes").select("sexe").eq("email", membre).maybeSingle()).data?.sexe as string | undefined) : undefined;
+  const afficherCycle = (reglages?.sexe ?? sexeMembre) !== "homme";
   const joursRegles = new Set(cycle.filter((c) => c.regles).map((c) => c.jour));
   const cycleDuJour = cycle.find((c) => c.jour === jourChoisi);
   const prevu = prevision(cycle, aujourdhui, reglages?.duree_cycle);
