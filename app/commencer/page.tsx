@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { maladiesChoix, regimes, gGenes, carteGene, besoins, phasesHashimoto, recettesPour } from "../app/donnees";
 import { NIVEAUX } from "@/lib/besoins";
-import Presentation from "./Presentation";
 
 type Cle = "maladie" | "phase" | "regime" | "gene" | "besoin";
 type Reponses = Partial<Record<Cle, string[]>>;
@@ -24,7 +23,6 @@ function liste(mots: string[]) {
 
 export default function Commencer() {
   const [etape, setEtape] = useState(0);
-  const [presente, setPresente] = useState(false);
   const [rep, setRep] = useState<Reponses>({});
   const [coches, setCoches] = useState<string[]>([]);
 
@@ -268,8 +266,6 @@ export default function Commencer() {
       </main>
     );
   }
-
-  if (!presente && etape === 0 && !rep.maladie) return <Presentation onCommencer={() => { setPresente(true); window.scrollTo(0, 0); }} />;
 
   const q = questions[Math.min(etape, questions.length - 1)];
 

@@ -3,7 +3,29 @@
 // une fenêtre lui propose de se connecter, de s'inscrire ou de passer.
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 
+// Repère posé à la connexion : « gratuit » pour un compte sans abonnement (textes adaptés : passer à l'accès complet).
+function useMembreGratuit() {
+  const [gratuit, setGratuit] = useState(false);
+  useEffect(() => setGratuit(/(?:^|; )alliee_membre=gratuit/.test(document.cookie)), []);
+  return gratuit;
+}
+
 export function Bandeau() {
+  const gratuit = useMembreGratuit();
+  if (gratuit)
+    return (
+      <div className="mb-6 rounded-2xl bg-sauge/10 px-5 py-4 leading-relaxed">
+        <p>
+          <strong>Tu es en accès gratuit.</strong> Regarde tout ce que tu veux : pour utiliser les fonctions, passe à
+          l&rsquo;accès complet.
+        </p>
+        <p className="mt-2 font-semibold">
+          <a href="/plan" className="text-sauge underline">
+            Voir mon plan et l&rsquo;accès complet
+          </a>
+        </p>
+      </div>
+    );
   return (
     <div className="mb-6 rounded-2xl bg-sauge/10 px-5 py-4 leading-relaxed">
       <p>
@@ -11,7 +33,7 @@ export function Bandeau() {
         faut un compte.
       </p>
       <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 font-semibold">
-        <a href="/commencer" className="text-sauge underline">
+        <a href="/inscription" className="text-sauge underline">
           Je m&rsquo;inscris
         </a>
         <a href="/connexion" className="text-sauge underline">
@@ -24,6 +46,7 @@ export function Bandeau() {
 
 export default function Verrou({ actif, children }: { actif: boolean; children: React.ReactNode }) {
   const [ouvert, setOuvert] = useState(false);
+  const gratuit = useMembreGratuit();
   const bouton = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -67,16 +90,24 @@ export default function Verrou({ actif, children }: { actif: boolean; children: 
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="verrou-titre" className="font-titre text-2xl font-bold">
-              Connecte-toi pour utiliser cette fonctionnalité
+              {gratuit ? "Cette fonctionnalité fait partie de l’accès complet" : "Connecte-toi pour utiliser cette fonctionnalité"}
             </h2>
             <p className="mt-2 leading-relaxed text-brun/80">Tu peux continuer à regarder l&rsquo;appli librement.</p>
-            <a ref={bouton} href="/connexion" className="mt-5 block rounded-full bg-sauge px-6 py-4 text-center text-lg font-semibold text-white">
-              Me connecter
-            </a>
-            <p className="mt-4 text-center text-sm text-brun/70">Pas encore inscrite ?</p>
-            <a href="/commencer" className="mt-1 block rounded-full border-2 border-sauge px-6 py-4 text-center text-lg font-semibold text-sauge">
-              Je m&rsquo;inscris
-            </a>
+            {gratuit ? (
+              <a ref={bouton} href="/plan" className="mt-5 block rounded-full bg-sauge px-6 py-4 text-center text-lg font-semibold text-white">
+                Voir mon plan et l&rsquo;accès complet
+              </a>
+            ) : (
+              <>
+                <a ref={bouton} href="/connexion" className="mt-5 block rounded-full bg-sauge px-6 py-4 text-center text-lg font-semibold text-white">
+                  Me connecter
+                </a>
+                <p className="mt-4 text-center text-sm text-brun/70">Pas encore inscrite ?</p>
+                <a href="/inscription" className="mt-1 block rounded-full border-2 border-sauge px-6 py-4 text-center text-lg font-semibold text-sauge">
+                  Je m&rsquo;inscris
+                </a>
+              </>
+            )}
             <button type="button" onClick={() => setOuvert(false)} className="mt-3 block w-full py-3 text-center text-brun/70 underline">
               Passer
             </button>

@@ -1,17 +1,67 @@
 "use client";
 
-import { useActionState } from "react";
-import { demanderConnexion, verifierCode, type Etat } from "./actions";
+import { useActionState, useState } from "react";
+import { connecterMotDePasse, demanderConnexion, verifierCode, type Etat } from "./actions";
 
 const depart: Etat = { etape: "email", email: "", message: "" };
 
 export default function Connexion() {
   const [etat, envoyer, enCours] = useActionState(demanderConnexion, depart);
   const [erreurCode, valider, enValidation] = useActionState(verifierCode, "");
+  const [erreurMdp, connecter, enConnexion] = useActionState(connecterMotDePasse, "");
+  const [parCode, setParCode] = useState(false);
+  const [voir, setVoir] = useState(false);
+  const champ = "mt-2 block w-full rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg";
+
+  if (!parCode)
+    return (
+      <main className="mx-auto max-w-xl px-6 pb-16 pt-12">
+        <a href="/" className="text-sm font-semibold text-sauge underline">
+          ← Retour
+        </a>
+        <h1 className="mt-4 font-titre text-3xl font-bold leading-tight">Se connecter</h1>
+        <form action={connecter} className="mt-6 space-y-5">
+          <label className="block text-lg font-semibold">
+            Adresse e-mail
+            <input name="email" type="email" required autoComplete="email" inputMode="email" className={champ} />
+          </label>
+          <label className="block text-lg font-semibold">
+            Mot de passe
+            <span className="relative mt-2 block">
+              <input name="motdepasse" type={voir ? "text" : "password"} required autoComplete="current-password" className={champ.replace("mt-2 ", "") + " pr-14"} />
+              <button type="button" onClick={() => setVoir(!voir)} aria-label={voir ? "Masquer le mot de passe" : "Afficher le mot de passe"} className="absolute inset-y-0 right-3 flex items-center px-2 text-brun/60">
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                  {!voir && <path d="M4 4l16 16" />}
+                </svg>
+              </button>
+            </span>
+          </label>
+          <button type="submit" disabled={enConnexion} className="block w-full rounded-full bg-sauge px-6 py-4 text-lg font-semibold text-white disabled:opacity-60">
+            {enConnexion ? "Connexion…" : "Me connecter"}
+          </button>
+          {erreurMdp && (
+            <p role="alert" className="leading-relaxed text-terracotta">
+              {erreurMdp}
+            </p>
+          )}
+        </form>
+        <button type="button" onClick={() => setParCode(true)} className="mt-6 block w-full text-center font-semibold text-sauge underline">
+          Mot de passe oublié ou pas encore de mot de passe ? Recevoir un code par e-mail
+        </button>
+        <p className="mt-10 text-center text-sm leading-relaxed">
+          Pas encore de compte ?{" "}
+          <a href="/inscription" className="font-semibold text-sauge underline">
+            Je m&rsquo;inscris
+          </a>
+        </p>
+      </main>
+    );
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-12">
-      <h1 className="font-titre text-3xl font-bold leading-tight">Retrouve ton plan</h1>
+      <h1 className="font-titre text-3xl font-bold leading-tight">Recevoir un code</h1>
 
       {etat.etape === "email" ? (
         <form action={envoyer} className="mt-6">
@@ -77,10 +127,9 @@ export default function Connexion() {
       )}
 
       <p className="mt-10 text-sm leading-relaxed">
-        Pas encore abonnée ?{" "}
-        <a href="/commencer" className="text-sauge underline">
-          Commence gratuitement
-        </a>
+        <button type="button" onClick={() => setParCode(false)} className="text-sauge underline">
+          Me connecter avec mon mot de passe
+        </button>
       </p>
     </main>
   );

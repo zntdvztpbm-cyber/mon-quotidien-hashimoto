@@ -1,8 +1,8 @@
-import { abonneConnecte } from "@/lib/acces";
+import { membreConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
 import { NIVEAUX } from "@/lib/besoins";
 import { regimes, phasesHashimoto, maladiesChoix } from "../app/donnees";
-import { enregistrerInfos, enregistrerMesures, enregistrerSituation } from "./actions";
+import { changerMotDePasse, enregistrerInfos, enregistrerMesures, enregistrerSituation } from "./actions";
 import PhotoProfil from "./PhotoProfil";
 
 export const metadata = { title: "Mon profil – Alliée" };
@@ -12,12 +12,15 @@ const MESSAGES: Record<string, string> = {
   infos: "Vérifie ton prénom et ta date de naissance (18 ans ou plus).",
   situation: "Coche au moins une situation.",
   mesures: "Vérifie que tout est rempli : ta taille en centimètres, ton poids en kilos et ton activité.",
+  mdp: "Ton mot de passe doit faire au moins 8 caractères.",
+  confirmation: "Les deux mots de passe ne sont pas identiques.",
   enregistrement: "L’enregistrement n’a pas fonctionné. Réessaie dans un instant.",
 };
 
 const TITRES: Record<string, string> = {
   identite: "Ma photo et mon pseudo",
   infos: "Mes informations personnelles",
+  motdepasse: "Mon mot de passe",
   situation: "Ma situation et mes régimes",
   mesures: "Mes mesures et mon activité",
 };
@@ -25,7 +28,7 @@ const TITRES: Record<string, string> = {
 const champ = "mt-2 block w-full rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg";
 
 export default async function Profil({ searchParams }: { searchParams: Promise<{ erreur?: string; section?: string }> }) {
-  const { email } = await abonneConnecte();
+  const { email } = await membreConnecte();
   const { erreur, section: demandee } = await searchParams;
   const section = demandee && TITRES[demandee] ? demandee : "mesures";
 
@@ -64,6 +67,22 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
           <input type="date" name="naissance" autoComplete="bday" defaultValue={(p?.date_naissance as string | null) ?? ""} required className={champ} />
         </label>
         <p className="text-sm text-brun/70">Ton adresse e-mail de connexion : {email}</p>
+        <button type="submit" className="block w-full rounded-full bg-sauge px-6 py-4 text-lg font-semibold text-white">
+          Enregistrer
+        </button>
+      </form>
+      )}
+
+      {section === "motdepasse" && (
+      <form action={changerMotDePasse} className="mt-6 space-y-6">
+        <label className="block text-lg font-semibold">
+          Nouveau mot de passe (8 caractères minimum)
+          <input type="password" name="motdepasse" autoComplete="new-password" minLength={8} required className={champ} />
+        </label>
+        <label className="block text-lg font-semibold">
+          Confirmation du mot de passe
+          <input type="password" name="confirmation" autoComplete="new-password" minLength={8} required className={champ} />
+        </label>
         <button type="submit" className="block w-full rounded-full bg-sauge px-6 py-4 text-lg font-semibold text-white">
           Enregistrer
         </button>

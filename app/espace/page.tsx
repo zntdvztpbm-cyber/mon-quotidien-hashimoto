@@ -19,7 +19,7 @@ function arrondi(n: number) {
 }
 
 export default async function Espace({ searchParams }: { searchParams: Promise<{ profil?: string }> }) {
-  const { email, abonne, pathologies } = await lecteur();
+  const { email, abonne, pathologies, membre } = await lecteur();
   if (email) await appliquerParcours(email);
   const { quotidien, sport, total, activites, minutesSport, profil } = await chargerBesoins(email, pathologies);
 
@@ -32,7 +32,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
   const eauBue = Number(eau?.ml) || 0;
   const objectifEau = Math.round(((profil.sexe === "homme" ? 2000 : 1600) + (minutesSport / 60) * 500) / 100) * 100;
   const { profil: profilOk } = await searchParams;
-  const { data: id } = email ? await clientAdmin().from("abonnes").select("pseudo, photo").eq("email", email).maybeSingle() : { data: null };
+  const { data: id } = membre ? await clientAdmin().from("abonnes").select("pseudo, photo").eq("email", membre).maybeSingle() : { data: null };
   const identite = id ? { pseudo: (id.pseudo as string | null) ?? "", photo: (id.photo as string | null) ?? null } : null;
 
   return (
@@ -40,13 +40,13 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
       {!abonne && <Bandeau />}
 
       <div className="flex items-center gap-4">
-        {abonne && (
+        {membre && (
           <a href="/compte" aria-label="Mon compte" className="shrink-0">
             <Avatar photo={identite?.photo ?? null} pseudo={identite?.pseudo ?? ""} />
           </a>
         )}
         <h1 className="font-titre text-3xl font-bold leading-tight">Mon plan</h1>
-        {!abonne && (
+        {!membre && (
           <a href="/connexion" className="ml-auto text-sm text-sauge underline">
             Me connecter
           </a>

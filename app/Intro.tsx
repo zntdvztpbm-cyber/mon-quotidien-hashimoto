@@ -262,7 +262,7 @@ export default function Intro() {
           </svg>
           <span className="lib relative text-white">Se connecter</span>
         </a>
-        <a href="/commencer" className="b relative block rounded-full bg-white py-4 text-center text-lg font-semibold">
+        <a href="/inscription" className="b relative block rounded-full bg-white py-4 text-center text-lg font-semibold">
           <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
             <rect className="contour" x="0" y="0" width="100%" height="100%" rx="28" fill="none" stroke="#4f6b57" strokeWidth="2" pathLength={100} />
           </svg>

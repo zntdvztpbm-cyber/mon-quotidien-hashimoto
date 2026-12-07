@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { clientAdmin } from "@/lib/supabase";
-import { abonneConnecte } from "@/lib/acces";
+import { membreConnecte } from "@/lib/acces";
 
 // Photo de profil : visible par les autres membres (avis, et plus tard sur la carte).
 export async function envoyerPhotoProfil(f: FormData): Promise<{ ok: boolean; message: string; url?: string }> {
-  const { email } = await abonneConnecte();
+  const { email } = await membreConnecte();
   const photo = f.get("photo");
   if (!(photo instanceof File) || photo.type !== "image/jpeg" || photo.size > 600_000) return { ok: false, message: "La photo n'a pas pu être lue. Essaie avec une autre." };
   const admin = clientAdmin();
@@ -23,7 +23,7 @@ export async function envoyerPhotoProfil(f: FormData): Promise<{ ok: boolean; me
 }
 
 export async function retirerPhotoProfil(): Promise<void> {
-  const { email } = await abonneConnecte();
+  const { email } = await membreConnecte();
   const admin = clientAdmin();
   const { data } = await admin.from("abonnes").select("photo").eq("email", email).maybeSingle();
   const ancien = (data?.photo as string | null)?.split("/profils/")[1];
@@ -33,7 +33,7 @@ export async function retirerPhotoProfil(): Promise<void> {
 }
 
 export async function enregistrerPseudo(_: unknown, f: FormData): Promise<{ ok: boolean; message: string }> {
-  const { email } = await abonneConnecte();
+  const { email } = await membreConnecte();
   const pseudo = String(f.get("pseudo") ?? "").replace(/\s+/g, " ").trim().slice(0, 30);
   if (pseudo.length < 2) return { ok: false, message: "Ton pseudo doit faire au moins 2 caractères." };
   const { error } = await clientAdmin().from("abonnes").update({ pseudo }).eq("email", email);

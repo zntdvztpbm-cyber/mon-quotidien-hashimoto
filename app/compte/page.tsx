@@ -1,4 +1,4 @@
-import { abonneConnecte } from "@/lib/acces";
+import { membreConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
 import { deconnecter, gererAbonnement } from "./actions";
 import Avatar from "../Avatar";
@@ -21,7 +21,7 @@ function Fleche() {
 const ligne = "flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-lg";
 
 export default async function Compte({ searchParams }: { searchParams: Promise<{ abonnement?: string; enregistre?: string }> }) {
-  const { email } = await abonneConnecte();
+  const { email, statut } = await membreConnecte();
   const { abonnement, enregistre } = await searchParams;
   const { data } = await clientAdmin().from("abonnes").select("pseudo, photo").eq("email", email).maybeSingle();
   const pseudo = (data?.pseudo as string | null) ?? "";
@@ -39,7 +39,9 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
         <div className="min-w-0">
           <p className="truncate text-xl font-semibold">{pseudo || "Mon profil"}</p>
           <p className="truncate text-sm text-brun/70">{email}</p>
-          <p className="mt-1 inline-block rounded-full bg-sauge/15 px-3 py-0.5 text-sm font-semibold text-sauge">Abonnement actif</p>
+          <p className="mt-1 inline-block rounded-full bg-sauge/15 px-3 py-0.5 text-sm font-semibold text-sauge">
+            {statut === "actif" ? "Abonnement actif" : "Accès gratuit"}
+          </p>
         </div>
       </div>
 
@@ -66,6 +68,10 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
             <span>Mes informations personnelles</span>
             <Fleche />
           </a>
+          <a href="/profil?section=motdepasse" className={ligne}>
+            <span>Mon mot de passe</span>
+            <Fleche />
+          </a>
           <a href="/profil?section=situation" className={ligne}>
             <span>Ma situation et mes régimes</span>
             <Fleche />
@@ -79,15 +85,27 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
 
       <section className="mt-8">
         <h2 className="px-1 font-titre text-xl font-semibold text-sauge">Mon abonnement</h2>
-        <form action={gererAbonnement} className="mt-2 overflow-hidden rounded-2xl border border-sauge/30 bg-white">
-          <button type="submit" className={ligne}>
-            <span>
-              Gérer mon abonnement
-              <span className="block text-sm text-brun/70">Moyen de paiement, factures, résiliation</span>
-            </span>
-            <Fleche />
-          </button>
-        </form>
+        {statut === "actif" ? (
+          <form action={gererAbonnement} className="mt-2 overflow-hidden rounded-2xl border border-sauge/30 bg-white">
+            <button type="submit" className={ligne}>
+              <span>
+                Gérer mon abonnement
+                <span className="block text-sm text-brun/70">Moyen de paiement, factures, résiliation</span>
+              </span>
+              <Fleche />
+            </button>
+          </form>
+        ) : (
+          <div className="mt-2 overflow-hidden rounded-2xl border border-sauge/30 bg-white">
+            <a href="/plan" className={ligne}>
+              <span>
+                Passer à l&rsquo;accès complet
+                <span className="block text-sm text-brun/70">Ton plan, ta recette offerte et l&rsquo;abonnement</span>
+              </span>
+              <Fleche />
+            </a>
+          </div>
+        )}
       </section>
 
       <form action={deconnecter} className="mt-10 text-center">

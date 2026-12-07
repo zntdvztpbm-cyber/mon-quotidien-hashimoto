@@ -1,4 +1,5 @@
 import { regimes, maladiesChoix } from "../app/donnees";
+import { lecteur } from "@/lib/acces";
 
 const LIEN_PAIEMENT = "https://buy.stripe.com/test_7sY3cxeGFbjX31K4bS7g400";
 const EMAIL_CONTACT = "occhipintilou.lo@icloud.com";
@@ -34,6 +35,9 @@ export default async function Offre({ searchParams }: { searchParams: Promise<{ 
   const { regime, maladie } = await searchParams;
   const choix = regimes.filter((r) => r.id !== "aucun" && (regime ?? "").split(",").includes(r.id));
   const situation = maladiesChoix.find((m) => m.id === maladie);
+  // Compte déjà créé : l'adresse est pré-remplie sur la page de paiement, pour que l'abonnement se rattache au bon compte.
+  const { membre } = await lecteur();
+  const lienPaiement = membre ? `${LIEN_PAIEMENT}?prefilled_email=${encodeURIComponent(membre)}` : LIEN_PAIEMENT;
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
@@ -64,7 +68,7 @@ export default async function Offre({ searchParams }: { searchParams: Promise<{ 
       </section>
 
       <a
-        href={LIEN_PAIEMENT}
+        href={lienPaiement}
         className="mt-8 block rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauge"
       >
         Garder mon plan

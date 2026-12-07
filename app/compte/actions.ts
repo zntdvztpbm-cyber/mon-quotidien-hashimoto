@@ -1,7 +1,7 @@
 "use server";
 
 import Stripe from "stripe";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { abonneConnecte } from "@/lib/acces";
 import { clientAdmin, clientSupabase } from "@/lib/supabase";
@@ -9,7 +9,8 @@ import { clientAdmin, clientSupabase } from "@/lib/supabase";
 export async function deconnecter() {
   const supabase = await clientSupabase();
   await supabase.auth.signOut();
-  redirect("/connexion");
+  (await cookies()).delete("alliee_membre");
+  redirect("/");
 }
 
 // Ouvre l'espace de gestion Stripe (moyen de paiement, factures, résiliation), puis revient sur « Mon compte ».

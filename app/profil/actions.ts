@@ -1,8 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { clientAdmin } from "@/lib/supabase";
-import { abonneConnecte } from "@/lib/acces";
+import { clientAdmin, clientSupabase } from "@/lib/supabase";
+import { membreConnecte } from "@/lib/acces";
 import { NIVEAUX } from "@/lib/besoins";
 import { dateNaissance } from "@/lib/profil";
 import { regimes, phasesHashimoto, maladiesChoix } from "../app/donnees";
@@ -23,7 +23,7 @@ async function enregistrer(email: string, section: string, maj: Record<string, u
 
 // Prénom et date de naissance.
 export async function enregistrerInfos(donnees: FormData) {
-  const { email } = await abonneConnecte();
+  const { email } = await membreConnecte();
   const prenom = String(donnees.get("prenom") ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
   const date = dateNaissance(String(donnees.get("naissance") ?? ""));
   if (!prenom || !date) redirect("/profil?section=infos&erreur=infos");
@@ -32,7 +32,7 @@ export async function enregistrerInfos(donnees: FormData) {
 
 // Maladies, état de la thyroïde et régimes alimentaires.
 export async function enregistrerSituation(donnees: FormData) {
-  const { email } = await abonneConnecte();
+  const { email } = await membreConnecte();
   if (donnees.get("accord") !== "oui") redirect("/profil?section=situation&erreur=accord");
   const maladies = donnees.getAll("maladie").map(String).filter((m) => maladiesChoix.some((x) => x.id === m));
   if (maladies.length === 0) redirect("/profil?section=situation&erreur=situation");
@@ -49,7 +49,7 @@ export async function enregistrerSituation(donnees: FormData) {
 
 // Sexe, taille, poids et activité au quotidien.
 export async function enregistrerMesures(donnees: FormData) {
-  const { email } = await abonneConnecte();
+  const { email } = await membreConnecte();
   if (donnees.get("accord") !== "oui") redirect("/profil?section=mesures&erreur=accord");
   const sexe = ["femme", "homme"].includes(String(donnees.get("sexe"))) ? String(donnees.get("sexe")) : null;
   const taille = nombre(donnees, "taille_cm", 120, 220);
@@ -66,4 +66,19 @@ export async function enregistrerMesures(donnees: FormData) {
     sport_minutes: null,
     consentement_profil_le: new Date().toISOString(),
   });
+}
+
+// Nouveau mot de passe (aussi pour les comptes créés avant les mots de passe, connectés par code).
+export async function changerMotDePasse(donnees: FormData) {
+  await membreConnecte();
+  const mdp = String(donnees.get("motdepasse") ?? "");
+  if (mdp.length < 8) redirect("/profil?section=motdepasse&erreur=mdp");
+  if (mdp !== String(donnees.get("confirmation") ?? "")) redirect("/profil?section=motdepasse&erreur=confirmation");
+  const supabase = await clientSupabase();
+  const { error } = await supabase.auth.updateUser({ password: mdp });
+  if (error) {
+    console.error("mot de passe", error.message);
+    redirect("/profil?section=motdepasse&erreur=enregistrement");
+  }
+  redirect("/compte?enregistre=1");
 }
