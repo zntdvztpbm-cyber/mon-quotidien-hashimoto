@@ -8,7 +8,7 @@ export const recettes: Recette[] = [
     titre: "Bowl saumon, patate douce, épinards",
     tags: ["anti-inflammatoire", "sans-gluten", "sans-lactose", "paleo"],
     ingredients: ["Saumon 120 g", "Patate douce 150 g", "Épinards 60 g", "Graines de courge 10 g", "Huile d'olive 10 g", "Curcuma 1 g", "Poivre noir 0,5 g", "Sel 1 g", "Citron ½"],
-    astuce: "Le saumon apporte de la vitamine D, et les graines de courge du magnésium : le corps a besoin du magnésium pour transformer la vitamine D en sa forme active, celle qu'il utilise vraiment. La vitamine D se dissout dans le gras, d'où l'huile d'olive. Le poivre noir contient de la pipérine, qui aide le corps à absorber beaucoup mieux la curcumine du curcuma. Le jus de citron apporte de la vitamine C, qui aide à absorber le fer des épinards.",
+    astuce: "Le saumon apporte des oméga-3, bons pour le cœur, et de la vitamine D, utile aux os et aux défenses ; l'huile d'olive aide à l'absorber. Le fer des épinards et le magnésium des graines de courge aident à réduire la fatigue, et le citron fait mieux absorber le fer. Le curcuma contient de la curcumine, étudiée pour ses effets anti-inflammatoires, et le poivre la rend bien mieux assimilée.",
   },
   {
     titre: "Porridge de sarrasin, banane, noix",
