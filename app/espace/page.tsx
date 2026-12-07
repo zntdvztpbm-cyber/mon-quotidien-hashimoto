@@ -21,7 +21,7 @@ function arrondi(n: number) {
 export default async function Espace({ searchParams }: { searchParams: Promise<{ profil?: string }> }) {
   const { email, abonne, pathologies, membre } = await lecteur();
   if (email) await appliquerParcours(email);
-  const { quotidien, sport, total, activites, minutesSport, profil } = await chargerBesoins(email, pathologies);
+  const { quotidien, sport, total, activites, minutesSport, profil } = await chargerBesoins(membre, pathologies);
 
   // Hydratation : environ 1,6 L de boissons par jour pour une femme, 2 L pour un homme (EFSA : 2 L et 2,5 L d'eau au total,
   // dont environ 20 % apportés par les aliments), plus environ 0,5 L par heure de séance du jour.
