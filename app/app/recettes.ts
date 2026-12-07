@@ -34,7 +34,7 @@ export const recettes: Recette[] = [
   {
     titre: "Omelette courgette et chèvre, yaourt en dessert",
     rubrique: "petits-dejeuners",
-    sous: "brunchs",
+    sous: "sales",
     tags: ["vegetarien", "sans-gluten"],
     ingredients: ["Œufs 110 g", "Courgette 100 g", "Fromage de chèvre 30 g", "Ciboulette 3 g", "Huile d'olive 5 g", "Sel 1 g", "Poivre 0,5 g", "Salade 50 g", "Yaourt nature 125 g", "Graines de courge 10 g"],
     astuce: "Les œufs apportent de la vitamine D, et les graines de courge du magnésium, qui l'active. Ensemble, ils aident ton corps à absorber le calcium du yaourt et du fromage, pour des os solides.",
