@@ -46,8 +46,14 @@ export default function Accueil() {
       </p>
 
       <a
+        href="/connexion"
+        className="mt-8 block rounded-full border-2 border-sauge px-6 py-4 text-center text-lg font-semibold text-sauge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauge"
+      >
+        Me connecter
+      </a>
+      <a
         href="/commencer"
-        className="mt-8 block rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauge"
+        className="mt-3 block rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauge"
       >
         Commencer gratuitement
       </a>
