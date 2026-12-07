@@ -9,6 +9,7 @@ const inclus = [
   "« Puis-je manger ça ? » : un avis vert, orange ou rouge pour tes aliments, avec scan de code-barres, adapté à ta maladie",
   "Ton journal de bord, sans limite : sommeil, repas, énergie, ressenti",
   "Toutes les cartes « Le savais-tu ? » pour comprendre ta maladie",
+  "La Map : les restaurants, cafés, boulangeries et pâtisseries adaptés à ton régime autour de toi, avec les avis des membres",
   "Les nouvelles recettes ajoutées au fil du temps",
 ];
 
@@ -27,7 +28,7 @@ const questions = [
   },
   {
     q: "À quoi sert exactement ce que je paie ?",
-    r: "À l’accès complet : les recettes de ton régime, « Puis-je manger ça ? » avec le scan de code-barres, le journal de bord sans limite, les cartes explicatives et les nouveautés.",
+    r: "À l’accès complet : les recettes de ton régime, « Puis-je manger ça ? » avec le scan de code-barres, le journal de bord sans limite, les cartes explicatives, la Map des lieux adaptés à ton régime avec les avis des membres, et les nouveautés.",
   },
 ];
 

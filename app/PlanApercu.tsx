@@ -97,6 +97,10 @@ export default function PlanApercu(p: { maladies: string[]; phase: string | null
             <span>Toutes les cartes « Le savais-tu ? »</span>
             <Cadenas />
           </li>
+          <li className="flex justify-between gap-4 py-3">
+            <span>La Map des lieux adaptés à ton régime, avec les avis des membres</span>
+            <Cadenas />
+          </li>
         </ul>
       </section>
 
