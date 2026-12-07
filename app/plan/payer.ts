@@ -20,6 +20,8 @@ export async function payer() {
       ...(client ? { customer: client } : { customer_email: email }),
       payment_method_options: { card: { request_three_d_secure: "any" } },
       locale: "fr",
+      // Toujours 9,90 €, même depuis l’étranger (pas de conversion automatique dans la monnaie du visiteur).
+      adaptive_pricing: { enabled: false },
       success_url: `${base}/merci?session={CHECKOUT_SESSION_ID}`,
       cancel_url: `${base}/plan`,
     });
