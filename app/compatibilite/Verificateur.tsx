@@ -5,6 +5,7 @@ import { aliments, normaliser, situations, type SituationId, type Verdict } from
 import { trouver } from "./approx";
 import Scanner from "./Scanner";
 import { NOMS_COURTS, pire } from "./croiser";
+import { avisRegimes, REGIMES_AVIS } from "./regimes";
 const style: Record<Verdict, { titre: string; icone: string; carte: string; pastille: string }> = {
   v: {
     titre: "Compatible",
@@ -26,11 +27,13 @@ const style: Record<Verdict, { titre: string; icone: string; carte: string; past
   },
 };
 
-export default function Verificateur({ disponibles }: { disponibles: SituationId[] }) {
+export default function Verificateur({ disponibles, regimes = [] }: { disponibles: SituationId[]; regimes?: string[] }) {
   const [recherche, setRecherche] = useState("");
 
   const info = situations.find((s) => s.id === disponibles[0])!;
-  const plusieurs = disponibles.length > 1;
+  // Régimes du profil qui changent l'avis (anti-inflammatoire n'exclut aucun aliment).
+  const sesRegimes = REGIMES_AVIS.filter((r) => regimes.includes(r.id));
+  const plusieurs = disponibles.length > 1 || sesRegimes.length > 0;
 
   const { resultats, approx } = useMemo(() => {
     const q = normaliser(recherche);
@@ -46,11 +49,11 @@ export default function Verificateur({ disponibles }: { disponibles: SituationId
   return (
     <div className="mt-6">
       <p className="text-sm font-semibold text-sauge">
-        {plusieurs ? `Avis croisé pour : ${disponibles.map((d) => NOMS_COURTS[d] ?? d).join(" + ")}` : info.label}
+        {plusieurs ? `Avis croisé pour : ${[...disponibles.map((d) => NOMS_COURTS[d] ?? d), ...sesRegimes.map((r) => r.label.toLowerCase())].join(" + ")}` : info.label}
       </p>
       <p className="mt-2 text-sm leading-relaxed text-brun/80">
         {plusieurs
-          ? "Je retiens l’avis le plus prudent de tes maladies. Vert : compatible avec toutes. Orange : à vérifier ou en petite quantité pour au moins une. Rouge : à éviter pour au moins une."
+          ? "Je retiens l’avis le plus prudent entre ta maladie et tes régimes. Vert : compatible avec tout. Orange : à vérifier ou en petite quantité. Rouge : à éviter pour au moins l’un d’eux."
           : info.aide}
       </p>
       <label htmlFor="recherche" className="mt-5 block font-semibold">
@@ -79,12 +82,15 @@ export default function Verificateur({ disponibles }: { disponibles: SituationId
 
       <ul className="mt-2 space-y-3">
         {resultats.map((a) => {
-          const avis = disponibles.map((d) => ({ d, v: a[d][0], note: a[d][1] }));
+          const avis = [
+            ...disponibles.map((d) => ({ d: NOMS_COURTS[d] ?? d, v: a[d][0], note: a[d][1] })),
+            ...avisRegimes(a, regimes).map((r) => ({ d: r.label, v: r.v, note: r.note })),
+          ];
           const v = pire(avis.map((x) => x.v));
           const st = style[v];
           // Plusieurs maladies : on montre d'abord ce qui pose question, puis le reste.
           const notes = plusieurs
-            ? [...avis].sort((x, y) => "rov".indexOf(x.v) - "rov".indexOf(y.v)).map((x) => ({ v: x.v, texte: `${NOMS_COURTS[x.d] ?? x.d} : ${x.note}` }))
+            ? [...avis].sort((x, y) => "rov".indexOf(x.v) - "rov".indexOf(y.v)).map((x) => ({ v: x.v, texte: `${x.d} : ${x.note}` }))
             : [{ v, texte: avis[0].note }];
           return (
             <li key={a.nom} className={`rounded-2xl border px-5 py-4 ${st.carte}`}>

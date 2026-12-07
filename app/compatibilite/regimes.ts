@@ -1,0 +1,146 @@
+// Avis selon les régimes alimentaires enregistrés dans le profil (en plus de l'avis selon la maladie).
+// Sans gluten et sans FODMAP reprennent les avis existants ; sans lactose, végétarien, vegan et paléo
+// se basent sur la composition des aliments.
+import type { Aliment, Verdict } from "./avis";
+
+export type RegimeAvis = { id: string; label: string };
+export const REGIMES_AVIS: RegimeAvis[] = [
+  { id: "sans-gluten", label: "Sans gluten" },
+  { id: "sans-lactose", label: "Sans lactose" },
+  { id: "sans-fodmap", label: "Sans FODMAP" },
+  { id: "vegetarien", label: "Végétarien" },
+  { id: "vegan", label: "Vegan" },
+  { id: "paleo", label: "Paléo" },
+];
+
+type Table = Record<string, [Verdict, string]>;
+
+const AFFINE: [Verdict, string] = ["v", "Fromage affiné : il ne reste presque plus de lactose."];
+const LACTOSE: Table = {
+  "Lait de vache": ["r", "Contient beaucoup de lactose. Prends un lait sans lactose ou une boisson végétale."],
+  "Glace": ["r", "Faite avec du lait et de la crème : contient du lactose. Il existe des glaces sans lactose et des sorbets."],
+  "Dessert lacté (crème dessert, flan, riz au lait)": ["r", "Fait avec du lait : contient du lactose."],
+  "Lait aromatisé et boisson lactée": ["r", "Fait avec du lait : contient du lactose."],
+  "Fromage blanc et ricotta": ["r", "Fromage frais : contient encore beaucoup de lactose."],
+  "Sauces crème, fromage et béchamel": ["r", "Faites avec du lait ou de la crème : contiennent du lactose."],
+  "Yaourt nature": ["o", "Contient du lactose, en partie digéré par ses ferments : souvent mieux toléré que le lait. Il existe des yaourts sans lactose."],
+  "Yaourt aux fruits ou sucré": ["o", "Contient du lactose. Il existe des yaourts sans lactose."],
+  "Yaourt allégé édulcoré": ["o", "Contient du lactose. Il existe des yaourts sans lactose."],
+  "Crème fraîche": ["o", "Contient un peu de lactose. Il existe de la crème sans lactose."],
+  "Mozzarella": ["o", "Fromage frais : contient un peu de lactose."],
+  "Fromage fondu en portions": ["o", "Souvent additionné de lait en poudre : vérifie l'étiquette."],
+  "Fromage fondu en tranches": ["o", "Souvent additionné de lait en poudre : vérifie l'étiquette."],
+  "Fromage à tartiner nature": ["o", "Fromage frais : contient du lactose."],
+  "Fromage à tartiner ail et fines herbes": ["o", "Fromage frais : contient du lactose."],
+  "Fondue savoyarde": ["o", "Fromages affinés pauvres en lactose, mais souvent avec du vin et parfois de la crème : en petite quantité."],
+  "Chocolat au lait": ["o", "Contient du lait en poudre, donc du lactose. Le chocolat noir en contient peu ou pas."],
+  "Poudre chocolatée et chocolat chaud": ["o", "Contient souvent du lait en poudre, et se prépare avec du lait : choisis un lait sans lactose."],
+  "Pâte à tartiner chocolat-noisette": ["o", "Contient du lait écrémé en poudre : vérifie l'étiquette."],
+  "Barres chocolatées": ["o", "Contiennent souvent du lait : vérifie l'étiquette."],
+  "Chocolats fourrés, bonbons chocolatés et chocolats de fête": ["o", "Contiennent souvent du lait : vérifie l'étiquette."],
+  "Gâteaux, biscuits et viennoiseries": ["o", "Souvent faits avec du beurre ou du lait : vérifie l'étiquette."],
+  "Pâtisseries industrielles fourrées": ["o", "Contiennent souvent du lait : vérifie l'étiquette."],
+  "Crêpes et gaufres": ["o", "Faites avec du lait : choisis-les maison avec un lait sans lactose."],
+  "Purée en flocons": ["o", "Contient souvent du lait en poudre : vérifie l'étiquette."],
+  "Pizza": ["o", "Le fromage et parfois la crème apportent du lactose."],
+  "Quiche, tarte salée et feuilletés": ["o", "Crème, lait et fromage : contiennent du lactose."],
+  "Plats préparés": ["o", "Contiennent souvent du lait ou de la crème : vérifie l'étiquette."],
+  "Gnocchis, raviolis et pâtes farcies": ["o", "Les farces contiennent souvent du fromage : vérifie l'étiquette."],
+  "Barres protéinées": ["o", "Souvent à base de protéines de lait : vérifie l'étiquette."],
+  "Guacamole, tzatziki et trempettes": ["o", "Le tzatziki et certaines trempettes sont au yaourt : vérifie l'étiquette."],
+  "Pain de mie et pain industriel": ["o", "Contient parfois du lait : vérifie l'étiquette."],
+  "Jambon blanc": ["o", "Du lactose est parfois ajouté : vérifie l'étiquette."],
+  "Saucisse type knacki ou Strasbourg": ["o", "Du lactose est parfois ajouté : vérifie l'étiquette."],
+  "Charcuterie de volaille (dinde, poulet)": ["o", "Du lactose est parfois ajouté : vérifie l'étiquette."],
+  "Comté": AFFINE, "Parmesan": AFFINE, "Emmental": AFFINE, "Gruyère": AFFINE, "Cheddar": AFFINE, "Gouda": AFFINE, "Cantal et tomme": AFFINE,
+  "Brie et camembert": ["v", "Fromage affiné : très peu de lactose."],
+  "Beurre": ["v", "Très peu de lactose."],
+  "Lait et yaourt sans lactose": ["v", "Sans lactose."],
+};
+
+const VIANDE: [Verdict, string] = ["r", "Viande ou poisson."];
+const ANIMAUX_CHAIR = [
+  "Viande rouge nature", "Viande blanche nature", "Volaille nature", "Poisson blanc nature", "Poisson gras nature", "Jambon blanc",
+  "Jambon de Parme", "Jambon Serrano", "Saucisson sec", "Bacon", "Saucisse type knacki ou Strasbourg", "Saucisse de Toulouse", "Merguez",
+  "Surimi", "Nuggets et poisson pané", "Crevettes et fruits de mer", "Pâté et rillettes", "Chorizo, salami et mortadelle",
+  "Charcuterie de volaille (dinde, poulet)", "Thon et poisson en conserve",
+];
+const VEGETARIEN: Table = {
+  ...Object.fromEntries(ANIMAUX_CHAIR.map((n) => [n, VIANDE])),
+  "Bonbons gélifiés": ["r", "Contiennent souvent de la gélatine animale : il existe des versions sans gélatine."],
+  "Burger, sandwich et kebab": ["o", "Souvent avec de la viande : il existe des versions végétariennes."],
+  "Bouillon cube": ["o", "Souvent à la viande : choisis un bouillon de légumes."],
+  "Plats préparés": ["o", "Contiennent souvent de la viande ou du poisson : vérifie l'étiquette."],
+  "Pizza": ["o", "Vérifie la garniture."],
+  "Quiche, tarte salée et feuilletés": ["o", "Souvent avec des lardons ou du jambon : vérifie la garniture."],
+  "Nems, samossas et beignets salés": ["o", "Souvent à la viande ou aux crevettes : vérifie la garniture."],
+  "Soupes en sachet ou en brique": ["o", "Certaines contiennent de la viande : vérifie l'étiquette."],
+  "Gnocchis, raviolis et pâtes farcies": ["o", "Certaines farces contiennent de la viande : vérifie l'étiquette."],
+  "Meringues, nougats et confiseries de fête": ["o", "Certaines confiseries contiennent de la gélatine : vérifie l'étiquette."],
+};
+
+const LAITIER: [Verdict, string] = ["r", "Produit laitier."];
+const LAITIERS = [
+  "Lait de vache", "Yaourt nature", "Lait et yaourt sans lactose", "Comté", "Parmesan", "Emmental", "Gruyère", "Cheddar", "Gouda",
+  "Cantal et tomme", "Mozzarella", "Brie et camembert", "Fromage blanc et ricotta", "Fromage fondu en portions", "Fromage fondu en tranches",
+  "Fromage à tartiner nature", "Fromage à tartiner ail et fines herbes", "Fondue savoyarde", "Beurre", "Crème fraîche", "Glace",
+  "Yaourt aux fruits ou sucré", "Yaourt allégé édulcoré", "Dessert lacté (crème dessert, flan, riz au lait)", "Lait aromatisé et boisson lactée",
+  "Sauces crème, fromage et béchamel",
+];
+const VEGAN: Table = {
+  ...VEGETARIEN,
+  ...Object.fromEntries(LAITIERS.map((n) => [n, LAITIER])),
+  "Œufs": ["r", "Produit animal."],
+  "Miel": ["r", "Produit animal (abeilles) : le sirop d'érable ou d'agave le remplace."],
+  "Mayonnaise": ["r", "Faite avec du jaune d'œuf : il existe des mayonnaises vegan."],
+  "Chocolat au lait": ["r", "Contient du lait : le chocolat noir est souvent vegan, vérifie l'étiquette."],
+  "Meringues, nougats et confiseries de fête": ["r", "Blancs d'œufs, miel ou gélatine : rarement vegan."],
+  "Gâteaux, biscuits et viennoiseries": ["o", "Souvent avec du beurre, du lait ou des œufs : vérifie l'étiquette."],
+  "Pâtisseries industrielles fourrées": ["o", "Souvent avec du lait ou des œufs : vérifie l'étiquette."],
+  "Crêpes et gaufres": ["o", "Faites avec du lait et des œufs : il existe des recettes vegan."],
+  "Barres chocolatées": ["o", "Contiennent souvent du lait : vérifie l'étiquette."],
+  "Chocolats fourrés, bonbons chocolatés et chocolats de fête": ["o", "Contiennent souvent du lait : vérifie l'étiquette."],
+  "Pâte à tartiner chocolat-noisette": ["o", "Contient souvent du lait : il existe des versions vegan."],
+  "Poudre chocolatée et chocolat chaud": ["o", "Contient souvent du lait en poudre : vérifie l'étiquette."],
+  "Pesto et tapenade": ["o", "Le pesto contient souvent du parmesan : vérifie l'étiquette."],
+  "Guacamole, tzatziki et trempettes": ["o", "Le tzatziki est au yaourt : le guacamole et le houmous sont vegan."],
+  "Pâte feuilletée, brisée ou à pizza": ["o", "Souvent au beurre : il existe des pâtes à l'huile végétale."],
+  "Purée en flocons": ["o", "Contient souvent du lait en poudre : vérifie l'étiquette."],
+  "Barres protéinées": ["o", "Souvent à base de protéines de lait : vérifie l'étiquette."],
+  "Muesli et granola": ["o", "Contient parfois du miel : vérifie l'étiquette."],
+  "Barres de céréales": ["o", "Contiennent souvent du miel ou du lait : vérifie l'étiquette."],
+  "Pain de mie et pain industriel": ["o", "Contient parfois du lait ou du beurre : vérifie l'étiquette."],
+  "Wraps, naans et pains pita": ["o", "Les naans sont souvent au yaourt : vérifie l'étiquette."],
+  "Steak végétal et substituts de viande": ["o", "Certains contiennent de l'œuf ou du lait : vérifie l'étiquette."],
+  "Margarine": ["o", "Certaines contiennent du petit-lait : vérifie l'étiquette."],
+};
+
+// Paléo : ni céréales, ni légumineuses, ni produits laitiers, ni sucres et produits transformés.
+function paleo(a: Aliment): [Verdict, string] | null {
+  const ok = new Set(["Patate douce", "Lait d'amande", "Miel", "Sirop d'érable", "Compote sans sucre ajouté", "Œufs", "Huile d'olive", "Herbes et épices pures", "Avocat"]);
+  if (ok.has(a.nom)) return null;
+  if (a.nom === "Pomme de terre") return ["o", "Souvent évitée dans le paléo strict, acceptée dans les versions plus souples."];
+  if (a.categorie === "Céréales et féculents") return ["r", "Céréale : exclue du paléo."];
+  if (a.categorie === "Légumineuses et soja") return ["r", "Légumineuse : exclue du paléo."];
+  if (a.categorie === "Laitages et alternatives") return ["r", "Exclu du paléo."];
+  if (a.categorie === "Sucres et douceurs") return ["r", "Sucre ou produit sucré : exclu du paléo."];
+  if (a.categorie === "Produits transformés") return ["r", "Produit transformé : exclu du paléo."];
+  return null;
+}
+
+// Avis de chaque régime coché pour un aliment (seulement ceux qui ont quelque chose à dire).
+export function avisRegimes(a: Aliment, regimes: string[]): { label: string; v: Verdict; note: string }[] {
+  const sortie: { label: string; v: Verdict; note: string }[] = [];
+  for (const r of REGIMES_AVIS) {
+    if (!regimes.includes(r.id)) continue;
+    let avis: [Verdict, string] | null | undefined = null;
+    if (r.id === "sans-gluten") avis = a.coeliaque;
+    else if (r.id === "sans-fodmap") avis = a.sii;
+    else if (r.id === "sans-lactose") avis = LACTOSE[a.nom];
+    else if (r.id === "vegetarien") avis = VEGETARIEN[a.nom];
+    else if (r.id === "vegan") avis = VEGAN[a.nom];
+    else if (r.id === "paleo") avis = paleo(a);
+    if (avis) sortie.push({ label: r.label, v: avis[0], note: avis[1] });
+  }
+  return sortie;
+}

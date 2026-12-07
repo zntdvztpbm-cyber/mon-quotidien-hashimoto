@@ -32,7 +32,7 @@ export default async function Recettes({ searchParams }: { searchParams: Promise
       <section className="mt-6">
         <h2 className="font-titre text-xl font-semibold text-sauge">Puis-je manger ça ?</h2>
         <Verrou actif={!abonne}>
-          <Verificateur disponibles={disponibles.length ? disponibles : ["hashimoto"]} />
+          <Verificateur disponibles={disponibles.length ? disponibles : ["hashimoto"]} regimes={enregistres} />
         </Verrou>
       </section>
 
