@@ -4,6 +4,7 @@ import { adapter } from "@/lib/besoins";
 import { regimes, recettesPour, type Recette } from "../app/donnees";
 import Verrou, { Bandeau } from "../Verrou";
 import Retour from "./Retour";
+import BoutonCourses from "./BoutonCourses";
 
 // Page d'une liste de recettes (sous-rubrique ou sous-sous-rubrique) : régimes, quantités adaptées, recettes.
 export default async function ListeRecettes({
@@ -81,6 +82,7 @@ export default async function ListeRecettes({
                 <span className="font-semibold">Pourquoi cette association : </span>
                 {x.astuce}
               </p>
+              <BoutonCourses titre={x.titre} />
             </details>
           ))}
         </div>

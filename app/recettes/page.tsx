@@ -6,6 +6,7 @@ import { recettesPour } from "../app/donnees";
 import { RUBRIQUES } from "./rubriques";
 import Tuiles from "./Tuiles";
 import CycleRecettes from "./Cycle";
+import LienCourses from "./LienCourses";
 import { phaseDuJour } from "./phases";
 import { clientAdmin } from "@/lib/supabase";
 import Verrou, { Bandeau } from "../Verrou";
@@ -66,7 +67,10 @@ export default async function Recettes() {
 
 
       <section className="mt-10">
-        <h2 className="font-titre text-xl font-semibold text-sauge">Mes recettes</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-titre text-xl font-semibold text-sauge">Mes recettes</h2>
+          <LienCourses />
+        </div>
         {montrerCycle && <CycleRecettes actuelle={actuelle} />}
         <Tuiles
           items={RUBRIQUES.map((r) => ({ href: `/recettes/${r.id}`, label: r.label, accroche: r.accroche, nombre: toutes.filter((x) => x.rubrique === r.id).length }))}
