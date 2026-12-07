@@ -45,8 +45,8 @@ export default async function Messages({ searchParams }: { searchParams: Promise
   return (
     <main className="mx-auto max-w-xl px-6 pb-28 pt-10">
       <Rafraichir secondes={15} />
-      <Link prefetch={true} href="/espace" className="text-sm font-semibold text-sauge underline">
-        ← Retour à l’accueil
+      <Link prefetch={true} href="/map" className="text-sm font-semibold text-sauge underline">
+        ← Retour à la Map
       </Link>
       <h1 className="mt-4 font-titre text-3xl font-bold leading-tight">Messages</h1>
 

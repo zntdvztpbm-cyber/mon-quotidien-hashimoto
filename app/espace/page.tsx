@@ -7,7 +7,6 @@ import { ajouterActivite, retirerActivite } from "./actions";
 import Hydratation from "../recettes/Hydratation";
 import { clientAdmin } from "@/lib/supabase";
 import Avatar from "../Avatar";
-import { nonLus } from "@/lib/membres";
 
 const REPAS = [
   { label: "Petit-déjeuner", part: 0.25 },
@@ -35,7 +34,6 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
   const objectifEau = Math.round(((profil.sexe === "homme" ? 2000 : 1600) + (minutesSport / 60) * 500) / 100) * 100;
   const { profil: profilOk } = await searchParams;
   const { data: id } = membre ? await clientAdmin().from("abonnes").select("pseudo, photo").eq("email", membre).maybeSingle() : { data: null };
-  const messagesNonLus = abonne ? await nonLus(membre) : 0;
   const identite = id ? { pseudo: (id.pseudo as string | null) ?? "", photo: (id.photo as string | null) ?? null } : null;
 
   return (
@@ -49,19 +47,6 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
           </Link>
         )}
         <h1 className="font-titre text-3xl font-bold leading-tight">Mon plan</h1>
-        {abonne && (
-          <Link prefetch={true} href="/messages" aria-label={messagesNonLus ? `Messages, ${messagesNonLus} non lus` : "Messages"} className="relative ml-auto shrink-0 p-1 text-sauge">
-            <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="5" width="18" height="14" rx="2" />
-              <path d="m3.5 6.5 8.5 7 8.5-7" />
-            </svg>
-            {messagesNonLus > 0 && (
-              <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-terracotta px-1.5 text-center text-xs font-bold leading-5 text-white">
-                {messagesNonLus > 9 ? "9+" : messagesNonLus}
-              </span>
-            )}
-          </Link>
-        )}
         {!membre && (
           <Link prefetch={true} href="/connexion" className="ml-auto text-sm text-sauge underline">
             Me connecter
