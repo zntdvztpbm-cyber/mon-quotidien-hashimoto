@@ -32,6 +32,8 @@ export default function Chargement() {
 
   const montrer = () => {
     enCours.current++;
+    // Le clavier se range dès que le chargement commence (ex. connexion lancée par le remplissage automatique de Safari).
+    (document.activeElement as HTMLElement | null)?.blur?.();
     if (fermeture.current !== null) { clearTimeout(fermeture.current); fermeture.current = null; }
     setVisible((v) => {
       if (!v) debutVoile.current = performance.now();
