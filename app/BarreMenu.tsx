@@ -1,5 +1,6 @@
 "use client";
 // Menu de l'appli : 5 icônes fixées en bas de l'écran, visibles seulement dans l'espace membre.
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const trait = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -75,8 +76,10 @@ export default function BarreMenu() {
             const ici = o === actif;
             return (
               <li key={o.href} className="flex-1">
-                <a
+                {/* Navigation sans rechargement, page préparée à l'avance : l'onglet s'ouvre tout de suite. */}
+                <Link
                   href={o.href}
+                  prefetch={true}
                   aria-current={ici ? "page" : undefined}
                   className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs ${
                     ici ? "font-bold text-sauge" : "text-brun/60"
@@ -84,7 +87,7 @@ export default function BarreMenu() {
                 >
                   {o.icone}
                   <span>{o.label}</span>
-                </a>
+                </Link>
               </li>
             );
           })}

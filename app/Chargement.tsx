@@ -1,73 +1,74 @@
 "use client";
 // Écran d'attente : voile blanc, le A d'Alliée s'écrit et se colore, puis un cœur terracotta part du pied du A,
-// l'entoure et s'arrête un peu après la pointe du bas. Il ne s'affiche que si l'attente dépasse un tiers de seconde :
-// changement de page, enregistrement (actions serveur), connexion.
+// l'entoure et s'arrête un peu après la pointe du bas. Il s'affiche quand on envoie un formulaire (enregistrer,
+// se connecter, s'inscrire), et reste le temps que l'animation se termine. Pas pour les changements d'onglet.
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
-const DELAI = 350;
 const COEUR = "M95 91 C101 92 107 89 107 83 C107 77 99 76 99 82 C99 88 113 88 121 74 C131 56 129 30 111 21 C95 13 80 21 72 35 C65 21 50 13 34 19 C14 27 9 52 21 72 C33 92 55 110 70 124 C80 115 89 104 95 91";
+
+// Durées de l'animation : le A s'écrit (1 s), puis le cœur se trace (1,6 s) ; le voile reste au moins jusqu'à la fin du cœur.
+const DUREE_A = 1.0;
+const DUREE_COEUR = 1.6;
+const DUREE_MIN = (DUREE_A + DUREE_COEUR) * 1000 + 300;
 
 export default function Chargement() {
   const [visible, setVisible] = useState(false);
   const enCours = useRef(0);
-  const minuteur = useRef<number | null>(null);
+  const debutVoile = useRef(0);
+  const arme = useRef(0);
+  const fermeture = useRef<number | null>(null);
   const modele = useRef<SVGPathElement>(null);
   const trait = useRef<SVGPolylineElement>(null);
   const rideau = useRef<SVGRectElement>(null);
   const chemin = usePathname();
   const params = useSearchParams();
 
-  const demarrer = () => {
+  const montrer = () => {
     enCours.current++;
-    if (minuteur.current === null) minuteur.current = window.setTimeout(() => setVisible(true), DELAI);
+    if (fermeture.current !== null) { clearTimeout(fermeture.current); fermeture.current = null; }
+    setVisible((v) => {
+      if (!v) debutVoile.current = performance.now();
+      return true;
+    });
   };
-  const terminer = (tout = false) => {
-    enCours.current = tout ? 0 : Math.max(0, enCours.current - 1);
+  // Le voile part quand tout est fini, mais jamais avant la fin du tracé du cœur.
+  const fermerQuandPossible = () => {
     if (enCours.current > 0) return;
-    if (minuteur.current !== null) clearTimeout(minuteur.current);
-    minuteur.current = null;
-    setVisible(false);
+    const reste = Math.max(0, debutVoile.current + DUREE_MIN - performance.now());
+    if (fermeture.current !== null) clearTimeout(fermeture.current);
+    fermeture.current = window.setTimeout(() => { fermeture.current = null; if (enCours.current === 0) setVisible(false); }, reste);
   };
 
-  // La page a changé : l'attente est finie.
-  useEffect(() => terminer(true), [chemin, params]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Nouvelle page après un enregistrement (redirection) : on laisse l'animation se terminer.
+  useEffect(() => { if (visible) fermerQuandPossible(); }, [chemin, params]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    // 1. Liens internes (onglets, pages) : rechargement complet ou navigation de l'appli.
-    const clic = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      const a = (e.target as Element | null)?.closest?.("a");
-      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
-      const url = new URL(a.href, location.href);
-      if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
-      demarrer();
-    };
-    // 2. Actions serveur (enregistrer, se connecter…) et navigations de l'appli : suivies via fetch.
+    // Un formulaire vient d'être envoyé (enregistrer, se connecter, s'inscrire) : la prochaine action serveur affiche le voile.
+    const envoi = () => { arme.current = Date.now() + 2000; };
     const original = window.fetch;
     window.fetch = async (...args: Parameters<typeof fetch>) => {
       const init = args[1];
       const entetes = new Headers(init?.headers ?? (args[0] instanceof Request ? args[0].headers : undefined));
-      const suivi = (entetes.has("Next-Action") || entetes.has("RSC")) && !entetes.has("Next-Router-Prefetch");
-      if (!suivi) return original(...args);
-      demarrer();
+      if (!entetes.has("Next-Action") || Date.now() > arme.current) return original(...args);
+      arme.current = 0;
+      montrer();
       try {
         return await original(...args);
       } finally {
-        terminer();
+        enCours.current = Math.max(0, enCours.current - 1);
+        fermerQuandPossible();
       }
     };
-    // 3. Retour arrière (page restaurée depuis la mémoire du navigateur) : on enlève le voile.
-    const retour = () => terminer(true);
-    document.addEventListener("click", clic, true);
+    const retour = () => { enCours.current = 0; setVisible(false); };
+    document.addEventListener("submit", envoi, true);
     window.addEventListener("pageshow", retour);
     return () => {
-      document.removeEventListener("click", clic, true);
+      document.removeEventListener("submit", envoi, true);
       window.removeEventListener("pageshow", retour);
       window.fetch = original;
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
   // Animation : le A se colore de gauche à droite (1,2 s), puis le cœur se trace en boucle.
   useEffect(() => {
     if (!visible || !modele.current) return;
@@ -89,9 +90,11 @@ export default function Chargement() {
     let raf = 0;
     const pas = (t: number) => {
       const e = (t - debut) / 1000;
-      rideau.current?.setAttribute("width", String(Math.round(36 + 68 * Math.min(1, e / 1.2))));
-      if (e > 1.2 && trait.current) {
-        const k = ((e - 1.2) % 2.8) / 2.8;
+      rideau.current?.setAttribute("width", String(Math.round(36 + 68 * Math.min(1, e / DUREE_A))));
+      if (e > DUREE_A && trait.current) {
+        // Premier tour : 1,6 s de tracé puis le cœur reste ; si l'attente continue, il s'efface et se redessine.
+        const cycle = DUREE_COEUR / 0.65;
+        const k = ((e - DUREE_A) % cycle) / cycle;
         const dessin = Math.min(1, k / 0.65);
         const n = Math.round(N * (1 - Math.pow(1 - dessin, 2)));
         trait.current.setAttribute("points", pts.slice(0, Math.max(2, n + 1)).join(" "));
@@ -114,7 +117,7 @@ export default function Chargement() {
       aria-label={visible ? "Chargement" : undefined}
       className={`fixed inset-0 z-[100] flex items-center justify-center bg-white/85 transition-opacity duration-200 ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
-      <style>{`.chargement-a{fill:none;stroke:#4f6b57;stroke-width:1.2;stroke-dasharray:500;stroke-dashoffset:500}.chargement-on .chargement-a{animation:chargement-trace 1.2s linear forwards}@keyframes chargement-trace{to{stroke-dashoffset:0}}`}</style>
+      <style>{`.chargement-a{fill:none;stroke:#4f6b57;stroke-width:1.2;stroke-dasharray:500;stroke-dashoffset:500}.chargement-on .chargement-a{animation:chargement-trace 1s linear forwards}@keyframes chargement-trace{to{stroke-dashoffset:0}}`}</style>
       <svg viewBox="0 0 140 140" width="180" height="180" className={visible ? "chargement-on" : ""} style={{ overflow: "visible" }} aria-hidden="true">
         <defs>
           <clipPath id="chargement-revele">
