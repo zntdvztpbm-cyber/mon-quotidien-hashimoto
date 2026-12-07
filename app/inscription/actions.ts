@@ -26,10 +26,11 @@ export async function creerCompte(f: FormData): Promise<{ message: string }> {
   const taille = nombre(f, "taille_cm", 120, 220);
   const poids = nombre(f, "poids_kg", 30, 250);
   const nap = nombre(f, "nap", 1, 2.5);
-  const maladies = choix(f, "maladie", maladiesChoix);
+  const sansCycle = (x: string) => f.get("sexe") !== "homme" || !["sopk", "cycle"].includes(x);
+  const maladies = choix(f, "maladie", maladiesChoix).filter(sansCycle);
   const regs = choix(f, "regime", regimes);
-  const genes = choix(f, "gene", gGenes);
-  const bes = choix(f, "besoin", besoins);
+  const genes = choix(f, "gene", gGenes).filter(sansCycle);
+  const bes = choix(f, "besoin", besoins).filter(sansCycle);
   const phase = String(f.get("phase") ?? "");
 
   if (!FORMAT_EMAIL.test(email)) return { message: "Entre une adresse e-mail valide." };
@@ -89,6 +90,7 @@ export async function creerCompte(f: FormData): Promise<{ message: string }> {
 
   const supabase = await clientSupabase();
   await supabase.auth.signInWithPassword({ email, password: mdp });
+  (await cookies()).set("alliee_sexe", sexe, { path: "/", maxAge: 31536000, sameSite: "lax" });
   (await cookies()).set("alliee_membre", existant?.statut === "actif" ? "actif" : "gratuit", { path: "/", maxAge: 31536000, sameSite: "lax" });
   redirect("/espace");
 }

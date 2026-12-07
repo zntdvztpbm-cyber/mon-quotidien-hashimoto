@@ -10,6 +10,7 @@ export async function deconnecter() {
   const supabase = await clientSupabase();
   await supabase.auth.signOut();
   (await cookies()).delete("alliee_membre");
+  (await cookies()).delete("alliee_sexe");
   redirect("/");
 }
 

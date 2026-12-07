@@ -97,7 +97,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
           <div className="mt-2 flex flex-col gap-2">
           {/* La question s'ouvre juste sous Hashimoto (ou sous Basedow si seul Basedow est coché). */}
           <style>{`.bloc-thyroide{display:none;order:2}form:has(input[name=maladie][value=hashimoto]:checked) .bloc-thyroide,form:has(input[name=maladie][value=basedow]:checked) .bloc-thyroide{display:block}form:has(input[name=maladie][value=hashimoto]:not(:checked)) .bloc-thyroide{order:4}`}</style>
-            {maladiesChoix.map((m, i) => (
+            {maladiesChoix.filter((m) => p?.sexe !== "homme" || m.id !== "sopk").map((m, i) => (
               <label key={m.id} style={{ order: i * 2 + 1 }} className="flex cursor-pointer items-center gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-3 text-lg">
                 <input type="checkbox" name="maladie" value={m.id} defaultChecked={maladiesActuelles.includes(m.id)} className="h-5 w-5 accent-sauge" />
                 {m.label}
@@ -133,7 +133,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
           <legend className="text-lg font-semibold">Qu&rsquo;est-ce qui te pèse le plus au quotidien ?</legend>
           <p className="text-sm text-brun/70">Tu retrouves leurs explications dans « Le savais-tu ? ».</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {gGenes.map((g) => (
+            {gGenes.filter((g) => p?.sexe !== "homme" || g.id !== "cycle").map((g) => (
               <label key={g.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-sauge/40 bg-white px-4 py-2">
                 <input type="checkbox" name="gene" value={g.id} defaultChecked={((p?.genes as string[] | null) ?? []).includes(g.id)} className="h-5 w-5 accent-sauge" />
                 {g.label}
@@ -145,7 +145,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         <fieldset>
           <legend className="text-lg font-semibold">De quoi aurais-tu le plus besoin ?</legend>
           <div className="mt-2 flex flex-wrap gap-2">
-            {besoins.map((x) => (
+            {besoins.filter((x) => p?.sexe !== "homme" || x.id !== "cycle").map((x) => (
               <label key={x.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-sauge/40 bg-white px-4 py-2">
                 <input type="checkbox" name="besoin" value={x.id} defaultChecked={((p?.besoins as string[] | null) ?? []).includes(x.id)} className="h-5 w-5 accent-sauge" />
                 {x.label}

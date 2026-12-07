@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { clientAdmin, clientSupabase } from "@/lib/supabase";
 import { membreConnecte } from "@/lib/acces";
@@ -58,6 +59,7 @@ export async function enregistrerMesures(donnees: FormData) {
   const poids = nombre(donnees, "poids_kg", 30, 250);
   const nap = nombre(donnees, "nap", 1, 2.5);
   if (!sexe || !taille || !poids || !nap || !NIVEAUX.some((x) => x.valeur === nap)) redirect("/profil?section=mesures&erreur=mesures");
+  (await cookies()).set("alliee_sexe", sexe, { path: "/", maxAge: 31536000, sameSite: "lax" });
   await enregistrer(email, "mesures", {
     sexe,
     taille_cm: Math.round(taille),

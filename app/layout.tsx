@@ -3,6 +3,7 @@ import { Playfair_Display, Open_Sans } from "next/font/google";
 import "./globals.css";
 import BarreMenu from "./BarreMenu";
 import NouveauJour from "./NouveauJour";
+import Genre from "./Genre";
 
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", weight: ["600", "700"] });
 const openSans = Open_Sans({ subsets: ["latin"], variable: "--font-opensans" });
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <BarreMenu />
         <NouveauJour />
+        <Genre />
       </body>
     </html>
   );

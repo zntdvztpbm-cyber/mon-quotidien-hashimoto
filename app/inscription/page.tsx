@@ -49,7 +49,7 @@ function Puces({ nom, options }: { nom: string; options: { id: string; label: st
   return (
     <div className="mt-2 flex flex-wrap gap-2">
       {options.map((o) => (
-        <label key={o.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-sauge/40 bg-white px-4 py-2 has-[:checked]:border-sauge has-[:checked]:bg-sauge/10 has-[:checked]:font-semibold">
+        <label key={o.id} className={`${o.id === "cycle" ? "femmes " : ""}flex cursor-pointer items-center gap-2 rounded-full border border-sauge/40 bg-white px-4 py-2 has-[:checked]:border-sauge has-[:checked]:bg-sauge/10 has-[:checked]:font-semibold`}>
           <input type="checkbox" name={nom} value={o.id} className="h-5 w-5 accent-sauge" />
           {o.label}
         </label>
@@ -107,6 +107,7 @@ export default function Inscription() {
       )}
 
       <form onSubmit={envoyer} className="mt-8 space-y-10">
+        <style>{`form:has(input[name=sexe][value=homme]:checked) .femmes{display:none!important}`}</style>
         <section className="space-y-5">
           <h2 className={titre}>Mon compte</h2>
           <label className="block text-lg font-semibold">
@@ -199,7 +200,7 @@ export default function Inscription() {
             <div className="mt-2 flex flex-col gap-2">
               <style>{`.bloc-thyroide{display:none;order:2}form:has(input[name=maladie][value=hashimoto]:checked) .bloc-thyroide,form:has(input[name=maladie][value=basedow]:checked) .bloc-thyroide{display:block}form:has(input[name=maladie][value=hashimoto]:not(:checked)) .bloc-thyroide{order:4}`}</style>
               {maladiesChoix.map((m, i) => (
-                <label key={m.id} style={{ order: i * 2 + 1 }} className="flex cursor-pointer items-center gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-3 text-lg">
+                <label key={m.id} style={{ order: i * 2 + 1 }} className={`${m.id === "sopk" ? "femmes " : ""}flex cursor-pointer items-center gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-3 text-lg`}>
                   <input type="checkbox" name="maladie" value={m.id} className="h-5 w-5 accent-sauge" />
                   {m.label}
                 </label>
