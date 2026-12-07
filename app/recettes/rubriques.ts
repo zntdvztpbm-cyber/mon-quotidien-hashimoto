@@ -1,5 +1,6 @@
 // Rubriques des recettes : une page par rubrique, puis une page par sous-rubrique.
-export type Rubrique = { id: string; label: string; sous: { id: string; label: string }[] };
+export type SousRubrique = { id: string; label: string; sous?: { id: string; label: string }[] };
+export type Rubrique = { id: string; label: string; sous: SousRubrique[] };
 
 export const RUBRIQUES: Rubrique[] = [
   {
@@ -15,7 +16,19 @@ export const RUBRIQUES: Rubrique[] = [
     id: "repas",
     label: "Repas",
     sous: [
-      { id: "cuisine-du-monde", label: "Cuisine du monde" },
+      {
+        id: "cuisine-du-monde",
+        label: "Cuisine du monde",
+        sous: [
+          { id: "francaise", label: "Française" },
+          { id: "asiatique", label: "Asiatique" },
+          { id: "orientale", label: "Orientale" },
+          { id: "mexicaine", label: "Mexicaine" },
+          { id: "americaine", label: "Américaine" },
+          { id: "africaine", label: "Africaine" },
+          { id: "caribeenne", label: "Caribéenne" },
+        ],
+      },
       { id: "de-saison", label: "C’est de saison" },
       { id: "themes", label: "Thèmes" },
     ],
