@@ -86,7 +86,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
               et j&rsquo;adapte les quantités des recettes à toi.
             </p>
             <Verrou actif={!abonne}>
-              <a href="/profil" className="mt-4 block rounded-full bg-sauge px-6 py-4 text-center text-lg font-semibold text-white">
+              <a href="/profil?section=mesures" className="mt-4 block rounded-full bg-sauge px-6 py-4 text-center text-lg font-semibold text-white">
                 Compléter mon profil
               </a>
             </Verrou>

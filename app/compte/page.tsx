@@ -20,9 +20,9 @@ function Fleche() {
 
 const ligne = "flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-lg";
 
-export default async function Compte({ searchParams }: { searchParams: Promise<{ abonnement?: string }> }) {
+export default async function Compte({ searchParams }: { searchParams: Promise<{ abonnement?: string; enregistre?: string }> }) {
   const { email } = await abonneConnecte();
-  const { abonnement } = await searchParams;
+  const { abonnement, enregistre } = await searchParams;
   const { data } = await clientAdmin().from("abonnes").select("pseudo, photo").eq("email", email).maybeSingle();
   const pseudo = (data?.pseudo as string | null) ?? "";
   const photo = (data?.photo as string | null) ?? null;
@@ -43,6 +43,12 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
         </div>
       </div>
 
+      {enregistre && (
+        <p role="status" className="mt-6 rounded-2xl bg-sauge/15 px-5 py-4 text-lg">
+          C’est enregistré.
+        </p>
+      )}
+
       {abonnement && MESSAGES[abonnement] && (
         <p role="alert" className="mt-6 rounded-2xl border border-terracotta px-5 py-4 text-lg text-terracotta">
           {MESSAGES[abonnement]}
@@ -52,15 +58,19 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
       <section className="mt-8">
         <h2 className="px-1 font-titre text-xl font-semibold text-sauge">Mon compte</h2>
         <div className="mt-2 divide-y divide-sauge/20 overflow-hidden rounded-2xl border border-sauge/30 bg-white">
-          <a href="/profil" className={ligne}>
+          <a href="/profil?section=identite" className={ligne}>
             <span>Ma photo et mon pseudo</span>
             <Fleche />
           </a>
-          <a href="/profil#situation" className={ligne}>
+          <a href="/profil?section=infos" className={ligne}>
+            <span>Mes informations personnelles</span>
+            <Fleche />
+          </a>
+          <a href="/profil?section=situation" className={ligne}>
             <span>Ma situation et mes régimes</span>
             <Fleche />
           </a>
-          <a href="/profil#mesures" className={ligne}>
+          <a href="/profil?section=mesures" className={ligne}>
             <span>Mes mesures et mon activité</span>
             <Fleche />
           </a>

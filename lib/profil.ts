@@ -40,14 +40,20 @@ export async function appliquerParcours(email: string) {
   } catch {
     return;
   }
-  if (p.accord !== true) return;
-
   const { data } = await clientAdmin()
     .from("abonnes")
-    .select("pathologies, regimes, phase_thyroide, sexe")
+    .select("pathologies, regimes, phase_thyroide, sexe, prenom, date_naissance")
     .eq("email", email)
     .maybeSingle();
   if (!data) return;
+
+  // Prénom et date de naissance : repris même sans accord santé (ce ne sont pas des données de santé).
+  const ident: Record<string, unknown> = {};
+  if (typeof p.prenom === "string" && p.prenom.trim() && !data.prenom) ident.prenom = p.prenom.trim().slice(0, 40);
+  const date = typeof p.naissance === "string" ? dateNaissance(p.naissance) : null;
+  if (date && !data.date_naissance) Object.assign(ident, { date_naissance: date, annee_naissance: Number(date.slice(0, 4)) });
+  if (Object.keys(ident).length) await clientAdmin().from("abonnes").update(ident).eq("email", email);
+  if (p.accord !== true) return;
 
   const mots = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && /^[a-z0-9-]+$/.test(x)).slice(0, 12) : []);
   const nb = (v: unknown, min: number, max: number) => (typeof v === "number" && v >= min && v <= max ? v : null);
@@ -61,7 +67,7 @@ export async function appliquerParcours(email: string) {
   if (typeof p.phase === "string" && /^[a-z]+$/.test(p.phase) && !data.phase_thyroide) maj.phase_thyroide = p.phase;
 
   const sexe = p.sexe === "femme" || p.sexe === "homme" ? p.sexe : null;
-  const naissance = nb(p.annee, annee - 100, annee - 18);
+  const naissance = date ? Number(date.slice(0, 4)) : nb(p.annee, annee - 100, annee - 18);
   const taille = nb(p.taille, 120, 220);
   const poids = nb(p.poids, 30, 250);
   const nap = [1.4, 1.6, 1.8, 2.0].includes(p.nap as number) ? (p.nap as number) : null;
@@ -69,4 +75,13 @@ export async function appliquerParcours(email: string) {
     Object.assign(maj, { sexe, annee_naissance: naissance, taille_cm: taille, poids_kg: poids, nap, consentement_profil_le: new Date().toISOString() });
   }
   if (Object.keys(maj).length) await clientAdmin().from("abonnes").update(maj).eq("email", email);
+}
+
+// Date de naissance au format AAAA-MM-JJ, entre 18 et 100 ans, sinon null.
+export function dateNaissance(v: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  const d = new Date(v + "T12:00:00Z");
+  if (isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v) return null;
+  const age = (Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000);
+  return age >= 18 && age <= 100 ? v : null;
 }

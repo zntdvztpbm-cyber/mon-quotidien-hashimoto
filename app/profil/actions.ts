@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { clientAdmin } from "@/lib/supabase";
 import { abonneConnecte } from "@/lib/acces";
 import { NIVEAUX } from "@/lib/besoins";
+import { dateNaissance } from "@/lib/profil";
 import { regimes, phasesHashimoto, maladiesChoix } from "../app/donnees";
 
 function nombre(donnees: FormData, nom: string, min: number, max: number): number | null {
@@ -11,45 +12,58 @@ function nombre(donnees: FormData, nom: string, min: number, max: number): numbe
   return Number.isFinite(n) && n >= min && n <= max ? n : null;
 }
 
-export async function enregistrerProfil(donnees: FormData) {
-  const { email } = await abonneConnecte();
-  if (donnees.get("accord") !== "oui") redirect("/profil?erreur=accord");
+async function enregistrer(email: string, section: string, maj: Record<string, unknown>) {
+  const { error } = await clientAdmin().from("abonnes").update(maj).eq("email", email);
+  if (error) {
+    console.error("profil", section, error.message);
+    redirect(`/profil?section=${section}&erreur=enregistrement`);
+  }
+  redirect("/compte?enregistre=1");
+}
 
-  const annee = new Date().getFullYear();
+// Prénom et date de naissance.
+export async function enregistrerInfos(donnees: FormData) {
+  const { email } = await abonneConnecte();
+  const prenom = String(donnees.get("prenom") ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
+  const date = dateNaissance(String(donnees.get("naissance") ?? ""));
+  if (!prenom || !date) redirect("/profil?section=infos&erreur=infos");
+  await enregistrer(email, "infos", { prenom, date_naissance: date, annee_naissance: Number(date.slice(0, 4)) });
+}
+
+// Maladies, état de la thyroïde et régimes alimentaires.
+export async function enregistrerSituation(donnees: FormData) {
+  const { email } = await abonneConnecte();
+  if (donnees.get("accord") !== "oui") redirect("/profil?section=situation&erreur=accord");
+  const maladies = donnees.getAll("maladie").map(String).filter((m) => maladiesChoix.some((x) => x.id === m));
+  if (maladies.length === 0) redirect("/profil?section=situation&erreur=situation");
+  const choisis = donnees.getAll("regime").map(String).filter((r) => regimes.some((x) => x.id === r));
+  const phase = String(donnees.get("phase") ?? "");
+  const thyroide = maladies.includes("hashimoto") || maladies.includes("basedow");
+  await enregistrer(email, "situation", {
+    pathologies: maladies,
+    regimes: choisis.includes("aucun") ? ["aucun"] : choisis,
+    phase_thyroide: thyroide && phasesHashimoto.some((p) => p.id === phase) ? phase : null,
+    consentement_profil_le: new Date().toISOString(),
+  });
+}
+
+// Sexe, taille, poids et activité au quotidien.
+export async function enregistrerMesures(donnees: FormData) {
+  const { email } = await abonneConnecte();
+  if (donnees.get("accord") !== "oui") redirect("/profil?section=mesures&erreur=accord");
   const sexe = ["femme", "homme"].includes(String(donnees.get("sexe"))) ? String(donnees.get("sexe")) : null;
-  const naissance = nombre(donnees, "annee_naissance", annee - 100, annee - 18);
   const taille = nombre(donnees, "taille_cm", 120, 220);
   const poids = nombre(donnees, "poids_kg", 30, 250);
   const nap = nombre(donnees, "nap", 1, 2.5);
-  if (!sexe || !naissance || !taille || !poids || !nap || !NIVEAUX.some((x) => x.valeur === nap)) redirect("/profil?erreur=champs");
-
-  const maladies = donnees.getAll("maladie").map(String).filter((m) => maladiesChoix.some((x) => x.id === m));
-  if (maladies.length === 0) redirect("/profil?erreur=champs");
-
-  const choisis = donnees.getAll("regime").map(String).filter((r) => regimes.some((x) => x.id === r));
-  const phase = String(donnees.get("phase") ?? "");
-
-  const { error } = await clientAdmin()
-    .from("abonnes")
-    .update({
-      sexe,
-      annee_naissance: Math.round(naissance),
-      taille_cm: Math.round(taille),
-      poids_kg: Math.round(poids * 10) / 10,
-      nap,
-      regimes: choisis.includes("aucun") ? ["aucun"] : choisis,
-      pathologies: maladies,
-      sport_type: null,
-      sport_seances: null,
-      sport_minutes: null,
-      phase_thyroide: maladies.includes("hashimoto") && phasesHashimoto.some((p) => p.id === phase) ? phase : null,
-      consentement_profil_le: new Date().toISOString(),
-    })
-    .eq("email", email);
-
-  if (error) {
-    console.error("profil", error.message);
-    redirect("/profil?erreur=enregistrement");
-  }
-  redirect("/espace?profil=ok");
+  if (!sexe || !taille || !poids || !nap || !NIVEAUX.some((x) => x.valeur === nap)) redirect("/profil?section=mesures&erreur=mesures");
+  await enregistrer(email, "mesures", {
+    sexe,
+    taille_cm: Math.round(taille),
+    poids_kg: Math.round(poids * 10) / 10,
+    nap,
+    sport_type: null,
+    sport_seances: null,
+    sport_minutes: null,
+    consentement_profil_le: new Date().toISOString(),
+  });
 }

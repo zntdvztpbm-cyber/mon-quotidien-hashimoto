@@ -38,7 +38,6 @@ export default function PhotoProfil({ photo: initiale, pseudo }: { photo: string
 
   return (
     <section className="mt-6 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
-      <h2 className="text-lg font-semibold">Ma photo et mon pseudo</h2>
       <p className="text-sm text-brun/70">Ce que les autres membres voient à côté de tes avis et sur la carte.</p>
       <div className="mt-4 flex items-center gap-4">
         {photo ? (

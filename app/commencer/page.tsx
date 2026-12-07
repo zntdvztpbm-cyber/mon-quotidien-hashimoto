@@ -29,7 +29,7 @@ export default function Commencer() {
   const thyroide = (m?: string[]) => !!m?.some((x) => x === "hashimoto" || x === "basedow");
   const questions = toutes.filter((q) => q.cle !== "phase" || thyroide(rep.maladie));
   const total = questions.length + 1; // + l'étape « profil »
-  const [profil, setProfil] = useState({ sexe: "", annee: "", taille: "", poids: "", nap: "", accord: false });
+  const [profil, setProfil] = useState({ prenom: "", naissance: "", sexe: "", taille: "", poids: "", nap: "", accord: false });
   const [profilFait, setProfilFait] = useState(false);
 
   function aller(n: number) {
@@ -68,7 +68,9 @@ export default function Commencer() {
       regimes: rep.regime,
       phase: rep.phase?.[0] ?? null,
       accord: profil.accord,
-      ...(profil.accord ? { sexe: profil.sexe || null, annee: n(profil.annee), taille: n(profil.taille), poids: n(profil.poids), nap: n(profil.nap) } : {}),
+      prenom: profil.prenom.trim().slice(0, 40) || null,
+      naissance: /^\d{4}-\d{2}-\d{2}$/.test(profil.naissance) ? profil.naissance : null,
+      ...(profil.accord ? { sexe: profil.sexe || null, taille: n(profil.taille), poids: n(profil.poids), nap: n(profil.nap) } : {}),
     };
     document.cookie = `alliee_parcours=${encodeURIComponent(JSON.stringify(donnees))}; ${garde}`;
   }, [profilFait, maladie, rep, profil]);
@@ -80,7 +82,7 @@ export default function Commencer() {
   if (etape >= questions.length && !profilFait) {
     const champ = "mt-2 block w-full rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg";
     const maj = (cle: keyof typeof profil, v: string | boolean) => setProfil({ ...profil, [cle]: v });
-    const complet = profil.sexe && profil.annee && profil.taille && profil.poids && profil.nap && profil.accord;
+    const complet = profil.prenom.trim() && profil.naissance && profil.sexe && profil.taille && profil.poids && profil.nap && profil.accord;
     return (
       <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
         <p className="text-sm">
@@ -94,7 +96,15 @@ export default function Commencer() {
           Pour estimer ce dont ton corps a besoin chaque jour et adapter les portions des recettes à toi.
         </p>
 
-        <fieldset className="mt-6">
+        <label className="mt-6 block text-lg font-semibold">
+          Ton prénom
+          <input autoComplete="given-name" value={profil.prenom} onChange={(e) => maj("prenom", e.target.value)} maxLength={40} className={champ} />
+        </label>
+        <label className="mt-5 block text-lg font-semibold">
+          Ta date de naissance
+          <input type="date" autoComplete="bday" value={profil.naissance} onChange={(e) => maj("naissance", e.target.value)} className={champ} />
+        </label>
+        <fieldset className="mt-5">
           <legend className="text-lg font-semibold">Sexe</legend>
           <div className="mt-2 flex gap-3">
             {[
@@ -108,10 +118,6 @@ export default function Commencer() {
             ))}
           </div>
         </fieldset>
-        <label className="mt-5 block text-lg font-semibold">
-          Année de naissance
-          <input inputMode="numeric" placeholder="1992" value={profil.annee} onChange={(e) => maj("annee", e.target.value)} className={champ} />
-        </label>
         <label className="mt-5 block text-lg font-semibold">
           Taille (en cm)
           <input inputMode="numeric" placeholder="165" value={profil.taille} onChange={(e) => maj("taille", e.target.value)} className={champ} />
