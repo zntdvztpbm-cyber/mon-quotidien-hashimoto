@@ -15,12 +15,9 @@ export const RUBRIQUES: Rubrique[] = [
     id: "repas",
     label: "Repas",
     sous: [
-      { id: "asiatique", label: "Asiatique" },
-      { id: "italienne", label: "Italienne" },
-      { id: "afro-caribeenne", label: "Afro-caribéenne" },
-      { id: "francaise", label: "Française" },
-      { id: "americaine", label: "Américaine" },
-      { id: "soupes", label: "Soupes" },
+      { id: "cuisine-du-monde", label: "Cuisine du monde" },
+      { id: "de-saison", label: "C’est de saison" },
+      { id: "themes", label: "Thèmes" },
     ],
   },
   {
@@ -39,6 +36,10 @@ export const RUBRIQUES: Rubrique[] = [
       { id: "compotes", label: "Compotes" },
       { id: "confitures", label: "Confitures" },
       { id: "pains", label: "Pains" },
+      { id: "oleagineux", label: "Purées et pâtes d’oléagineux" },
+      { id: "sauces", label: "Sauces" },
+      { id: "apero", label: "Apéro" },
+      { id: "granola", label: "Granola" },
     ],
   },
 ];

@@ -8,7 +8,7 @@ export const recettes: Recette[] = [
   {
     titre: "Bowl saumon, patate douce, épinards",
     rubrique: "repas",
-    sous: "asiatique",
+    sous: "cuisine-du-monde",
     tags: ["anti-inflammatoire", "sans-gluten", "sans-lactose", "paleo"],
     ingredients: ["Saumon 120 g", "Patate douce 150 g", "Épinards 60 g", "Graines de courge 10 g", "Huile d'olive 10 g", "Curcuma 1 g", "Poivre noir 0,5 g", "Sel 1 g", "Citron ½"],
     astuce: "Le saumon apporte des oméga-3, bons pour le cœur, et de la vitamine D, utile aux os et aux défenses ; l'huile d'olive aide à l'absorber. Le fer des épinards et le magnésium des graines de courge aident à réduire la fatigue, et le citron fait mieux absorber le fer. Le curcuma contient de la curcumine, étudiée pour ses effets anti-inflammatoires, et le poivre la rend bien mieux assimilée.",
@@ -24,7 +24,7 @@ export const recettes: Recette[] = [
   {
     titre: "Curry de lentilles corail et lait de coco",
     rubrique: "repas",
-    sous: "asiatique",
+    sous: "cuisine-du-monde",
     tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten", "anti-inflammatoire"],
     ingredients: ["Lentilles corail 70 g (sec)", "Lait de coco 100 ml", "Poivron rouge 80 g", "Carotte 60 g", "Oignon 50 g", "Gingembre 5 g", "Curcuma 2 g", "Poivre 0,5 g", "Sel 1,5 g", "Persil frais 5 g"],
     astuce: "Les lentilles apportent du fer végétal, utile contre la fatigue, et la vitamine C du poivron et du persil aide à l'absorber. Le curcuma contient de la curcumine, étudiée pour ses effets anti-inflammatoires : le poivre et le lait de coco la rendent bien mieux assimilée.",
@@ -40,7 +40,7 @@ export const recettes: Recette[] = [
   {
     titre: "Poulet rôti, quinoa, brocoli",
     rubrique: "repas",
-    sous: "francaise",
+    sous: "de-saison",
     tags: ["sans-gluten", "sans-lactose"],
     ingredients: ["Poulet 120 g", "Quinoa cuit 150 g", "Brocoli 100 g", "Huile d'olive 10 g", "Ail 3 g", "Persil 5 g", "Paprika 1 g", "Sel 1 g", "Poivre 0,5 g", "Citron ½", "Kiwi 80 g en dessert"],
     astuce: "Le fer de la viande s'absorbe facilement, et il aide aussi le corps à mieux absorber celui du quinoa, du brocoli et du persil. La vitamine C du brocoli, du citron et du kiwi renforce cet effet, utile contre la fatigue.",
