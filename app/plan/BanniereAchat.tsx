@@ -15,8 +15,8 @@ export default function BanniereAchat({ lien }: { lien: string }) {
     >
       <div className="mx-auto flex max-w-xl items-center gap-4">
         <div className="min-w-0 flex-1">
-          <p className="font-titre text-2xl font-bold leading-tight">9,90 € par mois</p>
-          <p className="text-sm text-brun/70">Soit 0,33 € par jour. Sans engagement.</p>
+          <p className="whitespace-nowrap font-titre text-xl font-bold leading-tight">9,90 € par mois</p>
+          <p className="text-sm text-brun/70">Soit 0,33 € par jour, sans engagement.</p>
         </div>
         <a href={lien} className="shrink-0 rounded-full bg-terracotta px-5 py-3 text-center font-semibold text-white">
           Garder mon plan
