@@ -56,6 +56,9 @@ export async function lancer(v, onTrouve) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   let n = 0;
+  // Un code n'est accepté que s'il est lu deux fois de suite à l'identique : évite les erreurs de lecture
+  // (code plié, de biais ou à la verticale) qui donnaient un faux numéro.
+  let dernier = null;
   const boucle = async () => {
     if (!vivant) return;
     if (v.videoWidth) {
@@ -77,6 +80,10 @@ export async function lancer(v, onTrouve) {
           const img = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)));
           texte = mf.decodeWithState(img).getText();
         } catch (e) {}
+      }
+      if (texte && texte !== dernier) {
+        dernier = texte;
+        texte = null;
       }
       if (texte && vivant) {
         stop();

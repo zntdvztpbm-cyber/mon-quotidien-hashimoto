@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { croiserProduit } from "./croiser";
+import { enregistrerProduit } from "./produit-actions";
 import { cartes, icones, lancer, titres } from "./scanner-outils";
 
 export default function Scanner({ situations, regimes = [] as string[] }: { situations: SituationId[]; regimes?: string[] }) {
@@ -12,6 +13,9 @@ export default function Scanner({ situations, regimes = [] as string[] }: { situ
   const [attente, setAttente] = useState(false);
   const [code, setCode] = useState("");
   const [texte, setTexte] = useState("");
+  const [introuvable, setIntrouvable] = useState("");
+  const [nomSaisi, setNomSaisi] = useState("");
+  const [merci, setMerci] = useState("");
   const video = useRef(null);
 
   async function chercher(c) {
@@ -22,12 +26,17 @@ export default function Scanner({ situations, regimes = [] as string[] }: { situ
     }
     setErreur("");
     setProduit(null);
+    setIntrouvable("");
+    setMerci("");
     setAttente(true);
     try {
       const r = await fetch("/api/produit?code=" + propre);
       const j = await r.json();
       if (!j.trouve) {
-        setErreur("Ce produit n'est pas dans la base. Tape la liste des ingrédients ci-dessous : je l'analyse.");
+        setIntrouvable(propre);
+        setErreur(
+          "Ce produit n'est pas encore dans la base. Vérifie d'abord que le numéro ci-dessus est bien celui imprimé sous le code-barres. Si oui, tape sa liste d'ingrédients ci-dessous : je l'analyse et je l'ajoute à la base pour les prochaines fois.",
+        );
       } else {
         const p = j.produit;
         setProduit({
@@ -42,7 +51,7 @@ export default function Scanner({ situations, regimes = [] as string[] }: { situ
           labels: p.labels_tags || [],
           nova: typeof p.nova_group === "number" ? p.nova_group : null,
           sucres: p.nutriments && typeof p.nutriments.sugars_100g === "number" ? p.nutriments.sugars_100g : null,
-          base: true,
+          base: !j.alliee,
         });
       }
     } catch (e) {
@@ -51,10 +60,15 @@ export default function Scanner({ situations, regimes = [] as string[] }: { situ
     setAttente(false);
   }
 
-  function analyserTexte() {
+  async function analyserTexte() {
     if (texte.trim().length < 3) return;
     setErreur("");
-    setProduit({ nom: "Liste saisie", marque: "", image: "", ingredients: texte, allergenes: [], traces: [], additifs: [], labels: [], nova: null, sucres: null, base: false });
+    if (introuvable) {
+      const ok = await enregistrerProduit(introuvable, nomSaisi, texte);
+      setMerci(ok ? "Merci, ce produit est ajouté à la base : il sera reconnu au prochain scan." : "");
+      if (ok) setIntrouvable("");
+    }
+    setProduit({ nom: nomSaisi.trim() || "Liste saisie", marque: "", image: "", ingredients: texte, allergenes: [], traces: [], additifs: [], labels: [], nova: null, sucres: null, base: false });
   }
 
   useEffect(() => {
@@ -142,8 +156,18 @@ export default function Scanner({ situations, regimes = [] as string[] }: { situ
         </div>
       )}
 
-      <details className="mt-4">
+      {merci && <p className="mt-3 rounded-2xl bg-sauge/10 px-4 py-3 leading-relaxed">{merci}</p>}
+
+      <details className="mt-4" open={!!introuvable || undefined}>
         <summary className="cursor-pointer font-semibold text-sauge">Coller la liste des ingrédients</summary>
+        {introuvable && (
+          <input
+            value={nomSaisi}
+            onChange={(e) => setNomSaisi(e.target.value)}
+            placeholder="Nom du produit et marque (facultatif)"
+            className="mt-2 w-full rounded-2xl border border-sauge/40 px-4 py-3 text-base"
+          />
+        )}
         <textarea
           value={texte}
           onChange={(e) => setTexte(e.target.value)}
