@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import Verrou from "../Verrou";
+import Verrou, { FenetreAcces } from "../Verrou";
 import { CUISINES_CHOIX, REGIMES_LIEUX, TYPES_LIEUX, compter, correspondType, type Lieu } from "@/lib/lieux";
 import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, signalerRegime, supprimerLieu, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
@@ -72,6 +72,10 @@ function Etoiles({ note }: { note: number }) {
 }
 
 export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boolean; regimesProfil: string[]; pseudo: string }) {
+  // Sans abonnement : les bulles et les lieux restent visibles, mais les toucher ouvre la fenêtre d'accès complet.
+  const [payer, setPayer] = useState(false);
+  const libre = useRef(abonne);
+  libre.current = abonne;
   const boite = useRef<HTMLDivElement>(null);
   const carte = useRef<maplibregl.Map | null>(null);
   const marqueurs = useRef<maplibregl.Marker[]>([]);
@@ -306,6 +310,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
         el.style.cssText = `width:${taille}px;height:${taille}px;border-radius:50%;background:${SAUGE};color:#fff;font-weight:600;font-size:${taille > 44 ? 15 : 13}px;border:3px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;padding:0`;
         el.addEventListener("click", (e) => {
           e.stopPropagation();
+          if (!libre.current) return setPayer(true);
           const zz = m.getZoom();
           m.flyTo({ center: [g.lon, g.lat], zoom: zz < 6 ? zz + 3 : Math.max(ZOOM_MIN + 1, zz + 2) });
         });
@@ -352,6 +357,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       el.style.cssText = `width:${taille}px;height:${taille}px;border-radius:50%;background:${SAUGE};color:#fff;font-weight:600;font-size:13px;border:3px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;padding:0`;
       el.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (!libre.current) return setPayer(true);
         // Zoom juste assez pour séparer ces lieux.
         const lats = g.map((l) => l.lat);
         const lons = g.map((l) => l.lon);
@@ -367,6 +373,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       const el = bulle(l);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (!libre.current) return setPayer(true);
         // 1. La carte remonte en haut de l'écran, 2. on zoome sur le lieu (placé dans le haut de la carte),
         // 3. une fois le zoom terminé, la fiche s'ouvre en dessous : le repère reste visible au-dessus.
         const haut = m.getContainer().getBoundingClientRect().top + window.scrollY - 8;
@@ -510,6 +517,8 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
           </p>
         )}
       </div>
+
+      {payer && <FenetreAcces fermer={() => setPayer(false)} />}
 
       {choisi && (
         <FicheLieu

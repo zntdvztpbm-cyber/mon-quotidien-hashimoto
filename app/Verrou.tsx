@@ -46,16 +46,6 @@ export function Bandeau() {
 
 export default function Verrou({ actif, children }: { actif: boolean; children: React.ReactNode }) {
   const [ouvert, setOuvert] = useState(false);
-  const gratuit = useMembreGratuit();
-  const bouton = useRef<HTMLAnchorElement>(null);
-
-  useEffect(() => {
-    if (!ouvert) return;
-    bouton.current?.focus();
-    const echap = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(false);
-    window.addEventListener("keydown", echap);
-    return () => window.removeEventListener("keydown", echap);
-  }, [ouvert]);
 
   if (!actif) return <>{children}</>;
 
@@ -80,8 +70,23 @@ export default function Verrou({ actif, children }: { actif: boolean; children: 
         {children}
       </div>
 
-      {ouvert && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-brun/40 p-4 sm:items-center" onClick={() => setOuvert(false)}>
+      {ouvert && <FenetreAcces fermer={() => setOuvert(false)} />}
+    </>
+  );
+}
+
+// Fenêtre « accès complet » : se connecter / s'inscrire, ou, pour un compte gratuit, voir son plan et s'abonner.
+export function FenetreAcces({ fermer }: { fermer: () => void }) {
+  const gratuit = useMembreGratuit();
+  const bouton = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    bouton.current?.focus();
+    const echap = (e: KeyboardEvent) => e.key === "Escape" && fermer();
+    window.addEventListener("keydown", echap);
+    return () => window.removeEventListener("keydown", echap);
+  }, [fermer]);
+  return (
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-brun/40 p-4 sm:items-center" onClick={fermer}>
           <div
             role="dialog"
             aria-modal="true"
@@ -108,12 +113,10 @@ export default function Verrou({ actif, children }: { actif: boolean; children: 
                 </a>
               </>
             )}
-            <button type="button" onClick={() => setOuvert(false)} className="mt-3 block w-full py-3 text-center text-brun/70 underline">
+            <button type="button" onClick={fermer} className="mt-3 block w-full py-3 text-center text-brun/70 underline">
               Passer
             </button>
           </div>
         </div>
-      )}
-    </>
   );
 }
