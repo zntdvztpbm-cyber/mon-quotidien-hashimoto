@@ -44,7 +44,7 @@ export default function ModifierLieu({
   const ville = lieu.adresse?.match(/\d{5}\s+([^,]+)$/)?.[1] ?? "";
 
   return (
-    <form action={action} className="mt-4 space-y-4 rounded-2xl border border-sauge/30 bg-creme/40 px-4 py-4">
+    <form id="form-modifier" action={action} className="mt-4 scroll-mt-4 space-y-4 rounded-2xl border border-sauge/30 bg-creme/40 px-4 py-4">
       <h3 className="font-titre text-lg font-semibold">Modifier cet établissement</h3>
       <input type="hidden" name="lieu" value={lieu.cle} />
       <input type="hidden" name="regimes_avant" value={JSON.stringify(lieu.regimes)} />

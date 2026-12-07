@@ -91,6 +91,8 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
   const [grappes, setGrappes] = useState<{ lat: number; lon: number; c: Record<string, number> }[]>([]);
   const [etat, setEtat] = useState<"zoom" | "chargement" | "ok" | "erreur">("zoom");
   const [choisi, setChoisi] = useState<Lieu | null>(null);
+  // Fiche ouverte directement en mode « Modifier » (depuis la bannière « déjà sur la carte »).
+  const [modifierFiche, setModifierFiche] = useState(false);
   // Seuls les régimes du profil sont proposés ; sans régime enregistré, on montre tout.
   const regimesProposes = useMemo(() => {
     const miens = REGIMES_LIEUX.filter((r) => regimesProfil.includes(r.id));
@@ -546,7 +548,8 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
           lieu={choisi}
           abonne={abonne}
           pseudo={pseudo}
-          fermer={() => setChoisi(null)}
+          modifierAuDepart={modifierFiche}
+          fermer={() => (setChoisi(null), setModifierFiche(false))}
           apres={() => setRafraichir((x) => x + 1)}
           autreAdresse={(l) => {
             commencerAjout();
@@ -570,8 +573,9 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
             position={ajout === "attente" ? null : ajout}
             existants={lieux}
             centre={centreCarte}
-            ouvrir={(l) => {
+            ouvrir={(l, modif) => {
               finirAjout();
+              setModifierFiche(!!modif);
               setChoisi(l);
             }}
             placer={(pos) => {
@@ -607,10 +611,12 @@ function FicheLieu({
   fermer,
   apres,
   autreAdresse,
+  modifierAuDepart = false,
 }: {
   lieu: Lieu;
   abonne: boolean;
   pseudo: string;
+  modifierAuDepart?: boolean;
   fermer: () => void;
   apres: () => void;
   autreAdresse: (l: Lieu) => void;
@@ -621,7 +627,10 @@ function FicheLieu({
   const [regimesLieu, setRegimesLieu] = useState(lieu.regimes);
   // Fiche affichée (mise à jour tout de suite après « Modifier cet établissement »).
   const [vue, setVue] = useState(lieu);
-  const [modifier, setModifier] = useState(false);
+  const [modifier, setModifier] = useState(modifierAuDepart && abonne);
+  useEffect(() => {
+    if (modifierAuDepart) setTimeout(() => document.getElementById("form-modifier")?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+  }, [modifierAuDepart]);
   const [msgModif, setMsgModif] = useState("");
   // Ouvert ou fermé maintenant, d'après les horaires d'OpenStreetMap (bibliothèque chargée seulement ici).
   const [statut, setStatut] = useState<{ ouvert: boolean; texte: string } | null>(null);
@@ -986,7 +995,7 @@ function FormLieu({
   position: Position | null;
   existants: Lieu[];
   centre: () => Position | null;
-  ouvrir: (l: Lieu) => void;
+  ouvrir: (l: Lieu, modifier?: boolean) => void;
   placer: (p: Position) => void;
   annuler: () => void;
   fini: () => void;
@@ -1021,9 +1030,21 @@ function FormLieu({
     const mots = new Set(x.split(" ").filter((m) => m.length >= 4));
     return y.split(" ").some((m) => m.length >= 4 && mots.has(m));
   };
+  // Le lieu est peut-être déjà sur la carte, même s'il est masqué par les filtres : on regarde tous les lieux autour.
+  const [autour, setAutour] = useState<Lieu[]>([]);
+  useEffect(() => {
+    if (!position || modele) return;
+    const d = 0.004;
+    const ctrl = new AbortController();
+    fetch(`/api/lieux?bbox=${[position.lat - d, position.lon - d, position.lat + d, position.lon + d].map((x) => x.toFixed(5)).join(",")}`, { signal: ctrl.signal })
+      .then((r) => r.json())
+      .then((j) => setAutour(j.lieux ?? []))
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [position, modele]);
   const proche =
     position && nom.trim().length >= 3 && !modele
-      ? existants.find((l) => Math.abs(l.lat - position.lat) < 0.003 && Math.abs(l.lon - position.lon) < 0.004 && memeNom(l.nom, nom))
+      ? [...autour, ...existants].find((l) => Math.abs(l.lat - position.lat) < 0.003 && Math.abs(l.lon - position.lon) < 0.004 && memeNom(l.nom, nom))
       : undefined;
   const [res, action, enCours] = useActionState(ajouterLieu, null);
   const [recherche, setRecherche] = useState("");
@@ -1210,13 +1231,34 @@ function FormLieu({
         <input name="precision" maxLength={120} placeholder="Ex. : pain sans gluten le vendredi" className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
       </label>
       {proche && (
-        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed">
-          <strong>{proche.nom}</strong> est déjà sur la carte, tout près. Si c&rsquo;est le même lieu,{" "}
-          <button type="button" onClick={() => ouvrir(proche)} className="font-semibold text-sauge underline">
-            ouvre sa fiche
-          </button>{" "}
-          et touche « Modifier cet établissement » pour le compléter.
-        </p>
+        <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
+          <p className="font-semibold">Cet établissement est déjà sur la Map</p>
+          <div className="mt-3 rounded-xl bg-white px-4 py-3">
+            <p className="text-sm text-brun/60">{nomType(proche.type)}</p>
+            <p className="font-titre text-lg font-semibold">{proche.nom}</p>
+            {proche.adresse && <p className="text-sm text-brun/80">{proche.adresse}</p>}
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {Object.entries(proche.regimes).length ? (
+                Object.entries(proche.regimes).map(([r, n]) => (
+                  <span key={r} className={`rounded-full px-3 py-1 text-xs font-semibold ${n === "100" ? "bg-brun text-white" : "bg-sauge/10 text-sauge"}`}>
+                    {n === "100" ? nomRegime(r) : `Option ${nomRegime(r).toLowerCase()}`}
+                  </span>
+                ))
+              ) : (
+                <span className="text-sm text-brun/60">Aucun régime indiqué.</span>
+              )}
+            </div>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed">Un régime manque ou une info est fausse ? Modifie sa fiche : il s&rsquo;affichera sur ta Map selon tes régimes.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => ouvrir(proche, true)} className="rounded-2xl bg-sauge px-4 py-2 font-semibold text-white">
+              Modifier cet établissement
+            </button>
+            <button type="button" onClick={() => ouvrir(proche)} className="rounded-2xl border border-sauge px-4 py-2 font-semibold text-sauge">
+              Voir sa fiche
+            </button>
+          </div>
+        </div>
       )}
       {res && !res.ok && <p className="text-sm text-terracotta">{res.message}</p>}
       <div className="flex gap-3">
