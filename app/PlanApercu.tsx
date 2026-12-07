@@ -1,6 +1,7 @@
 // Plan personnalisé, recette offerte et liste de ce que débloque l'abonnement.
 // Montré aux personnes en accès gratuit (page « Mon plan ») à partir de ce qu'elles ont rempli à l'inscription.
 import { adapter } from "@/lib/besoins";
+import { EMAIL_CONTACT, inclus, questions } from "@/lib/offre";
 import { maladiesChoix, regimes, gGenes, besoins, phasesHashimoto, recettesPour } from "./app/donnees";
 
 function liste(mots: string[]) {
@@ -28,7 +29,6 @@ export default function PlanApercu(p: { maladies: string[]; phase: string | null
   const offerte = compatibles[0];
   const autres = compatibles.length - 1;
   const sansRegime = !idsRegimes.length || idsRegimes.includes("aucun");
-  const params = new URLSearchParams({ maladie: maladiesChoisies[0]?.id ?? "", regime: idsRegimes.join(",") });
 
   return (
     <>
@@ -66,39 +66,46 @@ export default function PlanApercu(p: { maladies: string[]; phase: string | null
       )}
 
       <section className="mt-10">
-        <h2 className="font-titre text-xl font-semibold text-sauge">La suite de ton accès</h2>
+        <h2 className="font-titre text-xl font-semibold text-sauge">Ce que comprend l&rsquo;accès complet</h2>
         <ul className="mt-2 divide-y divide-sauge/30 border-y border-sauge/30">
           {autres > 0 && (
             <li className="flex justify-between gap-4 py-3">
               <span>
-                {autres} autre{autres > 1 ? "s" : ""} recette{autres > 1 ? "s" : ""} pour ton régime
+                {autres} autre{autres > 1 ? "s" : ""} recette{autres > 1 ? "s" : ""} pour ton régime, avec l&rsquo;explication de chaque association
               </span>
               <Cadenas />
             </li>
           )}
-          <li className="flex justify-between gap-4 py-3">
-            <span>« Puis-je manger ça ? » avec scan de code-barres</span>
-            <Cadenas />
-          </li>
-          <li className="flex justify-between gap-4 py-3">
-            <span>Ton journal de bord, sans limite</span>
-            <Cadenas />
-          </li>
-          <li className="flex justify-between gap-4 py-3">
-            <span>Toutes les cartes « Le savais-tu ? »</span>
-            <Cadenas />
-          </li>
-          <li className="flex justify-between gap-4 py-3">
-            <span>La Map des lieux adaptés à ton régime, avec les avis des membres</span>
-            <Cadenas />
-          </li>
+          {inclus.slice(1).map((x) => (
+            <li key={x} className="flex justify-between gap-4 py-3">
+              <span>{x}</span>
+              <Cadenas />
+            </li>
+          ))}
         </ul>
       </section>
 
-      <a href={`/offre?${params.toString()}`} className="mt-8 block rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white">
-        Voir l&rsquo;accès complet
-      </a>
-      <p className="mt-10 text-sm leading-relaxed text-brun/70">Ce contenu ne remplace pas le suivi de ton médecin.</p>
+      <section className="mt-8 rounded-2xl border border-sauge p-5">
+        <h2 className="font-titre text-xl font-semibold text-sauge">Satisfaite ou remboursée pendant 14 jours</h2>
+        <p className="mt-2 leading-relaxed">
+          Si l&rsquo;accès ne te convient pas, écris-nous à {EMAIL_CONTACT} dans les 14 jours qui suivent ton paiement. Tu es
+          remboursée sous 5 jours ouvrés, sans question.
+        </p>
+      </section>
+
+      <h2 className="mt-12 font-titre text-2xl font-semibold">Tes questions</h2>
+      <div className="mt-3 divide-y divide-sauge/30 border-y border-sauge/30">
+        {questions.map((x) => (
+          <details key={x.q} className="py-4">
+            <summary className="cursor-pointer text-lg font-semibold">{x.q}</summary>
+            <p className="mt-2 leading-relaxed">{x.r}</p>
+          </details>
+        ))}
+      </div>
+
+      <p className="mt-10 text-sm leading-relaxed text-brun/70">
+        Alliée accompagne, elle ne soigne pas. Ce contenu ne remplace pas le suivi de ton médecin.
+      </p>
     </>
   );
 }
