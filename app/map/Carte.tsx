@@ -5,6 +5,7 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Verrou, { FenetreAcces } from "../Verrou";
 import CoucheMembres from "./CoucheMembres";
+import Suggestions from "./Suggestions";
 import { CUISINES_CHOIX, REGIMES_LIEUX, TYPES_LIEUX, compter, correspondType, type Lieu } from "@/lib/lieux";
 import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, signalerRegime, supprimerLieu, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
@@ -445,6 +446,10 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
   }
 
   const ouvrirPaiement = useCallback(() => setPayer(true), []);
+  const centreCarte = useCallback(() => {
+    const c = carte.current?.getCenter();
+    return c ? { lat: c.lat, lon: c.lng } : null;
+  }, []);
   const bascule = (liste: string[], id: string) => (liste.includes(id) ? liste.filter((x) => x !== id) : [...liste, id]);
 
   return (
@@ -562,6 +567,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
             modele={modele}
             position={ajout === "attente" ? null : ajout}
             existants={lieux}
+            centre={centreCarte}
             ouvrir={(l) => {
               finirAjout();
               setChoisi(l);
@@ -1036,6 +1042,7 @@ function FormLieu({
   modele,
   position,
   existants,
+  centre,
   ouvrir,
   placer,
   annuler,
@@ -1044,6 +1051,7 @@ function FormLieu({
   modele: Lieu | null;
   position: Position | null;
   existants: Lieu[];
+  centre: () => Position | null;
   ouvrir: (l: Lieu) => void;
   placer: (p: Position) => void;
   annuler: () => void;
@@ -1051,6 +1059,10 @@ function FormLieu({
 }) {
   // Un lieu du même nom déjà sur la carte, tout près : mieux vaut le compléter que le créer une seconde fois.
   const [nom, setNom] = useState(modele?.nom ?? "");
+  const [adresse, setAdresse] = useState("");
+  // Adresse remplie par une suggestion : on n'en propose pas d'autres tant qu'elle n'est pas modifiée.
+  const [adresseAuto, setAdresseAuto] = useState("");
+  const [type, setType] = useState(modele?.type ?? "");
   // Adresses supplémentaires du même établissement (chaîne, plusieurs boutiques…).
   const [autres, setAutres] = useState<AutreAdresse[]>([]);
   async function situerAutre(i: number) {
@@ -1091,6 +1103,8 @@ function FormLieu({
     setRecherche("Je cherche l'adresse…");
     try {
       const r = await fetch(`/api/ville?q=${encodeURIComponent(q)}`).then((x) => x.json());
+      // Une suggestion a été choisie entre-temps : elle a priorité.
+      if (derniere.current !== q) return;
       if (!r.trouve) return setRecherche("Je ne trouve pas cette adresse. Vérifie-la, ou touche la carte à l'endroit du lieu.");
       placer({ lat: r.lat, lon: r.lon });
       setRecherche("");
@@ -1116,11 +1130,27 @@ function FormLieu({
       <input type="hidden" name="lon" value={position?.lon ?? ""} />
       <label className="block">
         <span className="font-semibold">Nom du lieu</span>
-        <input name="nom" maxLength={80} required value={nom} onChange={(e) => setNom(e.target.value)} className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
+        <input name="nom" maxLength={80} required autoComplete="off" value={nom} onChange={(e) => setNom(e.target.value)} className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3" />
       </label>
+      {!modele && (
+        <Suggestions
+          texte={nom}
+          mode="lieu"
+          centre={centre}
+          choisir={(x) => {
+            setNom(x.nom);
+            setAdresse(x.adresse);
+            setAdresseAuto(x.adresse);
+            if (x.type) setType(x.type);
+            derniere.current = x.adresse;
+            placer({ lat: x.lat, lon: x.lon });
+            setRecherche("");
+          }}
+        />
+      )}
       <label className="block">
         <span className="font-semibold">Type</span>
-        <select name="type" required defaultValue={modele?.type ?? ""} className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3">
+        <select name="type" required value={type} onChange={(e) => setType(e.target.value)} className="mt-1 w-full rounded-2xl border border-sauge/40 bg-white px-4 py-3">
           <option value="" disabled>Choisir…</option>
           {TYPES_LIEUX.map((t) => (
             <option key={t.id} value={t.id}>{t.label}</option>
@@ -1133,6 +1163,9 @@ function FormLieu({
           <input
             name="adresse"
             maxLength={140}
+            autoComplete="off"
+            value={adresse}
+            onChange={(e) => setAdresse(e.target.value)}
             placeholder="Ex. : 6 rue du Cheval Vert, Montpellier"
             onBlur={(e) => situer(e.target.value)}
             onKeyDown={(e) => {
@@ -1153,6 +1186,18 @@ function FormLieu({
         </div>
         {recherche && <span className="mt-1 block text-sm font-normal text-brun/70">{recherche}</span>}
       </label>
+      <Suggestions
+        texte={adresse === adresseAuto ? "" : adresse}
+        mode="adresse"
+        centre={centre}
+        choisir={(x) => {
+          setAdresse(x.adresse);
+          setAdresseAuto(x.adresse);
+          derniere.current = x.adresse;
+          placer({ lat: x.lat, lon: x.lon });
+          setRecherche("");
+        }}
+      />
       {autres.map((a, i) => (
         <div key={i}>
           <span className="font-semibold">Autre adresse {i + 1}</span>
