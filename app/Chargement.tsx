@@ -129,12 +129,13 @@ export default function Chargement() {
       const e = (t - debut) / 1000;
       rideau.current?.setAttribute("width", String(Math.round(36 + 68 * Math.min(1, e / DUREE_A))));
       if (e > DUREE_A && trait.current) {
-        // 1,6 s de tracé, puis le cœur reste dessiné tant que la page suivante n'est pas prête (il ne recommence jamais).
-        const dessin = Math.min(1, (e - DUREE_A) / DUREE_COEUR);
+        // Premier tour : 1,6 s de tracé puis le cœur reste ; si l'attente continue, il s'efface et se redessine.
+        const cycle = DUREE_COEUR / 0.65;
+        const k = ((e - DUREE_A) % cycle) / cycle;
+        const dessin = Math.min(1, k / 0.65);
         const n = Math.round(N * (1 - Math.pow(1 - dessin, 2)));
         trait.current.setAttribute("points", pts.slice(0, Math.max(2, n + 1)).join(" "));
-        trait.current.style.opacity = "1";
-        if (dessin >= 1) return;
+        trait.current.style.opacity = String(k > 0.85 ? Math.max(0, 1 - (k - 0.85) / 0.15) : 1);
       }
       raf = requestAnimationFrame(pas);
     };
