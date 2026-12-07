@@ -1,7 +1,7 @@
 // Plan personnalisé, recette offerte et liste de ce que débloque l'abonnement.
 // Montré aux personnes en accès gratuit (page « Mon plan ») à partir de ce qu'elles ont rempli à l'inscription.
 import { adapter } from "@/lib/besoins";
-import { maladiesChoix, regimes, gGenes, carteGene, besoins, phasesHashimoto, recettesPour } from "./app/donnees";
+import { maladiesChoix, regimes, gGenes, besoins, phasesHashimoto, recettesPour } from "./app/donnees";
 
 function liste(mots: string[]) {
   if (mots.length <= 1) return mots.join("");
@@ -40,19 +40,6 @@ export default function PlanApercu(p: { maladies: string[]; phase: string | null
         {besoinsChoisis.length ? ` Tu aimerais ${liste(besoinsChoisis.map((b) => b.phrase))}.` : ""}
       </p>
 
-      {genes.length > 0 && (
-        <section className="mt-8 border-y border-sauge/30 py-6">
-          <h2 className="font-titre text-xl font-semibold text-sauge">Le savais-tu ?</h2>
-          <div className="mt-2 space-y-4">
-            {genes.map((g) => (
-              <div key={g.id}>
-                {genes.length > 1 && <h3 className="font-semibold">{g.label}</h3>}
-                <p className="mt-1 text-lg leading-relaxed">{carteGene(g, [...p.maladies, ...p.regimes])}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       {offerte ? (
         <section className="mt-8">
