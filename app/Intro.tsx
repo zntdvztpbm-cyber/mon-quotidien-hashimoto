@@ -183,7 +183,7 @@ export default function Intro() {
             zone.style.opacity = "0";
             minuteurs.push(window.setTimeout(() => { i++; dessiner(MALADIES[i % MALADIES.length], i); zone.style.opacity = "1"; }, 800));
           }, 2800);
-        }, 3200)
+        }, 2100)
       );
     });
     composerMusique().then((url) => { if (lecteur.current) lecteur.current.src = url; }).catch(() => {});
@@ -205,7 +205,7 @@ export default function Intro() {
   return (
     <section className={`intro relative mx-auto h-[100svh] max-w-xl overflow-hidden bg-white ${policesClasses}`} data-etape={etape}>
       <style>{`
-.intro .haut{opacity:0;transition:opacity 1s ease;-webkit-mask-image:linear-gradient(to bottom,#000 83%,transparent 100%);mask-image:linear-gradient(to bottom,#000 83%,transparent 100%)}
+.intro .haut{opacity:0;transition:opacity .6s ease;-webkit-mask-image:linear-gradient(to bottom,#000 83%,transparent 100%);mask-image:linear-gradient(to bottom,#000 83%,transparent 100%)}
 .intro[data-etape="2"] .haut{opacity:1}
 .intro .c1{stroke-dasharray:2000;stroke-dashoffset:2000}
 .intro .c2{stroke-dasharray:1600;stroke-dashoffset:1600}
