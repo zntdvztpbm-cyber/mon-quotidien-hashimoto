@@ -787,8 +787,13 @@ function FicheLieu({
             Instagram @{instagram}
           </a>
         )}
+        {instagram && abonne && saisieInsta === null && (
+          <button type="button" onClick={() => setSaisieInsta(instagram)} className="text-sm font-normal text-brun/60 underline">
+            Modifier l&rsquo;Instagram
+          </button>
+        )}
       </p>
-      {!instagram && (
+      {(!instagram || saisieInsta !== null) && (
         <Verrou actif={!abonne}>
           {saisieInsta === null ? (
             <button type="button" onClick={() => setSaisieInsta("")} className="mt-2 text-sm font-semibold text-sauge underline">
