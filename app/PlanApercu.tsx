@@ -1,5 +1,6 @@
 // Plan personnalisé, recette offerte et liste de ce que débloque l'abonnement.
 // Montré aux personnes en accès gratuit (page « Mon plan ») à partir de ce qu'elles ont rempli à l'inscription.
+import { adapter } from "@/lib/besoins";
 import { maladiesChoix, regimes, gGenes, carteGene, besoins, phasesHashimoto, recettesPour } from "./app/donnees";
 
 function liste(mots: string[]) {
@@ -16,7 +17,7 @@ function Cadenas() {
   );
 }
 
-export default function PlanApercu(p: { maladies: string[]; phase: string | null; regimes: string[]; genes: string[]; besoins: string[]; prenom?: string }) {
+export default function PlanApercu(p: { maladies: string[]; phase: string | null; regimes: string[]; genes: string[]; besoins: string[]; prenom?: string; facteur?: number; total?: number | null }) {
   const maladiesChoisies = maladiesChoix.filter((m) => p.maladies.includes(m.id));
   const phase = phasesHashimoto.find((x) => x.id === p.phase);
   const regs = regimes.filter((r) => p.regimes.includes(r.id));
@@ -59,9 +60,12 @@ export default function PlanApercu(p: { maladies: string[]; phase: string | null
           <h3 className="mt-2 text-lg font-semibold">{offerte.titre}</h3>
           <ul className="mt-2 list-inside list-disc leading-relaxed">
             {offerte.ingredients.map((i) => (
-              <li key={i}>{i}</li>
+              <li key={i}>{adapter(i, p.facteur ?? 1)}</li>
             ))}
           </ul>
+          {p.total ? (
+            <p className="mt-2 text-sm text-brun/70">Quantités adaptées à tes besoins du jour, environ {Math.round(p.total / 10) * 10} kcal.</p>
+          ) : null}
           <p className="mt-3 leading-relaxed">
             <span className="font-semibold">Pourquoi cette association : </span>
             {offerte.astuce}
@@ -106,9 +110,6 @@ export default function PlanApercu(p: { maladies: string[]; phase: string | null
 
       <a href={`/offre?${params.toString()}`} className="mt-8 block rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white">
         Voir l&rsquo;accès complet
-      </a>
-      <a href="/espace" className="mt-3 block rounded-full border-2 border-sauge px-6 py-4 text-center text-lg font-semibold text-sauge">
-        Explorer l&rsquo;appli d&rsquo;abord
       </a>
       <p className="mt-10 text-sm leading-relaxed text-brun/70">Ce contenu ne remplace pas le suivi de ton médecin.</p>
     </>

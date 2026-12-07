@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { membreConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
 import PlanApercu from "../PlanApercu";
+import { chargerBesoins } from "@/lib/profil";
 
 export const metadata = { title: "Mon plan – Alliée" };
 
@@ -14,6 +15,8 @@ export default async function Plan() {
     .eq("email", email)
     .maybeSingle();
   const t = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
+  // Quantités de la recette offerte : selon les besoins caloriques calculés à partir de sexe, âge, taille, poids et activité.
+  const { facteur, total } = await chargerBesoins(email, t(data?.pathologies));
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
       <PlanApercu
@@ -23,6 +26,8 @@ export default async function Plan() {
         regimes={t(data?.regimes)}
         genes={t(data?.genes)}
         besoins={t(data?.besoins)}
+        facteur={facteur}
+        total={total}
       />
     </main>
   );
