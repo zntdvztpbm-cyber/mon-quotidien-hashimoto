@@ -36,18 +36,21 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
   return (
     <main className="relative isolate mx-auto flex max-w-xl flex-col px-6 pb-40 pt-10">
       <Rafraichir secondes={6} />
-      <Link prefetch={true} href="/messages" className="text-sm font-semibold text-sauge underline">
-        ← Mes messages
-      </Link>
-      <div className="mt-4 flex items-center gap-3">
-        <Avatar photo={f.photo} pseudo={f.pseudo} taille="h-14 w-14 text-xl" />
+      {/* En-tête de la discussion, toujours visible : la flèche ramène à toutes les conversations. */}
+      <div className="sticky top-0 z-20 -mx-6 -mt-10 flex items-center gap-3 border-b border-sauge/20 bg-creme/95 px-3 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur">
+        <Link prefetch={true} href="/messages" aria-label="Toutes mes conversations" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sauge active:bg-sauge/10">
+          <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </Link>
+        <Avatar photo={f.photo} pseudo={f.pseudo} taille="h-11 w-11 text-lg" />
         <div className="min-w-0">
-          <h1 className="truncate font-titre text-2xl font-bold leading-tight">{f.pseudo}</h1>
+          <h1 className="truncate font-titre text-xl font-bold leading-tight">{f.pseudo}</h1>
           {f.ville && <p className="text-sm text-brun/70">{f.ville}</p>}
         </div>
       </div>
       {(f.maladies.length > 0 || f.regimes.length > 0) && (
-        <p className="mt-2 flex flex-wrap gap-1.5">
+        <p className="mt-3 flex flex-wrap gap-1.5">
           {[...f.maladies, ...f.regimes].map((x) => (
             <span key={x} className="rounded-full bg-sauge/10 px-3 py-1 text-sm text-sauge">
               {x}
