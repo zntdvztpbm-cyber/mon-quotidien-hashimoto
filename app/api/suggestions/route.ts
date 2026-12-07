@@ -27,9 +27,26 @@ export async function GET(req: Request) {
   const centre = Number.isFinite(lat) && Number.isFinite(lon) && u.get("lat") ? { lat, lon } : null;
   if (q.length < 3) return NextResponse.json({ suggestions: [] });
   try {
-    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lang=fr&limit=12${centre ? `&lat=${centre.lat}&lon=${centre.lon}` : ""}`;
-    const r = await fetch(url, { headers: { "User-Agent": "Alliee/1.0 (application de nutrition)" }, signal: AbortSignal.timeout(6000), next: { revalidate: 86400 } });
-    const { features } = (await r.json()) as { features: Trait[] };
+    // Seulement autour de l'endroit affiché sur la carte (environ 25 km), jamais dans une autre ville.
+    const zone = centre ? `&bbox=${centre.lon - 0.3},${centre.lat - 0.22},${centre.lon + 0.3},${centre.lat + 0.22}` : "";
+    const chercher = async (texte: string) => {
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(texte)}&lang=fr&limit=12${zone}${centre ? `&lat=${centre.lat}&lon=${centre.lon}` : ""}`;
+      const r = await fetch(url, { headers: { "User-Agent": "Alliee/1.0 (application de nutrition)" }, signal: AbortSignal.timeout(6000), next: { revalidate: 86400 } });
+      return ((await r.json()) as { features: Trait[] }).features ?? [];
+    };
+    let features = await chercher(q);
+    // Rien trouvé (faute de frappe, mot en trop comme « pizzeria ») : on réessaie avec les mots importants seuls.
+    if (!features.length && mode === "lieu") {
+      const mots = q
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((m) => m.length >= 3 && !["pizzeria", "restaurant", "resto", "cafe", "café", "bar", "boulangerie", "patisserie", "pâtisserie", "chez", "les"].includes(m));
+      for (const essai of [mots.join(" "), ...mots, ...mots.filter((m) => m.length >= 6).map((m) => m.slice(0, 4))]) {
+        if (!essai || essai === q) continue;
+        features = await chercher(essai);
+        if (features.some((f) => f.properties.name)) break;
+      }
+    }
     let liste = features
       .map((f) => {
         const p = f.properties;
@@ -48,10 +65,7 @@ export async function GET(req: Request) {
         };
       })
       .filter((s) => s.adresse && (mode === "adresse" || (s.nom && s.etablissement)));
-    if (centre) {
-      const proches = liste.filter((s) => distanceKm(s.lat, s.lon, centre.lat, centre.lon) < 150);
-      if (proches.length) liste = proches;
-    }
+    if (centre) liste = liste.filter((s) => distanceKm(s.lat, s.lon, centre.lat, centre.lon) < 35);
     const vus = new Set<string>();
     liste = liste.filter((s) => {
       const k = `${s.nom}|${s.adresse}`;
