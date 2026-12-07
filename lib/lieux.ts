@@ -166,6 +166,8 @@ export function compter(c: Record<string, number>, regimes: string[], types: str
     const [type, liste] = k.split("|");
     if (types.length && !correspondType(type, types)) continue;
     const items = liste ? liste.split(",") : [];
+    // Résumés enregistrés avant la règle « vegan = végétarien et sans lactose » : on l'applique ici aussi.
+    for (const it of [...items]) if (it === "vegan" || it === "vegan!") items.push(it.replace("vegan", "vegetarien"), it.replace("vegan", "sans-lactose"));
     const ok = items.some((it) => {
       const cent = it.endsWith("!");
       const id = cent ? it.slice(0, -1) : it;
