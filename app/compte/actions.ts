@@ -26,7 +26,9 @@ export async function gererAbonnement() {
   try {
     const session = await new Stripe(cle).billingPortal.sessions.create({ customer: client, return_url: `${origine}/compte` });
     url = session.url;
-  } catch {
+  } catch (e) {
+    const err = e as { type?: string; code?: string; message?: string };
+    console.error("portail Stripe:", err.type, err.code, err.message);
     redirect("/compte?abonnement=erreur");
   }
   redirect(url);
