@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { croiserProduit } from "./croiser";
 import { cartes, icones, lancer, titres } from "./scanner-outils";
 
-export default function Scanner({ situations }) {
+export default function Scanner({ situations, regimes = [] as string[] }: { situations: SituationId[]; regimes?: string[] }) {
   const [ouvert, setOuvert] = useState(false);
   const [produit, setProduit] = useState(null);
   const [erreur, setErreur] = useState("");
@@ -78,12 +78,12 @@ export default function Scanner({ situations }) {
     };
   }, [ouvert]);
 
-  const res = produit ? croiserProduit(produit, situations) : null;
+  const res = produit ? croiserProduit(produit, situations, regimes) : null;
 
   return (
     <section className="mt-6 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
       <h2 className="font-titre text-xl font-semibold text-sauge">Scanner un produit</h2>
-      <p className="mt-1 leading-relaxed">Scanne le code-barres : je regarde les ingrédients pour toutes tes maladies à la fois.</p>
+      <p className="mt-1 leading-relaxed">Scanne le code-barres : je regarde les ingrédients pour tes maladies et tes régimes à la fois.</p>
       <button
         onClick={() => setOuvert(true)}
         className="mt-3 block w-full rounded-full bg-terracotta px-6 py-4 text-center text-lg font-semibold text-white"

@@ -56,6 +56,13 @@ export default function Verificateur({ disponibles, regimes = [] }: { disponible
           ? "Je retiens l’avis le plus prudent entre ta maladie et tes régimes. Vert : compatible avec tout. Orange : à vérifier ou en petite quantité. Rouge : à éviter pour au moins l’un d’eux."
           : info.aide}
       </p>
+      {disponibles.some((d) => d === "hashimoto" || d === "basedow") && !disponibles.includes("coeliaque") && (
+        <p className="mt-3 rounded-2xl bg-sauge/10 px-4 py-3 text-sm leading-relaxed">
+          <strong>Bon à savoir :</strong> avec {disponibles.includes("hashimoto") ? "Hashimoto" : "Basedow"}, la maladie cœliaque est un peu
+          plus fréquente (environ 1 personne sur 60). Demande à ton médecin si un dépistage par prise de sang est utile pour
+          toi, idéalement avant d&rsquo;arrêter le gluten : le régime sans gluten peut fausser le test.
+        </p>
+      )}
       <label htmlFor="recherche" className="mt-5 block font-semibold">
         Quel aliment veux-tu vérifier ?
       </label>
@@ -121,7 +128,7 @@ export default function Verificateur({ disponibles, regimes = [] }: { disponible
         )}
       </ul>
 
-      <Scanner situations={disponibles} />
+      <Scanner situations={disponibles} regimes={regimes} />
     </div>
   );
 }

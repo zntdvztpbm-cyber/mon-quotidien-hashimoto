@@ -144,3 +144,43 @@ export function avisRegimes(a: Aliment, regimes: string[]): { label: string; v: 
   }
   return sortie;
 }
+
+// ——— Produits scannés : avis selon les régimes, d'après la liste d'ingrédients, les allergènes et les labels. ———
+import { norm, type Produit, type Resultat } from "./analyse-motifs";
+
+const LAITS_VEGETAUX = /lait (de |d )?(coco|amande|avoine|riz|soja|noisette|cajou)|beurre de (cacao|cacahuete|karite|amande)|creme de (coco|riz|soja|marron)/g;
+const LAITIERS_MOTS = /\b(lait|lactose|lactoserum|petit lait|babeurre|creme|beurre|fromage|yaourt|yoghourt|caseine|caseinate|proteines? de lait|matiere grasse laitiere|ghee|mascarpone|ricotta|mozzarella)\b/;
+const VIANDES_MOTS = /\b(viande|boeuf|veau|porc|poulet|dinde|canard|agneau|mouton|jambon|lardons?|bacon|saucisse|chorizo|poisson|thon|saumon|cabillaud|anchois|crevettes?|crustaces?|mollusques?|gelatine|graisse animale|saindoux|suif|bouillon de (boeuf|volaille|poulet|veau))\b/;
+const ANIMAUX_MOTS = /\b(oeufs?|jaune d oeuf|blanc d oeuf|miel|cire d abeille|gelee royale|lysozyme|carmin|cochenille|e120|shellac|lanoline)\b/;
+
+export function avisRegimesProduit(p: Produit, regimes: string[]): { label: string; r: Resultat }[] {
+  const t = norm(p.ingredients).replace(LAITS_VEGETAUX, " ");
+  const connu = p.ingredients.trim().length > 0;
+  const lab = p.labels.map((l) => l.toLowerCase());
+  const all = p.allergenes.map((a) => a.toLowerCase());
+  const lait = LAITIERS_MOTS.test(t) || all.includes("en:milk");
+  const sortie: { label: string; r: Resultat }[] = [];
+  const inconnu: Resultat = { verdict: "?", lignes: [{ v: "o", texte: "Liste d'ingrédients absente : vérifie l'étiquette." }] };
+
+  if (regimes.includes("sans-lactose")) {
+    if (lab.some((l) => /lactose-free|sans-lactose|no-lactose/.test(l))) sortie.push({ label: "Sans lactose", r: { verdict: "v", lignes: [{ v: "v", texte: "Étiqueté sans lactose." }] } });
+    else if (!connu && !all.length) sortie.push({ label: "Sans lactose", r: inconnu });
+    else if (/\b(lait|lactose|lactoserum|petit lait|babeurre|fromage frais|yaourt|creme)\b/.test(t)) sortie.push({ label: "Sans lactose", r: { verdict: "r", lignes: [{ v: "r", texte: "Contient du lait ou de la crème, donc du lactose." }] } });
+    else if (lait) sortie.push({ label: "Sans lactose", r: { verdict: "o", lignes: [{ v: "o", texte: "Contient un produit laitier (beurre, fromage…) : souvent peu de lactose, vérifie ta tolérance." }] } });
+    else sortie.push({ label: "Sans lactose", r: { verdict: "v", lignes: [{ v: "v", texte: "Pas de produit laitier dans la liste." }] } });
+  }
+  const animal = VIANDES_MOTS.test(t);
+  if (regimes.includes("vegetarien")) {
+    if (lab.some((l) => /vegetarian|vegan/.test(l) && !/non-/.test(l))) sortie.push({ label: "Végétarien", r: { verdict: "v", lignes: [{ v: "v", texte: "Étiqueté végétarien." }] } });
+    else if (!connu) sortie.push({ label: "Végétarien", r: inconnu });
+    else if (animal) sortie.push({ label: "Végétarien", r: { verdict: "r", lignes: [{ v: "r", texte: "Contient de la viande, du poisson ou de la gélatine." }] } });
+    else sortie.push({ label: "Végétarien", r: { verdict: "v", lignes: [{ v: "v", texte: "Pas de viande ni de poisson dans la liste." }] } });
+  }
+  if (regimes.includes("vegan")) {
+    if (lab.some((l) => /(^|:)vegan/.test(l) && !/non-vegan/.test(l))) sortie.push({ label: "Vegan", r: { verdict: "v", lignes: [{ v: "v", texte: "Étiqueté vegan." }] } });
+    else if (!connu) sortie.push({ label: "Vegan", r: inconnu });
+    else if (animal || lait || ANIMAUX_MOTS.test(t) || all.includes("en:eggs")) sortie.push({ label: "Vegan", r: { verdict: "r", lignes: [{ v: "r", texte: "Contient un ingrédient d'origine animale (lait, œuf, miel, viande…)." }] } });
+    else sortie.push({ label: "Vegan", r: { verdict: "v", lignes: [{ v: "v", texte: "Pas d'ingrédient d'origine animale dans la liste." }] } });
+  }
+  return sortie;
+}
