@@ -49,6 +49,7 @@ export const recettes: Recette[] = [
     phases: ["menstruelle"],
     rubrique: "repas",
     sous: "de-saison",
+    detail: "hiver",
     tags: ["sans-gluten", "sans-lactose"],
     ingredients: ["Poulet 120 g", "Quinoa cuit 150 g", "Brocoli 100 g", "Huile d'olive 10 g", "Ail 3 g", "Persil 5 g", "Paprika 1 g", "Sel 1 g", "Poivre 0,5 g", "Citron ½", "Kiwi 80 g en dessert"],
     astuce: "Le fer de la viande s'absorbe facilement, et il aide aussi le corps à mieux absorber celui du quinoa, du brocoli et du persil. La vitamine C du brocoli, du citron et du kiwi renforce cet effet, utile contre la fatigue.",
