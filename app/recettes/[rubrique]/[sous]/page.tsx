@@ -23,7 +23,7 @@ export default async function PageSousRubrique({ params, searchParams }: { param
       <main className="mx-auto max-w-xl px-6 pb-16 pt-6">
         <Retour href={`/recettes/${r.id}`} label={r.label} />
         <h1 className="mt-2 font-titre text-3xl font-bold leading-tight">{s.label}</h1>
-        <Tuiles items={s.sous.map((d) => ({ href: `/recettes/${r.id}/${s.id}/${d.id}`, label: d.label, nombre: liste.filter((x) => x.detail === d.id).length }))} />
+        <Tuiles items={s.sous.map((d) => ({ href: `/recettes/${r.id}/${s.id}/${d.id}`, label: d.label, accroche: d.accroche, nombre: liste.filter((x) => x.detail === d.id).length }))} />
       </main>
     );
   }
