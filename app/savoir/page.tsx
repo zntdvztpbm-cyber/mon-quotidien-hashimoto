@@ -22,7 +22,8 @@ export default async function Savoir() {
   // pour chaque gêne, la première carte de la liste visible pour cette personne reçoit le texte, adapté à sa situation.
   const idsVisibles = new Set(visibles.map((c) => c.id));
   const complements = new Map<string, { label: string; texte: string }[]>();
-  for (const g of gGenes) {
+  const sesGenes = (perso?.genes as string[] | null) ?? [];
+  for (const g of gGenes.filter((x) => sesGenes.includes(x.id))) {
     const cible = (GENES_CARTES[g.id] ?? []).find((id) => idsVisibles.has(id));
     if (!cible || (homme && g.id === "cycle")) continue;
     complements.set(cible, [...(complements.get(cible) ?? []), { label: g.label, texte: carteGene(g, contexte) }]);
