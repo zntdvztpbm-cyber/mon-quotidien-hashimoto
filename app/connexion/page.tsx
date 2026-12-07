@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { connecterMotDePasse, demanderConnexion, verifierCode, type Etat } from "./actions";
 
 const depart: Etat = { etape: "email", email: "", message: "" };
@@ -11,6 +11,29 @@ export default function Connexion() {
   const [erreurMdp, connecter, enConnexion] = useActionState(connecterMotDePasse, "");
   const [parCode, setParCode] = useState(false);
   const [voir, setVoir] = useState(false);
+  // Remplissage automatique (Face ID, trousseau) : quand l'e-mail et le mot de passe arrivent d'un coup,
+  // la connexion part toute seule, comme si on avait touché « Me connecter ». Une saisie au clavier, elle, ne déclenche rien.
+  const formMdp = useRef<HTMLFormElement>(null);
+  const dejaEnvoye = useRef(false);
+  useEffect(() => {
+    if (parCode) return;
+    let avant = 0;
+    const t = window.setInterval(() => {
+      const f = formMdp.current;
+      if (!f || dejaEnvoye.current) return;
+      const mdp = (f.elements.namedItem("motdepasse") as HTMLInputElement | null)?.value ?? "";
+      const mail = (f.elements.namedItem("email") as HTMLInputElement | null)?.value ?? "";
+      if (avant === 0 && mdp.length >= 6 && /.+@.+\..+/.test(mail)) {
+        dejaEnvoye.current = true;
+        f.requestSubmit();
+      }
+      avant = mdp.length;
+    }, 250);
+    return () => clearInterval(t);
+  }, [parCode]);
+  useEffect(() => {
+    if (erreurMdp) dejaEnvoye.current = false;
+  }, [erreurMdp]);
   const champ = "mt-2 block w-full rounded-2xl border border-sauge/40 bg-white px-5 py-4 text-lg";
 
   if (!parCode)
@@ -20,7 +43,7 @@ export default function Connexion() {
           ← Retour
         </a>
         <h1 className="mt-4 font-titre text-3xl font-bold leading-tight">Se connecter</h1>
-        <form action={connecter} className="mt-6 space-y-5">
+        <form ref={formMdp} action={connecter} className="mt-6 space-y-5">
           <label className="block text-lg font-semibold">
             Adresse e-mail
             <input name="email" type="email" required autoComplete="email" inputMode="email" className={champ} />
