@@ -83,6 +83,7 @@ export default async function Journal({
 
   const params = await searchParams;
   const aujourdhui = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
+  const recents = new Set(Array.from({ length: 14 }, (_, i) => new Date(Date.parse(`${aujourdhui}T12:00:00Z`) - i * 86400000).toISOString().slice(0, 10)));
 
   const jourChoisi = jourValide(params.jour) && params.jour <= aujourdhui ? params.jour : aujourdhui;
   const annee = anneeValide(params.annee) ? Number(params.annee) : Number(jourChoisi.slice(0, 4));
@@ -283,7 +284,8 @@ export default async function Journal({
                         {n}
                       </div>
                     ) : (
-                      <Link prefetch={false}  key={cle} href={`/journal?annee=${annee}&jour=${cle}`} className={classes}>
+                      // Les 14 derniers jours et les jours déjà remplis sont préparés à l'avance : ils s'ouvrent tout de suite.
+                      <Link prefetch={recents.has(cle) || rempli ? true : false} key={cle} href={`/journal?annee=${annee}&jour=${cle}`} className={classes}>
                         {n}
                       </Link>
                     );
