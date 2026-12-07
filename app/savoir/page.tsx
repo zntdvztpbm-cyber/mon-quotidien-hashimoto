@@ -10,7 +10,7 @@ export default async function Savoir() {
   const { abonne, pathologies, membre } = await lecteur();
 
   // Cartes des gênes cochées à l'inscription (« Ce qui te pèse au quotidien »), adaptées à la maladie et aux régimes.
-  const { data: perso } = membre ? await clientAdmin().from("abonnes").select("genes, regimes").eq("email", membre).maybeSingle() : { data: null };
+  const { data: perso } = membre ? await clientAdmin().from("abonnes").select("genes, regimes, sexe").eq("email", membre).maybeSingle() : { data: null };
   const sesGenes = gGenes.filter((g) => ((perso?.genes as string[] | null) ?? []).includes(g.id));
   const contexte = [...pathologies, ...((perso?.regimes as string[] | null) ?? [])];
   const banniereGenes =
@@ -48,7 +48,10 @@ export default async function Savoir() {
     ) : null;
   const apresPese = themes.some((t) => t.id === "pese" && cartes.some((c) => c.theme === "pese" && (c.maladies.includes("*") || c.maladies.some((m) => pathologies.includes(m)))));
 
-  const visibles = cartes.filter((c) => c.maladies.includes("*") || c.maladies.some((m) => pathologies.includes(m)));
+  // Cartes qui ne concernent que les femmes (grossesse, contraception, cycle) : masquées pour un homme.
+  const FEMMES = ["b-an3", "k-an3", "d-an6", "pr-an6", "lu-an7", "lu-an8", "lu-an8b", "dg-o6", "mi-o4"];
+  const homme = perso?.sexe === "homme";
+  const visibles = cartes.filter((c) => (c.maladies.includes("*") || c.maladies.some((m) => pathologies.includes(m))) && !(homme && FEMMES.includes(c.id)));
   const themesVisibles = themes.filter((t) => visibles.some((c) => c.theme === t.id));
 
   return (
