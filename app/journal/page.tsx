@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { clientAdmin } from "@/lib/supabase";
 import { lecteur } from "@/lib/acces";
 import Verrou, { Bandeau } from "../Verrou";
@@ -178,13 +179,13 @@ export default async function Journal({
 
         {!params.calendrier && (
         <nav aria-label="Changer de jour" className="mt-5 flex items-center justify-between gap-2">
-          <a
+          <Link prefetch={true}
             href={`/journal?jour=${veille}`}
             aria-label="Jour précédent"
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-sauge/40 bg-white text-2xl text-sauge"
           >
             ‹
-          </a>
+          </Link>
           <div className="text-center">
             <p className="font-titre text-xl font-semibold leading-tight text-sauge">{estAujourdhui ? "Aujourd’hui" : dateLongue.charAt(0).toUpperCase() + dateLongue.slice(1)}</p>
             {estAujourdhui && <p className="text-sm text-brun/70">{dateLongue.charAt(0).toUpperCase() + dateLongue.slice(1)}</p>}
@@ -194,24 +195,24 @@ export default async function Journal({
               ›
             </span>
           ) : (
-            <a
+            <Link prefetch={true}
               href={`/journal?jour=${lendemain}`}
               aria-label="Jour suivant"
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-sauge/40 bg-white text-2xl text-sauge"
             >
               ›
-            </a>
+            </Link>
           )}
         </nav>
         )}
         <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-semibold">
-          <a href={params.calendrier ? `/journal?jour=${jourChoisi}` : `/journal?jour=${jourChoisi}&calendrier=1`} className="text-sauge underline">
+          <Link prefetch={true}  href={params.calendrier ? `/journal?jour=${jourChoisi}` : `/journal?jour=${jourChoisi}&calendrier=1`} className="text-sauge underline">
             {params.calendrier ? "← Retour à ma journée" : "Ouvrir le calendrier"}
-          </a>
+          </Link>
           {!estAujourdhui && !params.calendrier && (
-            <a href="/journal" className="text-terracotta underline">
+            <Link prefetch={true}  href="/journal" className="text-terracotta underline">
               Revenir à aujourd’hui
-            </a>
+            </Link>
           )}
         </div>
       </div>
@@ -220,25 +221,25 @@ export default async function Journal({
       <section id="calendrier" aria-label="Calendrier de l’année" className="mt-6 scroll-mt-4 rounded-2xl border border-sauge/30 bg-white p-4">
         <div className="flex items-center justify-between">
           {annee > ANNEE_MIN ? (
-            <a
+            <Link prefetch={true}
               href={`/journal?annee=${annee - 1}&jour=${jourChoisi}&calendrier=1`}
               aria-label="Année précédente"
               className="rounded-full px-4 py-2 text-xl text-sauge"
             >
               ←
-            </a>
+            </Link>
           ) : (
             <span className="px-4 py-2 text-xl text-brun/20">←</span>
           )}
           <p className="font-titre text-2xl font-semibold">{annee}</p>
           {annee < ANNEE_MAX ? (
-            <a
+            <Link prefetch={true}
               href={`/journal?annee=${annee + 1}&jour=${jourChoisi}&calendrier=1`}
               aria-label="Année suivante"
               className="rounded-full px-4 py-2 text-xl text-sauge"
             >
               →
-            </a>
+            </Link>
           ) : (
             <span className="px-4 py-2 text-xl text-brun/20">→</span>
           )}
@@ -282,9 +283,9 @@ export default async function Journal({
                         {n}
                       </div>
                     ) : (
-                      <a key={cle} href={`/journal?annee=${annee}&jour=${cle}`} className={classes}>
+                      <Link prefetch={false}  key={cle} href={`/journal?annee=${annee}&jour=${cle}`} className={classes}>
                         {n}
-                      </a>
+                      </Link>
                     );
                   })}
                 </div>
