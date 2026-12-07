@@ -37,6 +37,14 @@ export default async function Savoir() {
           ))}
         </div>
       </details>
+    ) : membre ? (
+      <a key="genes" href="/profil?section=situation" className="mt-6 block rounded-3xl border border-dashed border-sauge/50 px-5 py-5">
+        <span className="block font-titre text-2xl font-semibold text-sauge">Ce qui te pèse au quotidien</span>
+        <span className="mt-1 block text-sm text-brun/70">
+          Indique ce qui te pèse le plus (fatigue, moral, sommeil…) dans « Ma situation et mes régimes » : tes cartes
+          apparaîtront ici.
+        </span>
+      </a>
     ) : null;
   const apresPese = themes.some((t) => t.id === "pese" && cartes.some((c) => c.theme === "pese" && (c.maladies.includes("*") || c.maladies.some((m) => pathologies.includes(m)))));
 
