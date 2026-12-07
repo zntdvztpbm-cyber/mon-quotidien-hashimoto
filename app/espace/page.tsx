@@ -101,13 +101,13 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
         ) : (
           <ul className="mt-2 divide-y divide-sauge/20">
             {activites.map((x) => {
-              const [type, int] = String(x.type).split("|");
+              const [type, int, nom] = String(x.type).split("|");
               const act = ACTIVITES.find((a) => a.id === type);
               const intensite = INTENSITES.find((i) => i.id === int);
               return (
                 <li key={x.id} className="flex items-center justify-between gap-3 py-3">
                   <span>
-                    <span className="block font-semibold">{act?.label ?? type}</span>
+                    <span className="block font-semibold">{type === "autre" && nom ? nom : (act?.label ?? type)}</span>
                     <span className="text-sm text-brun/70">
                       {x.minutes} min{intensite ? `, ${intensite.label.toLowerCase()}` : ""} · {x.kcal} kcal
                     </span>
@@ -129,6 +129,8 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
               <span aria-hidden="true" className="text-xl leading-none">+</span> Ajouter une séance / activité
             </summary>
             <form action={ajouterActivite} className="space-y-4 px-5 pb-5">
+              {/* Le champ « Laquelle ? » n'apparaît que pour « Autre activité ». */}
+              <style>{`.activite-libre{display:none}form:has(option[value=autre]:checked) .activite-libre{display:block}`}</style>
               <label className="block font-semibold">
                 Activité
                 <select name="type" required className="mt-2 block w-full rounded-xl border border-sauge/40 bg-white px-3 py-3 text-base">
@@ -138,6 +140,10 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
                     </option>
                   ))}
                 </select>
+              </label>
+              <label className="activite-libre block font-semibold">
+                Laquelle ?
+                <input name="nom" maxLength={40} placeholder="Ex. : paddle, escalade, tennis…" className="mt-2 block w-full rounded-xl border border-sauge/40 bg-white px-3 py-3 text-base" />
               </label>
               <label className="block font-semibold">
                 Durée (en minutes)

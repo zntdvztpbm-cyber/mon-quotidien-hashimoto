@@ -29,7 +29,7 @@ export const ACTIVITES: { id: string; label: string; met: number }[] = [
   { id: "yoga", label: "Yoga, pilates, étirements", met: 2.8 },
   { id: "danse", label: "Danse", met: 5.0 },
   { id: "menage", label: "Ménage, jardinage", met: 3.5 },
-  { id: "autre", label: "Autre activité modérée", met: 4.0 },
+  { id: "autre", label: "Autre activité", met: 4.0 },
 ];
 
 // Intensité de la séance : le MET de l'activité est ajusté (fourchettes du Compendium des activités physiques).
