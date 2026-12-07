@@ -146,7 +146,7 @@ export function avisRegimes(a: Aliment, regimes: string[]): { label: string; v: 
 }
 
 // ——— Produits scannés : avis selon les régimes, d'après la liste d'ingrédients, les allergènes et les labels. ———
-import { norm, type Produit, type Resultat } from "./analyse-motifs";
+import { norm, type Produit, type Resultat, type Ligne } from "./analyse-motifs";
 
 const LAITS_VEGETAUX = /lait (de |d )?(coco|amande|avoine|riz|soja|noisette|cajou)|beurre de (cacao|cacahuete|karite|amande)|creme de (coco|riz|soja|marron)/g;
 const LAITIERS_MOTS = /\b(lait|lactose|lactoserum|petit lait|babeurre|creme|beurre|fromage|yaourt|yoghourt|caseine|caseinate|proteines? de lait|matiere grasse laitiere|ghee|mascarpone|ricotta|mozzarella)\b/;
@@ -181,6 +181,23 @@ export function avisRegimesProduit(p: Produit, regimes: string[]): { label: stri
     else if (!connu) sortie.push({ label: "Vegan", r: inconnu });
     else if (animal || lait || ANIMAUX_MOTS.test(t) || all.includes("en:eggs")) sortie.push({ label: "Vegan", r: { verdict: "r", lignes: [{ v: "r", texte: "Contient un ingrédient d'origine animale (lait, œuf, miel, viande…)." }] } });
     else sortie.push({ label: "Vegan", r: { verdict: "v", lignes: [{ v: "v", texte: "Pas d'ingrédient d'origine animale dans la liste." }] } });
+  }
+  if (regimes.includes("paleo")) {
+    // Même logique que pour les aliments simples : céréales, légumineuses, laitages, sucres ajoutés et produits transformés sont exclus.
+    if (lab.some((l) => /paleo/.test(l))) sortie.push({ label: "Paléo", r: { verdict: "v", lignes: [{ v: "v", texte: "Étiqueté paléo." }] } });
+    else if (!connu) sortie.push({ label: "Paléo", r: inconnu });
+    else {
+      const lignes: Ligne[] = [];
+      if (/\b(ble|farine|froment|seigle|orge|avoine|epeautre|mais|riz|millet|sarrasin|quinoa|gluten|semoule|amidon|malt|son de)\b/.test(t)) lignes.push({ v: "r", texte: "Contient une céréale (blé, riz, maïs, avoine…) : exclue du paléo." });
+      if (/\b(soja|haricots?|lentilles?|pois chiches?|pois|feves?|arachides?|cacahuetes?|lupin)\b/.test(t) || all.includes("en:soybeans") || all.includes("en:peanuts")) lignes.push({ v: "r", texte: "Contient une légumineuse (soja, arachide, pois…) : exclue du paléo." });
+      if (lait) lignes.push({ v: "r", texte: "Contient un produit laitier : exclu du paléo." });
+      if (/\b(sucre|sucres|sirop|glucose|dextrose|fructose|saccharose|maltodextrine|sucre inverti)\b/.test(t)) lignes.push({ v: "r", texte: "Contient du sucre ajouté : exclu du paléo." });
+      if (p.nova === 4) lignes.push({ v: "r", texte: "Produit ultra-transformé : exclu du paléo." });
+      else if (p.additifs.length) lignes.push({ v: "o", texte: "Contient des additifs : à limiter dans le paléo." });
+      if (/\bhuiles? (de |d )?(colza|tournesol|soja|palme|mais|vegetales?)\b/.test(t)) lignes.push({ v: "o", texte: "Contient une huile raffinée (colza, tournesol, palme…) : souvent évitée dans le paléo." });
+      const verdict: Verdict = lignes.some((l) => l.v === "r") ? "r" : lignes.length ? "o" : "v";
+      sortie.push({ label: "Paléo", r: { verdict, lignes: lignes.length ? lignes : [{ v: "v", texte: "Pas de céréale, de légumineuse, de laitage ni de sucre ajouté dans la liste." }] } });
+    }
   }
   return sortie;
 }
