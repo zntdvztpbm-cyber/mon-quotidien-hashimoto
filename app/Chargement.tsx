@@ -99,6 +99,9 @@ export default function Chargement() {
   useEffect(() => {
     const w = window as unknown as { __allieeVoile?: boolean };
     w.__allieeVoile = visible;
+    // Derrière le voile transparent, l'ancienne page s'efface ; la nouvelle n'apparaît qu'une fois le voile parti.
+    if (visible) document.documentElement.dataset.voile = "1";
+    else delete document.documentElement.dataset.voile;
     if (!visible) window.dispatchEvent(new Event("alliee:voile-parti"));
   }, [visible]);
   // Animation : le A se colore de gauche à droite (1,2 s), puis le cœur se trace en boucle.
@@ -147,7 +150,8 @@ export default function Chargement() {
       aria-hidden={!visible}
       role={visible ? "status" : undefined}
       aria-label={visible ? "Chargement" : undefined}
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-creme ${visible ? "" : "pointer-events-none invisible"}`}
+      id="voile-chargement"
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-white/85 ${visible ? "" : "pointer-events-none invisible"}`}
     >
       <style>{`.chargement-a{fill:none;stroke:#4f6b57;stroke-width:1.2;stroke-dasharray:500;stroke-dashoffset:500}.chargement-on .chargement-a{animation:chargement-trace 1s linear forwards}@keyframes chargement-trace{to{stroke-dashoffset:0}}`}</style>
       <svg viewBox="0 0 140 140" width="180" height="180" className={visible ? "chargement-on" : ""} style={{ overflow: "visible" }} aria-hidden="true">
