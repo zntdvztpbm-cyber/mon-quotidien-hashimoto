@@ -18,7 +18,7 @@ export async function envoyerPhotoProfil(f: FormData): Promise<{ ok: boolean; me
   await admin.from("abonnes").update({ photo: url }).eq("email", email);
   const ancien = (avant?.photo as string | null)?.split("/profils/")[1];
   if (ancien) await admin.storage.from("profils").remove([ancien]);
-  revalidatePath("/profil");
+  revalidatePath("/", "layout");
   return { ok: true, message: "Ta photo est enregistrée.", url };
 }
 
@@ -29,7 +29,7 @@ export async function retirerPhotoProfil(): Promise<void> {
   const ancien = (data?.photo as string | null)?.split("/profils/")[1];
   if (ancien) await admin.storage.from("profils").remove([ancien]);
   await admin.from("abonnes").update({ photo: null }).eq("email", email);
-  revalidatePath("/profil");
+  revalidatePath("/", "layout");
 }
 
 export async function enregistrerPseudo(_: unknown, f: FormData): Promise<{ ok: boolean; message: string }> {
@@ -38,6 +38,6 @@ export async function enregistrerPseudo(_: unknown, f: FormData): Promise<{ ok: 
   if (pseudo.length < 2) return { ok: false, message: "Ton pseudo doit faire au moins 2 caractères." };
   const { error } = await clientAdmin().from("abonnes").update({ pseudo }).eq("email", email);
   if (error) return { ok: false, message: "Ça n'a pas fonctionné. Réessaie dans un instant." };
-  revalidatePath("/profil");
+  revalidatePath("/", "layout");
   return { ok: true, message: "Pseudo enregistré." };
 }

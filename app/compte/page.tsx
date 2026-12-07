@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { membreConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
 import { deconnecter, gererAbonnement } from "./actions";
@@ -29,9 +30,9 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
-      <a href="/espace" className="text-sm font-semibold text-sauge underline">
+      <Link prefetch={true} href="/espace" className="text-sm font-semibold text-sauge underline">
         ← Retour à l’accueil
-      </a>
+      </Link>
       <h1 className="mt-4 font-titre text-3xl font-bold leading-tight">Mon compte</h1>
 
       <div className="mt-6 flex items-center gap-4">
@@ -60,26 +61,26 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
       <section className="mt-8">
         <h2 className="px-1 font-titre text-xl font-semibold text-sauge">Mon compte</h2>
         <div className="mt-2 divide-y divide-sauge/20 overflow-hidden rounded-2xl border border-sauge/30 bg-white">
-          <a href="/profil?section=identite" className={ligne}>
+          <Link prefetch={true} href="/profil?section=identite" className={ligne}>
             <span>Ma photo et mon pseudo</span>
             <Fleche />
-          </a>
-          <a href="/profil?section=infos" className={ligne}>
+          </Link>
+          <Link prefetch={true} href="/profil?section=infos" className={ligne}>
             <span>Mes informations personnelles</span>
             <Fleche />
-          </a>
-          <a href="/profil?section=motdepasse" className={ligne}>
+          </Link>
+          <Link prefetch={true} href="/profil?section=motdepasse" className={ligne}>
             <span>Mon mot de passe</span>
             <Fleche />
-          </a>
-          <a href="/profil?section=situation" className={ligne}>
+          </Link>
+          <Link prefetch={true} href="/profil?section=situation" className={ligne}>
             <span>Ma situation et mes régimes</span>
             <Fleche />
-          </a>
-          <a href="/profil?section=mesures" className={ligne}>
+          </Link>
+          <Link prefetch={true} href="/profil?section=mesures" className={ligne}>
             <span>Mes mesures et mon activité</span>
             <Fleche />
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -97,13 +98,13 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
           </form>
         ) : (
           <div className="mt-2 overflow-hidden rounded-2xl border border-sauge/30 bg-white">
-            <a href="/plan" className={ligne}>
+            <Link prefetch={true} href="/plan" className={ligne}>
               <span>
                 Passer à l&rsquo;accès complet
                 <span className="block text-sm text-brun/70">Ton plan, ta recette offerte et l&rsquo;abonnement</span>
               </span>
               <Fleche />
-            </a>
+            </Link>
           </div>
         )}
       </section>

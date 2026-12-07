@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { membreConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
 import { NIVEAUX } from "@/lib/besoins";
@@ -43,9 +44,9 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
-      <a href="/compte" className="text-sm font-semibold text-sauge underline">
+      <Link prefetch={true} href="/compte" className="text-sm font-semibold text-sauge underline">
         ← Retour à mon compte
-      </a>
+      </Link>
       <h1 className="mt-4 font-titre text-3xl font-bold leading-tight">{TITRES[section]}</h1>
 
       {erreur && MESSAGES[erreur] && (

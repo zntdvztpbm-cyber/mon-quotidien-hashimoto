@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { clientAdmin, clientSupabase } from "@/lib/supabase";
 import { membreConnecte } from "@/lib/acces";
 import { NIVEAUX } from "@/lib/besoins";
@@ -19,6 +20,8 @@ async function enregistrer(email: string, section: string, maj: Record<string, u
     console.error("profil", section, error.message);
     redirect(`/profil?section=${section}&erreur=enregistrement`);
   }
+  // Les pages déjà préparées (accueil, compte, profil, plan, savoir) se mettent à jour tout de suite.
+  revalidatePath("/", "layout");
   redirect("/compte?enregistre=1");
 }
 
@@ -84,5 +87,6 @@ export async function changerMotDePasse(donnees: FormData) {
     console.error("mot de passe", error.message);
     redirect("/profil?section=motdepasse&erreur=enregistrement");
   }
+  revalidatePath("/", "layout");
   redirect("/compte?enregistre=1");
 }

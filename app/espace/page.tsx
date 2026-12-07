@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { lecteur } from "@/lib/acces";
 import { appliquerParcours, chargerBesoins } from "@/lib/profil";
 import Verrou, { Bandeau } from "../Verrou";
@@ -41,15 +42,15 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
 
       <div className="flex items-center gap-4">
         {membre && (
-          <a href="/compte" aria-label="Mon compte" className="shrink-0">
+          <Link prefetch={true} href="/compte" aria-label="Mon compte" className="shrink-0">
             <Avatar photo={identite?.photo ?? null} pseudo={identite?.pseudo ?? ""} />
-          </a>
+          </Link>
         )}
         <h1 className="font-titre text-3xl font-bold leading-tight">Mon plan</h1>
         {!membre && (
-          <a href="/connexion" className="ml-auto text-sm text-sauge underline">
+          <Link prefetch={true} href="/connexion" className="ml-auto text-sm text-sauge underline">
             Me connecter
-          </a>
+          </Link>
         )}
       </div>
 
@@ -86,9 +87,9 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
               et j&rsquo;adapte les quantités des recettes à toi.
             </p>
             <Verrou actif={!abonne}>
-              <a href="/profil?section=mesures" className="mt-4 block rounded-full bg-sauge px-6 py-4 text-center text-lg font-semibold text-white">
+              <Link prefetch={true} href="/profil?section=mesures" className="mt-4 block rounded-full bg-sauge px-6 py-4 text-center text-lg font-semibold text-white">
                 Compléter mon profil
-              </a>
+              </Link>
             </Verrou>
           </>
         )}
