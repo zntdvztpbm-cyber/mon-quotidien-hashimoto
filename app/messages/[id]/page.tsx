@@ -7,6 +7,7 @@ import Avatar from "../../Avatar";
 import Rafraichir from "../Rafraichir";
 import Ecrire from "./Ecrire";
 import MarquerLu from "./MarquerLu";
+import Fond from "./Fond";
 import { bloquer, signaler } from "../actions";
 
 export const metadata = { title: "Conversation – Alliée" };
@@ -33,7 +34,7 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
   const fil = (data ?? []).reverse();
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col px-6 pb-40 pt-10">
+    <main className="relative isolate mx-auto flex max-w-xl flex-col px-6 pb-40 pt-10">
       <Rafraichir secondes={6} />
       <Link prefetch={true} href="/messages" className="text-sm font-semibold text-sauge underline">
         ← Mes messages
@@ -93,6 +94,7 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
 
       <Ecrire a={id} />
       <MarquerLu de={id} />
+      <Fond />
     </main>
   );
 }

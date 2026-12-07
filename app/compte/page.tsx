@@ -88,8 +88,11 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
             <Fleche />
           </Link>
           {statut === "actif" && (
-            <Link prefetch={true} href="/messages" className={ligne}>
-              <span>Mes messages</span>
+            <Link prefetch={true} href="/compte/messages" className={ligne}>
+              <span>
+                Mes messages
+                <span className="block text-sm text-brun/70">Sonnerie, fond des discussions</span>
+              </span>
               <Fleche />
             </Link>
           )}
