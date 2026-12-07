@@ -61,11 +61,18 @@ export default function Chargement() {
       }
     };
     const retour = () => { enCours.current = 0; setVisible(false); };
+    // Une page peut demander le voile elle-même (ex. vérification d'un paiement) : événements « alliee:chargement ».
+    const demande = (e: Event) => {
+      if ((e as CustomEvent<boolean>).detail) montrer();
+      else { enCours.current = Math.max(0, enCours.current - 1); fermerQuandPossible(); }
+    };
+    window.addEventListener("alliee:chargement", demande);
     document.addEventListener("submit", envoi, true);
     window.addEventListener("pageshow", retour);
     return () => {
       document.removeEventListener("submit", envoi, true);
       window.removeEventListener("pageshow", retour);
+      window.removeEventListener("alliee:chargement", demande);
       window.fetch = original;
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

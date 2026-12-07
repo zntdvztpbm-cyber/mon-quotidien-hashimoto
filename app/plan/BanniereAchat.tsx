@@ -1,8 +1,9 @@
 "use client";
 // Bannière d'achat qui monte du bas de l'écran sur « Mon plan » : prix et bouton d'abonnement, toujours à portée de main.
 import { useEffect, useState } from "react";
+import { payer } from "./payer";
 
-export default function BanniereAchat({ lien }: { lien: string }) {
+export default function BanniereAchat() {
   const [vue, setVue] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setVue(true), 1200);
@@ -18,9 +19,12 @@ export default function BanniereAchat({ lien }: { lien: string }) {
           <p className="whitespace-nowrap font-titre text-xl font-bold leading-tight">9,90 € par mois</p>
           <p className="text-sm text-brun/70">Soit 0,33 € par jour, sans engagement.</p>
         </div>
-        <a href={lien} className="shrink-0 rounded-full bg-terracotta px-5 py-3 text-center font-semibold text-white">
-          Garder mon plan
-        </a>
+        {/* Formulaire : le A et le cœur s'affichent pendant la préparation du paiement. */}
+        <form action={payer} className="shrink-0">
+          <button type="submit" className="rounded-full bg-terracotta px-5 py-3 text-center font-semibold text-white">
+            Garder mon plan
+          </button>
+        </form>
       </div>
     </div>
   );

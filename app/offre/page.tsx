@@ -1,7 +1,7 @@
 import { regimes, maladiesChoix } from "../app/donnees";
 import { lecteur } from "@/lib/acces";
 import { redirect } from "next/navigation";
-import { LIEN_PAIEMENT, EMAIL_CONTACT, inclus, questions } from "@/lib/offre";
+import { EMAIL_CONTACT, inclus, questions } from "@/lib/offre";
 
 export default async function Offre({ searchParams }: { searchParams: Promise<{ regime?: string; maladie?: string; phase?: string }> }) {
   const { regime, maladie } = await searchParams;
@@ -11,7 +11,7 @@ export default async function Offre({ searchParams }: { searchParams: Promise<{ 
   const { membre, abonne } = await lecteur();
   // Compte gratuit : tout est réuni sur « Mon plan ».
   if (membre && !abonne) redirect("/plan");
-  const lienPaiement = membre ? `${LIEN_PAIEMENT}?prefilled_email=${encodeURIComponent(membre)}` : LIEN_PAIEMENT;
+  const lienPaiement = membre ? "/plan" : "/inscription";
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">

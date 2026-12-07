@@ -51,11 +51,12 @@ export async function POST(req: Request) {
     }
   }
 
+  // Fin réelle de l'abonnement (à la fin de la période payée) : le compte reste, en accès gratuit.
   if (evenement.type === "customer.subscription.deleted") {
     const abonnement = evenement.data.object as Stripe.Subscription;
     const { error } = await supabase
       .from("abonnes")
-      .update({ statut: "resilie" })
+      .update({ statut: "gratuit" })
       .eq("stripe_subscription_id", abonnement.id);
     if (error) {
       return new Response("Erreur de mise à jour", { status: 500 });

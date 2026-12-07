@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { membreConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
-import { deconnecter, gererAbonnement } from "./actions";
+import { annulerAbonnement, deconnecter, gererAbonnement } from "./actions";
+import { dateFr, finAbonnement } from "@/lib/stripe";
 import Avatar from "../Avatar";
 
 export const metadata = { title: "Mon compte – Alliée" };
@@ -24,7 +25,8 @@ const ligne = "flex w-full items-center justify-between gap-4 px-5 py-4 text-lef
 export default async function Compte({ searchParams }: { searchParams: Promise<{ abonnement?: string; enregistre?: string }> }) {
   const { email, statut } = await membreConnecte();
   const { abonnement, enregistre } = await searchParams;
-  const { data } = await clientAdmin().from("abonnes").select("pseudo, photo").eq("email", email).maybeSingle();
+  const { data } = await clientAdmin().from("abonnes").select("pseudo, photo, stripe_subscription_id").eq("email", email).maybeSingle();
+  const fin = statut === "actif" ? await finAbonnement((data?.stripe_subscription_id as string | null) ?? null) : null;
   const pseudo = (data?.pseudo as string | null) ?? "";
   const photo = (data?.photo as string | null) ?? null;
 
@@ -97,15 +99,33 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
       <section className="mt-8">
         <h2 className="px-1 font-titre text-xl font-semibold text-sauge">Mon abonnement</h2>
         {statut === "actif" ? (
-          <form action={gererAbonnement} className="mt-2 overflow-hidden rounded-2xl border border-sauge/30 bg-white">
-            <button type="submit" className={ligne}>
-              <span>
-                Gérer mon abonnement
-                <span className="block text-sm text-brun/70">Moyen de paiement, factures, résiliation</span>
-              </span>
-              <Fleche />
-            </button>
-          </form>
+          <>
+            {fin && (
+              <p className="mt-2 rounded-2xl bg-sauge/15 px-5 py-4 leading-relaxed">
+                Ton abonnement est annulé. Tu gardes l&rsquo;accès complet jusqu&rsquo;au <strong>{dateFr(fin)}</strong>, sans nouveau prélèvement. Tu peux le réactiver
+                à tout moment dans « Gérer mon abonnement ».
+              </p>
+            )}
+            <div className="mt-2 divide-y divide-sauge/20 overflow-hidden rounded-2xl border border-sauge/30 bg-white">
+              <form action={gererAbonnement}>
+                <button type="submit" className={ligne}>
+                  <span>
+                    Gérer mon abonnement
+                    <span className="block text-sm text-brun/70">Moyen de paiement, factures{fin ? ", réactivation" : ""}</span>
+                  </span>
+                  <Fleche />
+                </button>
+              </form>
+              {!fin && (
+                <form action={annulerAbonnement}>
+                  <button type="submit" className={ligne}>
+                    <span className="text-terracotta">Annuler mon abonnement</span>
+                    <Fleche />
+                  </button>
+                </form>
+              )}
+            </div>
+          </>
         ) : (
           <div className="mt-2 overflow-hidden rounded-2xl border border-sauge/30 bg-white">
             <Link prefetch={true} href="/plan" className={ligne}>
