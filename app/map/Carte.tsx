@@ -6,6 +6,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import Verrou, { FenetreAcces } from "../Verrou";
 import CoucheMembres from "./CoucheMembres";
 import Suggestions from "./Suggestions";
+import ModifierLieu from "./ModifierLieu";
 import { CUISINES_CHOIX, REGIMES_LIEUX, TYPES_LIEUX, compter, correspondType, type Lieu } from "@/lib/lieux";
 import { ajouterLieu, chargerAvis, enregistrerCuisine, enregistrerInstagram, signalerRegime, supprimerLieu, envoyerAvis, envoyerPhoto, supprimerAvis, type Avis } from "./actions";
 
@@ -618,6 +619,10 @@ function FicheLieu({
   const [ecrire, setEcrire] = useState(false);
   const [photo, setPhoto] = useState(lieu.photo);
   const [regimesLieu, setRegimesLieu] = useState(lieu.regimes);
+  // Fiche affichée (mise à jour tout de suite après « Modifier cet établissement »).
+  const [vue, setVue] = useState(lieu);
+  const [modifier, setModifier] = useState(false);
+  const [msgModif, setMsgModif] = useState("");
   // Ouvert ou fermé maintenant, d'après les horaires d'OpenStreetMap (bibliothèque chargée seulement ici).
   const [statut, setStatut] = useState<{ ouvert: boolean; texte: string } | null>(null);
   useEffect(() => {
@@ -729,38 +734,21 @@ function FicheLieu({
       )}
       <div className="flex items-start justify-between gap-3">
         <div>
-          {lieu.type !== "rapide" && <p className="text-sm text-brun/60">{nomType(lieu.type)}</p>}
-          <h2 className="font-titre text-xl font-semibold">{lieu.nom}</h2>
+          {vue.type !== "rapide" && <p className="text-sm text-brun/60">{nomType(vue.type)}</p>}
+          <h2 className="font-titre text-xl font-semibold">{vue.nom}</h2>
         </div>
         <button type="button" onClick={fermer} aria-label="Fermer" className="rounded-full px-2 text-2xl leading-none text-brun/50">
           ×
         </button>
       </div>
-      {lieu.type === "rapide" ? (
+      {vue.type === "rapide" ? (
         // Fast-food : c'est ce que tout le monde reconnaît (McDonald's, Burger King…).
         <p className="mt-1 text-lg text-brun/80">
           Fast-food{cuisine && !/^burgers?$/.test(cuisine) ? `, ${cuisine.replace(/^burgers?, |, burgers?$/, "")}` : ""}
         </p>
       ) : cuisine ? (
         <p className="mt-1 text-lg text-brun/80">Cuisine {cuisine}</p>
-      ) : (
-        <Verrou actif={!abonne}>
-          <label className="mt-2 flex items-center gap-2 text-sm text-brun/70">
-            Type de cuisine non renseigné.
-            <select defaultValue="" onChange={(e) => choisirCuisine(e.target.value)} aria-label="Indiquer le type de cuisine" className="rounded-xl border border-sauge/40 bg-white px-2 py-1 font-semibold text-sauge">
-              <option value="" disabled>
-                L&rsquo;indiquer
-              </option>
-              {CUISINES_CHOIX.map((c) => (
-                <option key={c} value={c}>
-                  {c[0].toUpperCase() + c.slice(1)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </Verrou>
-      )}
-      {msgCuisine && <p className="mt-1 text-sm text-brun/70">{msgCuisine}</p>}
+      ) : null}
 
       <div className="mt-4 flex flex-wrap gap-2">
         {Object.entries(regimesLieu).map(([r, n]) => (
@@ -770,27 +758,9 @@ function FicheLieu({
         ))}
       </div>
       {precision && <p className="mt-3 rounded-xl bg-sauge/10 px-4 py-2 leading-relaxed">{precision}</p>}
-      <Verrou actif={!abonne}>
-        {completer ? (
-          <FormRegime
-            lieu={lieu}
-            annuler={() => setCompleter(false)}
-            fini={(r, p) => {
-              setRegimesLieu((x) => ({ ...x, ...r }));
-              if (p) setPrecision(p);
-              setCompleter(false);
-              apres();
-            }}
-          />
-        ) : (
-          <button type="button" onClick={() => setCompleter(true)} className="mt-3 text-sm font-semibold text-sauge underline">
-            Ce lieu propose autre chose ? Complète
-          </button>
-        )}
-      </Verrou>
       {lieu.description && <p className="mt-3 leading-relaxed text-brun/80">{lieu.description}</p>}
 
-      {lieu.adresse && <p className="mt-4">{lieu.adresse}</p>}
+      {vue.adresse && <p className="mt-4">{vue.adresse}</p>}
       {statut && (
         <p className={`mt-3 font-semibold ${statut.ouvert ? "text-sauge" : "text-terracotta"}`}>
           <span className={`mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle ${statut.ouvert ? "bg-sauge" : "bg-terracotta"}`} />
@@ -800,81 +770,49 @@ function FicheLieu({
       {lieu.horaires && <p className="mt-1 text-sm text-brun/70">Horaires : {horairesFr(lieu.horaires)}</p>}
       <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-semibold">
         <a href={itineraire} target="_blank" rel="noreferrer" className="text-sauge underline">Itinéraire</a>
-        {lieu.site && <a href={lieu.site.startsWith("http") ? lieu.site : "https://" + lieu.site} target="_blank" rel="noreferrer" className="text-sauge underline">Site</a>}
-        {lieu.tel && <a href={`tel:${lieu.tel.split(";")[0].replace(/\s/g, "")}`} className="text-sauge underline">Appeler</a>}
+        {vue.site && <a href={vue.site.startsWith("http") ? vue.site : "https://" + vue.site} target="_blank" rel="noreferrer" className="text-sauge underline">Site</a>}
+        {vue.tel && <a href={`tel:${vue.tel.split(";")[0].replace(/\s/g, "")}`} className="text-sauge underline">Appeler</a>}
         {instagram && (
           <a href={`https://www.instagram.com/${instagram}/`} target="_blank" rel="noreferrer" className="text-sauge underline">
             Instagram @{instagram}
           </a>
         )}
-        {instagram && abonne && saisieInsta === null && (
-          <button type="button" onClick={() => setSaisieInsta(instagram)} className="text-sm font-normal text-brun/60 underline">
-            Modifier l&rsquo;Instagram
-          </button>
-        )}
       </p>
-      {(!instagram || saisieInsta !== null) && (
+
+
+      {modifier ? (
+        <ModifierLieu
+          lieu={{ ...vue, regimes: regimesLieu }}
+          cuisine={cuisine}
+          instagram={instagram}
+          precision={precision}
+          photo={photo}
+          choisirPhoto={choisirPhoto}
+          envoiPhoto={envoi}
+          autreAdresse={() => autreAdresse(vue)}
+          annuler={() => setModifier(false)}
+          fini={(f) => {
+            setVue((v) => ({ ...v, nom: f.nom, type: f.type, adresse: f.adresse ?? v.adresse, site: f.site ?? v.site, tel: f.tel ?? v.tel }));
+            if (f.cuisine) setCuisine(f.cuisine);
+            setInstagram(f.instagram ?? undefined);
+            setRegimesLieu(f.regimes);
+            setPrecision(f.precision ?? undefined);
+            setModifier(false);
+            setMsgModif("Merci, la fiche est mise à jour pour tout le monde.");
+            apres();
+          }}
+        />
+      ) : (
         <Verrou actif={!abonne}>
-          {saisieInsta === null ? (
-            <button type="button" onClick={() => setSaisieInsta("")} className="mt-2 text-sm font-semibold text-sauge underline">
-              Ajouter l&rsquo;Instagram du lieu
-            </button>
-          ) : (
-            <form onSubmit={validerInsta} className="mt-2 flex gap-2">
-              <input
-                value={saisieInsta}
-                onChange={(e) => setSaisieInsta(e.target.value)}
-                placeholder="@compte ou lien du profil"
-                aria-label="Compte Instagram du lieu"
-                autoCapitalize="none"
-                className="min-w-0 flex-1 rounded-2xl border border-sauge/40 bg-white px-4 py-2"
-              />
-              <button className="rounded-2xl bg-sauge px-4 py-2 font-semibold text-white">OK</button>
-            </form>
-          )}
-          {saisieInsta !== null && (
-            <div className="mt-2 space-y-2 text-sm leading-relaxed text-brun/70">
-              <p>
-                <a
-                  // « \ » devant la recherche DuckDuckGo ouvre directement le premier résultat : le profil Instagram du lieu.
-                  // (Safari garde un onglet vide derrière ; Lou préfère arriver directement sur le bon compte.)
-                  href={`https://duckduckgo.com/?q=${encodeURIComponent(`\\site:instagram.com ${lieu.nom} ${villeDe(lieu.adresse)}`.trim())}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-sauge underline"
-                >
-                  Chercher « {lieu.nom} » sur Instagram
-                </a>
-                {" "}: son profil s&rsquo;ouvre. Si c&rsquo;est le bon, copie son lien (Partager, puis Copier le lien), reviens ici et touche « Coller ».
-              </p>
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    const texte = await navigator.clipboard.readText();
-                    if (texte) setSaisieInsta(texte.trim());
-                  } catch {
-                    setMsgInsta("Touche la case, puis Coller.");
-                  }
-                }}
-                className="rounded-xl border border-sauge px-3 py-1.5 font-semibold text-sauge"
-              >
-                Coller le lien copié
-              </button>
-            </div>
-          )}
+          <button type="button" onClick={() => (setModifier(true), setMsgModif(""))} className="mt-4 flex items-center gap-2 rounded-2xl border border-sauge px-4 py-2 font-semibold text-sauge">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
+            </svg>
+            Modifier cet établissement
+          </button>
         </Verrou>
       )}
-      {msgInsta && <p className="mt-1 text-sm text-brun/70">{msgInsta}</p>}
-
-      <Verrou actif={!abonne}>
-        <label className="mt-4 inline-block cursor-pointer text-sm font-semibold text-sauge underline">
-          {photo ? "Changer la photo de la devanture" : "Ajouter une photo de la devanture"}
-          <input type="file" accept="image/*" onChange={choisirPhoto} className="sr-only" />
-        </label>
-      </Verrou>
-      {envoi && <p className="mt-1 text-sm text-brun/70">{envoi}</p>}
-      {!photo && !envoi && <p className="mt-1 text-xs text-brun/60">Photographie la devanture, sans personne reconnaissable.</p>}
+      {msgModif && <p className="mt-2 text-sm text-sauge">{msgModif}</p>}
 
       <h3 className="mt-5 font-semibold">Avis des membres</h3>
       {avis === null && <p className="mt-1 text-sm text-brun/60">Chargement…</p>}
@@ -925,11 +863,6 @@ function FicheLieu({
           </button>
         </Verrou>
       )}
-      <Verrou actif={!abonne}>
-        <button type="button" onClick={() => autreAdresse(lieu)} className="mt-6 block text-sm font-semibold text-sauge underline">
-          Cet établissement a une autre adresse ? L&rsquo;ajouter
-        </button>
-      </Verrou>
       {lieu.source === "membre" && (
         <div className="mt-6 border-t border-sauge/20 pt-4 text-sm">
           {retrait === "confirmer" ? (

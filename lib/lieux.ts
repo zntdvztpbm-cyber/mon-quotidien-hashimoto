@@ -61,6 +61,14 @@ export function deduireRegimes(r: Partial<Record<string, Niveau>>): Partial<Reco
   return sortie;
 }
 
+// Régimes corrigés par un membre : ils complètent ceux d'OpenStreetMap, et « non » retire un régime affiché à tort.
+export function fusionnerRegimes(base: Partial<Record<string, Niveau>>, ajout: Record<string, string> | null | undefined): Partial<Record<string, Niveau>> {
+  if (!ajout) return base;
+  const sortie: Record<string, string | undefined> = { ...base, ...ajout };
+  for (const [k, v] of Object.entries(sortie)) if (v !== "option" && v !== "100") delete sortie[k];
+  return sortie as Partial<Record<string, Niveau>>;
+}
+
 export const REGIMES_LIEUX: { id: string; label: string; osm?: string }[] = [
   { id: "sans-gluten", label: "Sans gluten", osm: "gluten_free" },
   { id: "sans-lactose", label: "Sans lactose", osm: "lactose_free" },

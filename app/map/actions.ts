@@ -175,3 +175,76 @@ export async function supprimerLieu(cle: string): Promise<{ ok: boolean; message
   if (!data?.length) return { ok: false, message: "Seule la personne qui a ajouté ce lieu peut le retirer." };
   return { ok: true, message: "Le lieu est retiré." };
 }
+
+// « Modifier cet établissement » : un membre corrige ou complète toute la fiche (nom, type, cuisine, adresse,
+// site, téléphone, Instagram, régimes, précision). Les corrections s'ajoutent à OpenStreetMap pour tout le monde.
+export type FicheModifiee = {
+  nom: string;
+  type: string;
+  cuisine: string | null;
+  adresse: string | null;
+  lat: number | null;
+  lon: number | null;
+  site: string | null;
+  tel: string | null;
+  instagram: string | null;
+  regimes: Record<string, Niveau>;
+  precision: string | null;
+};
+export async function modifierLieu(_: unknown, f: FormData): Promise<{ ok: boolean; message: string; fiche?: FicheModifiee }> {
+  const { email, abonne } = await lecteur();
+  if (!email || !abonne) return { ok: false, message: "Connecte-toi pour modifier ce lieu." };
+  const lieu = propre(f.get("lieu"), 60);
+  if (!cleValide(lieu)) return { ok: false, message: "Lieu introuvable." };
+  const nom = propre(f.get("nom"), 80);
+  const type = String(f.get("type"));
+  const cuisine = String(f.get("cuisine") ?? "");
+  if (nom.length < 2) return { ok: false, message: "Écris le nom du lieu." };
+  if (!TYPES_LIEUX.some((t) => t.id === type)) return { ok: false, message: "Choisis le type de lieu." };
+  if (cuisine && !CUISINES_CHOIX.includes(cuisine)) return { ok: false, message: "Choisis un type de cuisine dans la liste." };
+  const lat = Number(f.get("lat"));
+  const lon = Number(f.get("lon"));
+  const position = f.get("lat") && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+  const siteBrut = propre(f.get("site"), 200);
+  const site = siteBrut && /^[\w.-]+\.[a-z]{2,}(\/.*)?$|^https?:\/\//i.test(siteBrut) ? siteBrut : siteBrut ? null : "";
+  if (site === null) return { ok: false, message: "L'adresse du site ne semble pas valide (ex. : www.monresto.fr)." };
+  const tel = propre(f.get("tel"), 30).replace(/[^\d+ .]/g, "");
+  const instaBrut = propre(f.get("instagram"), 200);
+  const instagram = instaBrut ? nettoyerInstagram(instaBrut) : "";
+  if (instaBrut && !instagram) return { ok: false, message: "Écris le compte Instagram, par exemple @lacasadelappel." };
+  // Régimes : ce qui est choisi, et « non » pour ce qui était affiché et a été retiré.
+  const avant = JSON.parse(String(f.get("regimes_avant") ?? "{}")) as Record<string, string>;
+  const regimes: Record<string, string> = {};
+  for (const r of REGIMES_LIEUX) {
+    const v = String(f.get("r-" + r.id) ?? "");
+    if (v === "option" || v === "100") regimes[r.id] = v;
+    else if (avant[r.id]) regimes[r.id] = "non";
+  }
+  const precision = propre(f.get("precision"), 120);
+  const ligne = {
+    lieu,
+    email,
+    nom,
+    type,
+    cuisine: cuisine || null,
+    adresse: propre(f.get("adresse"), 140) || null,
+    ...(position ? { lat, lon } : {}),
+    site: site || null,
+    tel: tel || null,
+    instagram: instagram || null,
+    regimes,
+    precision: precision || null,
+    modifie_le: new Date().toISOString(),
+  };
+  const { error } = await clientAdmin().from("lieux_infos").upsert(ligne, { onConflict: "lieu" });
+  if (error) {
+    console.error("modifierLieu", error.message);
+    return { ok: false, message: "Ça n'a pas fonctionné. Réessaie dans un instant." };
+  }
+  const gardes = Object.fromEntries(Object.entries(regimes).filter(([, v]) => v !== "non")) as Record<string, Niveau>;
+  return {
+    ok: true,
+    message: "Merci, la fiche est mise à jour pour tout le monde.",
+    fiche: { nom, type, cuisine: cuisine || null, adresse: ligne.adresse, lat: position ? lat : null, lon: position ? lon : null, site: site || null, tel: tel || null, instagram: instagram || null, regimes: gardes, precision: precision || null },
+  };
+}

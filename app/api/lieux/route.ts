@@ -1,6 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { clientAdmin } from "@/lib/supabase";
-import { deduireRegimes, depuisOsm, requeteOverpass, resumer, type Lieu, type Resume } from "@/lib/lieux";
+import { deduireRegimes, fusionnerRegimes, depuisOsm, requeteOverpass, resumer, type Lieu, type Resume } from "@/lib/lieux";
 
 export const maxDuration = 40;
 
@@ -184,8 +184,7 @@ export async function GET(req: Request) {
   const lieux = tous.filter((l) => {
     if (l.lat < s || l.lat > n || l.lon < w || l.lon > e) return false;
     const ajout = ajouts.get(l.cle);
-    if (ajout) l.regimes = { ...l.regimes, ...ajout };
-    l.regimes = deduireRegimes(l.regimes);
+    l.regimes = deduireRegimes(fusionnerRegimes(l.regimes, ajout as Record<string, string> | undefined));
     return !voulus.length || voulus.some((r) => l.regimes[r]);
   });
 
@@ -197,9 +196,9 @@ export async function GET(req: Request) {
     const [avisListe, photosListe, infosListe] = await Promise.all([
       Promise.all(paquets.map((pq) => admin.from("lieux_avis").select("lieu, note, souci").in("lieu", pq))),
       Promise.all(paquets.map((pq) => admin.from("lieux_photos").select("lieu, url").in("lieu", pq))),
-      Promise.all(paquets.map((pq) => admin.from("lieux_infos").select("lieu, instagram, cuisine, regimes, precision").in("lieu", pq))),
+      Promise.all(paquets.map((pq) => admin.from("lieux_infos").select("lieu, instagram, cuisine, regimes, precision, nom, type, adresse, lat, lon, site, tel").in("lieu", pq))),
     ]);
-    const infos = new Map(infosListe.flatMap((r) => r.data ?? []).map((p) => [p.lieu as string, p as { instagram: string | null; cuisine: string | null; regimes: Lieu["regimes"] | null; precision: string | null }]));
+    const infos = new Map(infosListe.flatMap((r) => r.data ?? []).map((p) => [p.lieu as string, p as { instagram: string | null; cuisine: string | null; regimes: Record<string, string> | null; precision: string | null; nom: string | null; type: string | null; adresse: string | null; lat: number | null; lon: number | null; site: string | null; tel: string | null }]));
     const data = avisListe.flatMap((r) => r.data ?? []);
     const photo = new Map(photosListe.flatMap((r) => r.data ?? []).map((p) => [p.lieu as string, p.url as string]));
     const resume = new Map<string, { nombre: number; total: number; soucis: number }>();
@@ -217,9 +216,19 @@ export async function GET(req: Request) {
       if (ph) l.photo = ph;
       const info = infos.get(l.cle);
       if (info?.instagram) l.instagram = info.instagram;
-      if (info?.cuisine && !l.cuisine?.length) l.cuisine = [info.cuisine];
+      // Corrections des membres (« Modifier cet établissement ») : elles passent avant OpenStreetMap.
+      if (info?.cuisine) l.cuisine = [info.cuisine];
+      if (info?.nom) l.nom = info.nom;
+      if (info?.type) l.type = info.type;
+      if (info?.adresse) l.adresse = info.adresse;
+      if (info?.lat != null && info?.lon != null) {
+        l.lat = info.lat;
+        l.lon = info.lon;
+      }
+      if (info?.site) l.site = info.site;
+      if (info?.tel) l.tel = info.tel;
       // Régimes signalés par les membres (ex. pâtisseries sans gluten) : ils complètent OpenStreetMap.
-      if (info?.regimes) l.regimes = deduireRegimes({ ...l.regimes, ...info.regimes });
+      if (info?.regimes) l.regimes = deduireRegimes(fusionnerRegimes(l.regimes, info.regimes));
       if (info?.precision) l.precision = info.precision;
     }
   }
