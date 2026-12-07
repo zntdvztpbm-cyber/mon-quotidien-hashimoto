@@ -17,7 +17,7 @@ export default function Ecrire({ a }: { a: string }) {
     }
   }, [etat]);
   return (
-    <form ref={formulaire} action={envoyer} className="fixed inset-x-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] z-30 border-t border-sauge/20 bg-creme/95 px-4 py-3 backdrop-blur">
+    <form ref={formulaire} action={envoyer} data-sans-chargement className="fixed inset-x-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] z-30 border-t border-sauge/20 bg-creme/95 px-4 py-3 backdrop-blur">
       <div className="mx-auto flex max-w-xl items-end gap-2">
         <input type="hidden" name="a" value={a} />
         <textarea
