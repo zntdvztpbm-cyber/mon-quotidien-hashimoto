@@ -1,9 +1,10 @@
 import { lecteur } from "@/lib/acces";
 import { chargerBesoins } from "@/lib/profil";
-import { adapter } from "@/lib/besoins";
 import Verificateur from "../compatibilite/Verificateur";
 import type { SituationId } from "../compatibilite/avis";
-import { regimes, recettesPour } from "../app/donnees";
+import { recettesPour } from "../app/donnees";
+import { RUBRIQUES } from "./rubriques";
+import Tuiles from "./Tuiles";
 import Verrou, { Bandeau } from "../Verrou";
 import Frigo from "./Frigo";
 
@@ -11,18 +12,15 @@ export const metadata = { title: "Recettes – Alliée" };
 
 const TOUTES: SituationId[] = ["coeliaque", "sii", "hashimoto", "basedow", "lupus", "polyarthrite", "diabete1", "diabete2", "sopk", "crohn", "rectocolite", "cancer"];
 
-export default async function Recettes({ searchParams }: { searchParams: Promise<{ regime?: string }> }) {
+export default async function Recettes() {
   const { membre, abonne, pathologies } = await lecteur();
-  const { profil, total, facteur } = await chargerBesoins(membre, pathologies);
+  const { profil, facteur } = await chargerBesoins(membre, pathologies);
 
   const disponibles = TOUTES.filter((id) => pathologies.includes(id));
 
-  const { regime } = await searchParams;
-  // Bulles : uniquement les régimes choisis par la personne à l'inscription ou dans son profil.
   const enregistres = (profil.regimes ?? []).filter((r) => r !== "aucun");
-  const proposes = regimes.filter((r) => enregistres.includes(r.id));
-  const choisis = regime ? regime.split(",").filter((r) => !enregistres.length || enregistres.includes(r)) : enregistres;
-  const liste = recettesPour(choisis, pathologies);
+  // Recettes compatibles avec la situation et les régimes enregistrés (nombre affiché sous chaque rubrique).
+  const toutes = recettesPour(enregistres.length ? enregistres : ["aucun"], pathologies);
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
@@ -39,64 +37,16 @@ export default async function Recettes({ searchParams }: { searchParams: Promise
       <section className="mt-10">
         <h2 className="font-titre text-xl font-semibold text-sauge">Que manger avec ce que j&rsquo;ai ?</h2>
         <Verrou actif={!abonne}>
-          <Frigo situations={disponibles.length ? disponibles : ["hashimoto"]} regimes={choisis} facteur={facteur} />
+          <Frigo situations={disponibles.length ? disponibles : ["hashimoto"]} regimes={enregistres} facteur={facteur} />
         </Verrou>
       </section>
 
 
       <section className="mt-10">
         <h2 className="font-titre text-xl font-semibold text-sauge">Mes recettes</h2>
-        <p className="mt-2 leading-relaxed">
-          {enregistres.length
-            ? "Les recettes qui respectent tes régimes. Touche un régime pour l’activer ou le retirer."
-            : "Toutes les recettes, adaptées à ta situation :"}
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {proposes.map((r) => {
-            const actif = choisis.includes(r.id);
-            const suivant = actif ? choisis.filter((c) => c !== r.id) : [...choisis.filter((c) => c !== "aucun"), r.id];
-            return (
-              <a
-                key={r.id}
-                href={`/recettes?regime=${suivant.length ? suivant.join(",") : "aucun"}`}
-                aria-pressed={actif}
-                className={`rounded-full border border-sauge px-4 py-2 ${actif ? "bg-sauge text-white" : "text-sauge"}`}
-              >
-                {r.label}
-              </a>
-            );
-          })}
-        </div>
-        {facteur !== 1 && liste.length > 0 && (
-          <p className="mt-3 text-sm leading-relaxed text-brun/80">
-            Les quantités sont adaptées à tes besoins du jour{total ? ` (${Math.round(total / 10) * 10} kcal)` : ""} : ×{String(facteur).replace(".", ",")} par rapport à la recette de base.
-          </p>
-        )}
-
-        <Verrou actif={!abonne}>
-          <div className="mt-4 divide-y divide-sauge/30 border-y border-sauge/30">
-            {liste.length === 0 && (
-              <p className="py-4 leading-relaxed">
-                Pas encore de recette qui respecte tous ces régimes à la fois. De nouvelles recettes arrivent : en
-                attendant, vérifie tes aliments ci-dessus pour composer ton repas.
-              </p>
-            )}
-            {liste.map((r) => (
-              <details key={r.titre} className="py-4">
-                <summary className="cursor-pointer text-lg font-semibold">{r.titre}</summary>
-                <ul className="mt-2 list-inside list-disc leading-relaxed">
-                  {r.ingredients.map((i) => (
-                    <li key={i}>{adapter(i, facteur)}</li>
-                  ))}
-                </ul>
-                <p className="mt-3 leading-relaxed">
-                  <span className="font-semibold">Pourquoi cette association : </span>
-                  {r.astuce}
-                </p>
-              </details>
-            ))}
-          </div>
-        </Verrou>
+        <Tuiles
+          items={RUBRIQUES.map((r) => ({ href: `/recettes/${r.id}`, label: r.label, nombre: toutes.filter((x) => x.rubrique === r.id).length }))}
+        />
       </section>
 
       <p className="mt-12 text-sm leading-relaxed text-brun/70">

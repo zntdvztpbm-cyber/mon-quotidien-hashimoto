@@ -59,7 +59,7 @@ const ONGLETS = [
 
 export default function BarreMenu() {
   const chemin = usePathname() ?? "";
-  const ici = chemin.startsWith("/profil") || chemin.startsWith("/compte") || chemin.startsWith("/situation") ? "/espace" : chemin.startsWith("/messages") ? "/map" : chemin.startsWith("/compatibilite") ? "/recettes" : chemin;
+  const ici = chemin.startsWith("/profil") || chemin.startsWith("/compte") || chemin.startsWith("/situation") ? "/espace" : chemin.startsWith("/messages") ? "/map" : chemin.startsWith("/compatibilite") || chemin.startsWith("/recettes") ? "/recettes" : chemin;
   const actif = ONGLETS.find((o) => ici === o.href || ici.startsWith(o.href + "/"));
   if (!actif) return null;
 
