@@ -1,7 +1,7 @@
 import { membreConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
 import { NIVEAUX } from "@/lib/besoins";
-import { regimes, phasesHashimoto, maladiesChoix } from "../app/donnees";
+import { regimes, phasesHashimoto, maladiesChoix, gGenes, besoins } from "../app/donnees";
 import { changerMotDePasse, enregistrerInfos, enregistrerMesures, enregistrerSituation } from "./actions";
 import PhotoProfil from "./PhotoProfil";
 
@@ -34,7 +34,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
 
   const { data } = await clientAdmin()
     .from("abonnes")
-    .select("pathologies, sexe, taille_cm, poids_kg, nap, regimes, phase_thyroide, pseudo, photo, prenom, date_naissance")
+    .select("pathologies, sexe, taille_cm, poids_kg, nap, regimes, phase_thyroide, pseudo, photo, prenom, date_naissance, genes, besoins")
     .eq("email", email)
     .maybeSingle();
   const p = data ?? null;
@@ -124,6 +124,31 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
               <label key={r.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-sauge/40 bg-white px-4 py-2">
                 <input type="checkbox" name="regime" value={r.id} defaultChecked={regimesActuels.includes(r.id)} className="h-5 w-5 accent-sauge" />
                 {r.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-lg font-semibold">Qu&rsquo;est-ce qui te pèse le plus au quotidien ?</legend>
+          <p className="text-sm text-brun/70">Tu retrouves leurs explications dans « Le savais-tu ? ».</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {gGenes.map((g) => (
+              <label key={g.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-sauge/40 bg-white px-4 py-2">
+                <input type="checkbox" name="gene" value={g.id} defaultChecked={((p?.genes as string[] | null) ?? []).includes(g.id)} className="h-5 w-5 accent-sauge" />
+                {g.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-lg font-semibold">De quoi aurais-tu le plus besoin ?</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {besoins.map((x) => (
+              <label key={x.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-sauge/40 bg-white px-4 py-2">
+                <input type="checkbox" name="besoin" value={x.id} defaultChecked={((p?.besoins as string[] | null) ?? []).includes(x.id)} className="h-5 w-5 accent-sauge" />
+                {x.label}
               </label>
             ))}
           </div>

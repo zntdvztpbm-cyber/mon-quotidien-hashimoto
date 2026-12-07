@@ -5,7 +5,7 @@ import { clientAdmin, clientSupabase } from "@/lib/supabase";
 import { membreConnecte } from "@/lib/acces";
 import { NIVEAUX } from "@/lib/besoins";
 import { dateNaissance } from "@/lib/profil";
-import { regimes, phasesHashimoto, maladiesChoix } from "../app/donnees";
+import { regimes, phasesHashimoto, maladiesChoix, gGenes, besoins } from "../app/donnees";
 
 function nombre(donnees: FormData, nom: string, min: number, max: number): number | null {
   const n = Number(String(donnees.get(nom) ?? "").replace(",", ".").trim());
@@ -43,6 +43,8 @@ export async function enregistrerSituation(donnees: FormData) {
     pathologies: maladies,
     regimes: choisis.includes("aucun") ? ["aucun"] : choisis,
     phase_thyroide: thyroide && phasesHashimoto.some((p) => p.id === phase) ? phase : null,
+    genes: donnees.getAll("gene").map(String).filter((g) => gGenes.some((x) => x.id === g)),
+    besoins: donnees.getAll("besoin").map(String).filter((b) => besoins.some((x) => x.id === b)),
     consentement_profil_le: new Date().toISOString(),
   });
 }
