@@ -12,15 +12,15 @@ export const metadata = { title: "Recettes – Alliée" };
 const TOUTES: SituationId[] = ["coeliaque", "sii", "hashimoto", "basedow", "lupus", "polyarthrite", "diabete1", "diabete2", "sopk", "crohn", "rectocolite", "cancer"];
 
 export default async function Recettes({ searchParams }: { searchParams: Promise<{ regime?: string }> }) {
-  const { email, abonne, pathologies } = await lecteur();
-  const { profil, total, facteur } = await chargerBesoins(email, pathologies);
+  const { membre, abonne, pathologies } = await lecteur();
+  const { profil, total, facteur } = await chargerBesoins(membre, pathologies);
 
   const disponibles = TOUTES.filter((id) => pathologies.includes(id));
 
   const { regime } = await searchParams;
-  // Bulles : seulement les régimes enregistrés dans le profil (tous, s'il n'y en a pas encore).
+  // Bulles : uniquement les régimes choisis par la personne à l'inscription ou dans son profil.
   const enregistres = (profil.regimes ?? []).filter((r) => r !== "aucun");
-  const proposes = enregistres.length ? regimes.filter((r) => enregistres.includes(r.id)) : (profil.regimes ?? []).includes("aucun") ? [] : regimes;
+  const proposes = regimes.filter((r) => enregistres.includes(r.id));
   const choisis = regime ? regime.split(",").filter((r) => !enregistres.length || enregistres.includes(r)) : enregistres;
   const liste = recettesPour(choisis, pathologies);
 
@@ -49,9 +49,7 @@ export default async function Recettes({ searchParams }: { searchParams: Promise
         <p className="mt-2 leading-relaxed">
           {enregistres.length
             ? "Les recettes qui respectent tes régimes. Touche un régime pour l’activer ou le retirer."
-            : proposes.length
-              ? "Choisis ton régime : tu ne verras que les recettes qui te concernent. Tu peux aussi l’enregistrer dans ton profil."
-              : "Toutes les recettes, adaptées à ta situation :"}
+            : "Toutes les recettes, adaptées à ta situation :"}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {proposes.map((r) => {
