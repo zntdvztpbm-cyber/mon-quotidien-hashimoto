@@ -45,7 +45,8 @@ export default function Chargement() {
 
   useEffect(() => {
     // Un formulaire vient d'être envoyé (enregistrer, se connecter, s'inscrire) : la prochaine action serveur affiche le voile.
-    const envoi = () => { arme.current = Date.now() + 2000; };
+    // Un formulaire marqué data-sans-chargement (ex. « Garder mon plan », qui ouvre directement Stripe) n'affiche pas le voile.
+    const envoi = (e: Event) => { if ((e.target as HTMLElement | null)?.closest?.("[data-sans-chargement]")) return; arme.current = Date.now() + 2000; };
     const original = window.fetch;
     window.fetch = async (...args: Parameters<typeof fetch>) => {
       const init = args[1];

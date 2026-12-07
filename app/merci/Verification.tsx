@@ -9,6 +9,7 @@ export default function Verification({ session }: { session: string }) {
   useEffect(() => {
     if (!session) return;
     let vivant = true;
+    const debut = performance.now();
     window.dispatchEvent(new CustomEvent("alliee:chargement", { detail: true }));
     (async () => {
       let r: "ok" | "attente" | "erreur" = "attente";
@@ -18,6 +19,9 @@ export default function Verification({ session }: { session: string }) {
         if (r !== "attente") break;
         await new Promise((ok) => setTimeout(ok, 2000));
       }
+      // L'animation (le A s'écrit, puis le cœur se trace : 2,6 s) se termine toujours avant la page de remerciement.
+      const reste = 2900 - (performance.now() - debut);
+      if (reste > 0) await new Promise((ok) => setTimeout(ok, reste));
       if (!vivant) return;
       window.dispatchEvent(new CustomEvent("alliee:chargement", { detail: false }));
       setEtat(r);
