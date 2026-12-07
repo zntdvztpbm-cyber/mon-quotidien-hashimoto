@@ -67,3 +67,13 @@ export async function signaler(f: FormData) {
   revalidatePath("/messages", "layout");
   redirect("/messages?signale=1");
 }
+
+// Messages reçus de cette personne marqués comme lus, seulement quand la conversation est vraiment ouverte
+// (jamais pendant le préchargement des pages, qui marquait aussi les autres conversations comme lues).
+export async function marquerLu(de: string) {
+  const m = await moi();
+  if (!idValide(de)) return;
+  await clientAdmin().from("messages").update({ lu: true }).eq("de", de).eq("a", m.id).eq("lu", false);
+  revalidatePath("/messages");
+  revalidatePath("/map");
+}

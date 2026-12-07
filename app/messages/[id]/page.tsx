@@ -6,6 +6,7 @@ import { CHAMPS_FICHE, bloques, fiche, idValide, moiAbonne } from "@/lib/membres
 import Avatar from "../../Avatar";
 import Rafraichir from "../Rafraichir";
 import Ecrire from "./Ecrire";
+import MarquerLu from "./MarquerLu";
 import { bloquer, signaler } from "../actions";
 
 export const metadata = { title: "Conversation – Alliée" };
@@ -30,7 +31,6 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
     .order("cree_le", { ascending: false })
     .limit(300);
   const fil = (data ?? []).reverse();
-  await admin.from("messages").update({ lu: true }).eq("de", id).eq("a", moi.id).eq("lu", false);
 
   return (
     <main className="mx-auto flex max-w-xl flex-col px-6 pb-40 pt-10">
@@ -92,6 +92,7 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
       </details>
 
       <Ecrire a={id} />
+      <MarquerLu de={id} />
     </main>
   );
 }

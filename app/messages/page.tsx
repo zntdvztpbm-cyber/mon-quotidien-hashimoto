@@ -73,7 +73,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
             const f = fiches.get(id);
             return (
               <li key={id}>
-                <Link prefetch={true} href={`/messages/${id}`} className="flex items-center gap-3 px-4 py-4">
+                <Link prefetch={false} href={`/messages/${id}`} className="flex items-center gap-3 px-4 py-4">
                   <Avatar photo={f?.photo ?? null} pseudo={f?.pseudo ?? ""} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
