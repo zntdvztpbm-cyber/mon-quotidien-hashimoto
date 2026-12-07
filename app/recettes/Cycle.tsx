@@ -4,9 +4,9 @@ import { ICONES_PHASES, PHASES, type Phase } from "./phases";
 // Ligne « Selon ton cycle » : une bulle par phase ; celle du moment est entourée.
 export default function CycleRecettes({ actuelle }: { actuelle: Phase | null }) {
   return (
-    <section className="mt-10">
-      <h2 className="font-titre text-xl font-semibold text-sauge">Selon ton cycle</h2>
-      <div className="mt-4 grid grid-cols-4 gap-2">
+    <section className="mt-4">
+      <h3 className="font-semibold">Selon ton cycle</h3>
+      <div className="mt-3 grid grid-cols-4 gap-2">
         {PHASES.map((p) => {
           const ici = actuelle?.id === p.id;
           return (

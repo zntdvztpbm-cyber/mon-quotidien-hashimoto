@@ -65,10 +65,9 @@ export default async function Recettes() {
       </section>
 
 
-      {montrerCycle && <CycleRecettes actuelle={actuelle} />}
-
       <section className="mt-10">
         <h2 className="font-titre text-xl font-semibold text-sauge">Mes recettes</h2>
+        {montrerCycle && <CycleRecettes actuelle={actuelle} />}
         <Tuiles
           items={RUBRIQUES.map((r) => ({ href: `/recettes/${r.id}`, label: r.label, nombre: toutes.filter((x) => x.rubrique === r.id).length }))}
         />
