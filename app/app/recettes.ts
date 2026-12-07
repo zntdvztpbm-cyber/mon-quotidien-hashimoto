@@ -14,25 +14,25 @@ export const recettes: Recette[] = [
     titre: "Porridge de sarrasin, banane, noix",
     tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten", "sans-fodmap"],
     ingredients: ["Flocons de sarrasin 50 g", "Lait végétal au choix 200 ml (amande ou riz si tu évites les FODMAP)", "Banane encore ferme 100 g", "Noix 15 g", "Graines de chia 5 g", "Cannelle 1 g", "Kiwi 80 g à côté"],
-    astuce: "Le fer des végétaux (ici le sarrasin) est moins bien absorbé que celui de la viande. La vitamine C du kiwi le transforme en une forme que l'intestin absorbe beaucoup plus facilement : c'est pour ça qu'on les mange au même repas. Évite le thé ou le café juste avant ou après : leurs tanins freinent l'absorption du fer.",
+    astuce: "Le sarrasin apporte du fer végétal, utile contre la fatigue, et la vitamine C du kiwi aide ton corps à bien l'absorber. Garde le thé ou le café à distance du repas : ils freinent l'absorption du fer.",
   },
   {
     titre: "Curry de lentilles corail et lait de coco",
     tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten", "anti-inflammatoire"],
     ingredients: ["Lentilles corail 70 g (sec)", "Lait de coco 100 ml", "Poivron rouge 80 g", "Carotte 60 g", "Oignon 50 g", "Gingembre 5 g", "Curcuma 2 g", "Poivre 0,5 g", "Sel 1,5 g", "Persil frais 5 g"],
-    astuce: "Les lentilles sont riches en fer végétal, que le corps absorbe mal seul. La vitamine C du poivron rouge et du persil l'aide à mieux l'absorber. Le poivre noir multiplie l'absorption de la curcumine du curcuma, et le lait de coco, gras, l'aide aussi à passer, car elle se dissout dans les graisses.",
+    astuce: "Les lentilles apportent du fer végétal, utile contre la fatigue, et la vitamine C du poivron et du persil aide à l'absorber. Le curcuma contient de la curcumine, étudiée pour ses effets anti-inflammatoires : le poivre et le lait de coco la rendent bien mieux assimilée.",
   },
   {
     titre: "Omelette courgette et chèvre, yaourt en dessert",
     tags: ["vegetarien", "sans-gluten"],
     ingredients: ["Œufs 110 g", "Courgette 100 g", "Fromage de chèvre 30 g", "Ciboulette 3 g", "Huile d'olive 5 g", "Sel 1 g", "Poivre 0,5 g", "Salade 50 g", "Yaourt nature 125 g", "Graines de courge 10 g"],
-    astuce: "Les œufs apportent de la vitamine D, et les graines de courge du magnésium, qui sert à activer la vitamine D. Cette vitamine D aide ensuite ton intestin à absorber le calcium du yaourt et du fromage : ces trois nutriments travaillent ensemble pour tes os.",
+    astuce: "Les œufs apportent de la vitamine D, et les graines de courge du magnésium, qui l'active. Ensemble, ils aident ton corps à absorber le calcium du yaourt et du fromage, pour des os solides.",
   },
   {
     titre: "Poulet rôti, quinoa, brocoli",
     tags: ["sans-gluten", "sans-lactose"],
     ingredients: ["Poulet 120 g", "Quinoa cuit 150 g", "Brocoli 100 g", "Huile d'olive 10 g", "Ail 3 g", "Persil 5 g", "Paprika 1 g", "Sel 1 g", "Poivre 0,5 g", "Citron ½", "Kiwi 80 g en dessert"],
-    astuce: "La viande ne fait pas qu'apporter son propre fer, facile à absorber : elle aide aussi le corps à mieux absorber le fer des végétaux du même repas (quinoa, brocoli, persil). La vitamine C du brocoli, du citron et du kiwi renforce encore cet effet.",
+    astuce: "Le fer de la viande s'absorbe facilement, et il aide aussi le corps à mieux absorber celui du quinoa, du brocoli et du persil. La vitamine C du brocoli, du citron et du kiwi renforce cet effet, utile contre la fatigue.",
   },
 ];
 
