@@ -96,7 +96,26 @@ export default function Intro() {
   const rideau = useRef<SVGRectElement>(null);
   const lecteur = useRef<HTMLAudioElement>(null);
   const [etape, setEtape] = useState(0); // 0 : rien, 1 : nom qui s'écrit, 2 : maladies et boutons
-  const [son, setSon] = useState(false);
+  // « son » : ce que la personne veut (activé par défaut, sauf si elle l'a coupé une fois). Safari n'autorise la lecture
+  // qu'après un premier toucher : la musique démarre donc au premier contact avec l'écran.
+  const [son, setSon] = useState(true);
+  const voulu = useRef(true);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("alliee-son") === "off") { voulu.current = false; setSon(false); }
+    } catch {}
+    const lancer = (e: Event) => {
+      const a = lecteur.current;
+      if ((e.target as Element | null)?.closest?.("[data-son]")) return;
+      if (!voulu.current || !a || !a.src || !a.paused) return;
+      a.play().then(retirer).catch(() => {});
+    };
+    const types = ["pointerup", "touchend", "click", "keydown"];
+    const retirer = () => types.forEach((t) => document.removeEventListener(t, lancer, true));
+    types.forEach((t) => document.addEventListener(t, lancer, true));
+    return retirer;
+  }, []);
 
   useEffect(() => {
     let raf = 0, boucle = 0, i = 0;
@@ -168,9 +187,14 @@ export default function Intro() {
 
   function basculerSon() {
     const a = lecteur.current;
-    if (!a || !a.src) return;
-    if (!a.paused) { a.pause(); setSon(false); return; }
-    a.play().then(() => setSon(true)).catch(() => setSon(false));
+    const memoriser = (v: string) => { try { localStorage.setItem("alliee-son", v); } catch {} };
+    if (voulu.current) {
+      voulu.current = false; setSon(false); memoriser("off");
+      a?.pause();
+      return;
+    }
+    voulu.current = true; setSon(true); memoriser("on");
+    if (a?.src) a.play().catch(() => {});
   }
 
   return (
@@ -202,6 +226,7 @@ export default function Intro() {
 
       <button
         type="button"
+        data-son
         onClick={basculerSon}
         aria-label={son ? "Couper la musique" : "Activer la musique"}
         aria-pressed={son}
