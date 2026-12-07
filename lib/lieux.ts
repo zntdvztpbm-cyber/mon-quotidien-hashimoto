@@ -62,6 +62,7 @@ export const REGIMES_LIEUX: { id: string; label: string; osm?: string }[] = [
 
 export const TYPES_LIEUX: { id: string; label: string; pluriel: string }[] = [
   { id: "restaurant", label: "Restaurant", pluriel: "Restaurants" },
+  { id: "pizzeria", label: "Pizzeria", pluriel: "Pizzerias" },
   { id: "cafe", label: "Café", pluriel: "Cafés" },
   { id: "bar", label: "Bar", pluriel: "Bars" },
   { id: "boulangerie", label: "Boulangerie", pluriel: "Boulangeries" },
@@ -80,7 +81,8 @@ export function depuisOsm(e: ElementOsm): Lieu | null {
   const t = e.tags ?? {};
   const lat = e.lat ?? e.center?.lat;
   const lon = e.lon ?? e.center?.lon;
-  const type = AMENITY[t.amenity] ?? SHOP[t.shop];
+  // Restaurant dont la cuisine est la pizza : rangé en pizzeria.
+  const type = t.amenity === "restaurant" && /(^|;)\s*pizza/.test(t.cuisine ?? "") ? "pizzeria" : (AMENITY[t.amenity] ?? SHOP[t.shop]);
   if (lat == null || lon == null || !type || !t.name) return null;
   const regimes: Lieu["regimes"] = {};
   for (const r of REGIMES_LIEUX) {

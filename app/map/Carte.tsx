@@ -20,6 +20,7 @@ const ZOOM_SANS_GROUPE = 15;
 // Icônes dessinées au trait, une par type de lieu (affichées tant qu'il n'y a pas de photo).
 const ICONES: Record<string, string> = {
   restaurant: '<path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v5M9 3v5M16 21V3c2.5 1 3.5 4 3.5 7s-1.5 4-3.5 4"/>',
+  pizzeria: '<path d="M12 21L3.5 6.5C8.5 3.5 15.5 3.5 20.5 6.5L12 21zM5 9c4.5-2.2 9.5-2.2 14 0"/><circle cx="10" cy="11" r="1"/><circle cx="14" cy="13.5" r="1"/>',
   cafe: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/>',
   bar: '<path d="M5 4h14l-7 8-7-8zM12 12v8M8 20h8"/>',
   boulangerie: '<path d="M3 15c0-4.5 4-8 9-8s9 3.5 9 8c0 1.5-1 2-2 2H5c-1 0-2-.5-2-2zM9 8l1.5 9M15 8l-1.5 9"/>',

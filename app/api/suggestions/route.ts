@@ -41,7 +41,7 @@ export async function GET(req: Request) {
           nom: mode === "lieu" ? (p.name ?? "") : "",
           adresse,
           pays: p.countrycode ?? "",
-          type: TYPES[p.osm_value ?? ""] ?? "",
+          type: p.osm_value === "restaurant" && /pizz/i.test(p.name ?? "") ? "pizzeria" : (TYPES[p.osm_value ?? ""] ?? ""),
           lat: y,
           lon: x,
           etablissement: ["amenity", "shop", "tourism", "leisure"].includes(p.osm_key ?? ""),
