@@ -36,9 +36,17 @@ export async function GET(req: Request) {
       const symptomes = ((l.symptomes as string[] | null) ?? []).map((id) => SYMPTOMES.find((s) => s.id === id)?.label).filter(Boolean) as string[];
       const flux = FLUX.find((f) => f.valeur === l.flux)?.label;
       const regles = l.regles ? `Règles${flux ? `, flux ${flux.toLowerCase()}` : ""}` : "";
-      const texte = [regles, ...symptomes].filter(Boolean).join(" · ");
-      if (!texte) continue;
-      if (reste.length === 0 ? l.regles : correspond(`${regles} ${symptomes.join(" ")}`, reste)) resultats.push({ jour: l.jour, rubrique: "Mon cycle", texte });
+      if (!regles && symptomes.length === 0) continue;
+      if (reste.length === 0) {
+        // « règles » seul : les jours de règles, avec le flux.
+        if (l.regles) resultats.push({ jour: l.jour, rubrique: "Mon cycle", texte: regles });
+        continue;
+      }
+      // Sinon on ne montre que ce qui correspond à la recherche (ex. « règles ballonnement » : Ballonnements, sans le flux).
+      const parties = [regles, ...symptomes].filter(Boolean);
+      if (!correspond(parties.join(" "), reste)) continue;
+      const utiles = parties.filter((t) => reste.some((r) => correspond(t, [r])));
+      resultats.push({ jour: l.jour, rubrique: "Mon cycle", texte: utiles.join(" · ") });
     }
   } else {
     const { data } = await base.from("journal").select(`jour, stress_techniques, ${CHAMPS.map(([c]) => c).join(", ")}`).eq("email", email).order("jour", { ascending: false }).limit(2000);
