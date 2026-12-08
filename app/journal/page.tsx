@@ -7,6 +7,7 @@ import FormulaireJournal from "./formulaire";
 import Cycle from "./cycle";
 import { prevision, SYMPTOMES } from "./cycle-donnees";
 import { enregistrerDurees } from "./cycle-actions";
+import Recherche from "./Recherche";
 
 const EMAIL_CONTACT = "occhipintilou.lo@gmail.com";
 
@@ -218,6 +219,8 @@ export default async function Journal({
         </div>
       </div>
 
+      {params.calendrier && email && <Recherche />}
+
       {params.calendrier && (
       <section id="calendrier" aria-label="Calendrier de l’année" className="mt-6 scroll-mt-4 rounded-2xl border border-sauge/30 bg-white p-4">
         <div className="flex items-center justify-between">
@@ -285,7 +288,7 @@ export default async function Journal({
                       </div>
                     ) : (
                       // Les 14 derniers jours et les jours déjà remplis sont préparés à l'avance : ils s'ouvrent tout de suite.
-                      <Link prefetch={recents.has(cle) || rempli ? true : false} key={cle} href={`/journal?annee=${annee}&jour=${cle}`} className={classes}>
+                      <Link prefetch={recents.has(cle) || rempli ? true : false} key={cle} data-jour={cle} href={`/journal?annee=${annee}&jour=${cle}`} className={classes}>
                         {n}
                       </Link>
                     );
