@@ -52,12 +52,8 @@ export default function CoucheMembres({ carte, actif, abonne, payer }: { carte: 
       });
       marqueurs.current.push(new maplibregl.Marker({ element: el }).setLngLat([v.lon, v.lat]).addTo(m));
     }
-    if (villes.length) {
-      const b = new maplibregl.LngLatBounds();
-      villes.forEach((v) => b.extend([v.lon, v.lat]));
-      if (villes.length === 1) m.flyTo({ center: [villes[0].lon, villes[0].lat], zoom: 9 });
-      else m.fitBounds(b, { padding: 60, maxZoom: 9 });
-    }
+    // On reste sur la ville où l'on se trouve : on dézoome seulement jusqu'à voir toute la ville.
+    if (m.getZoom() > 11) m.easeTo({ zoom: 11, duration: 600 });
     return () => {
       marqueurs.current.forEach((x) => x.remove());
       marqueurs.current = [];
