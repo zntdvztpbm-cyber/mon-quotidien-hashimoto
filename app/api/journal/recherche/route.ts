@@ -20,6 +20,25 @@ const CHAMPS: [string, string][] = [
   ["gratitudes", "Gratitudes"],
 ];
 
+// Autres mots que l'utilisatrice peut employer pour parler du flux et des symptômes de « Mon cycle ».
+const SYNONYMES_FLUX: Record<number, string> = {
+  1: "faible peu petit",
+  2: "normal modéré",
+  3: "hémorragique fort important beaucoup",
+};
+const SYNONYMES: Record<string, string> = {
+  crampes: "douleur mal ventre spasmes contractions",
+  ballonnements: "ballonnée ventre gonflé gaz",
+  fatigue: "fatiguée épuisée épuisement crevée lassitude",
+  tete: "migraine céphalée mal tête",
+  humeur: "irritable irritée énervée nerveuse triste déprime colère anxieuse",
+  sucre: "fringales grignotage sucré chocolat",
+  seins: "poitrine gonflés douloureux",
+  acne: "bouton peau",
+  transit: "constipation constipée diarrhée selles",
+  sommeil: "insomnie dormir réveils nuit",
+};
+
 // Recherche dans le journal de l'abonnée. Avec « règles », « menstruation » ou « flux », on cherche dans « Mon cycle ».
 export async function GET(req: Request) {
   const { email } = await lecteur();
@@ -33,20 +52,27 @@ export async function GET(req: Request) {
     const reste = rac.filter((r) => !estMotCycle(r));
     const { data } = await base.from("cycle").select("jour, regles, flux, symptomes").eq("email", email).order("jour", { ascending: false }).limit(1000);
     for (const l of data ?? []) {
-      const symptomes = ((l.symptomes as string[] | null) ?? []).map((id) => SYMPTOMES.find((s) => s.id === id)?.label).filter(Boolean) as string[];
+      const ids = (l.symptomes as string[] | null) ?? [];
       const flux = FLUX.find((f) => f.valeur === l.flux)?.label;
       const regles = l.regles ? `Règles${flux ? `, flux ${flux.toLowerCase()}` : ""}` : "";
-      if (!regles && symptomes.length === 0) continue;
+      // Chaque partie : ce qu'on affiche, et les mots qui permettent de la trouver.
+      const parties = [
+        ...(regles ? [{ affiche: regles, cherche: `${regles} ${SYNONYMES_FLUX[l.flux as number] ?? ""}` }] : []),
+        ...ids
+          .map((id) => ({ label: SYMPTOMES.find((s) => s.id === id)?.label, id }))
+          .filter((x) => x.label)
+          .map((x) => ({ affiche: x.label as string, cherche: `${x.label} ${SYNONYMES[x.id] ?? ""}` })),
+      ];
+      if (parties.length === 0) continue;
       if (reste.length === 0) {
         // « règles » seul : les jours de règles, avec le flux.
         if (l.regles) resultats.push({ jour: l.jour, rubrique: "Mon cycle", texte: regles });
         continue;
       }
       // Sinon on ne montre que ce qui correspond à la recherche (ex. « règles ballonnement » : Ballonnements, sans le flux).
-      const parties = [regles, ...symptomes].filter(Boolean);
-      if (!correspond(parties.join(" "), reste)) continue;
-      const utiles = parties.filter((t) => reste.some((r) => correspond(t, [r])));
-      resultats.push({ jour: l.jour, rubrique: "Mon cycle", texte: utiles.join(" · ") });
+      if (!correspond(parties.map((x) => x.cherche).join(" "), reste)) continue;
+      const utiles = parties.filter((x) => reste.some((r) => correspond(x.cherche, [r])));
+      resultats.push({ jour: l.jour, rubrique: "Mon cycle", texte: utiles.map((x) => x.affiche).join(" · ") });
     }
   } else {
     const { data } = await base.from("journal").select(`jour, stress_techniques, ${CHAMPS.map(([c]) => c).join(", ")}`).eq("email", email).order("jour", { ascending: false }).limit(2000);
