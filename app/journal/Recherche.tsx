@@ -63,7 +63,8 @@ export default function Recherche() {
         </svg>
         <span className="sr-only">Rechercher dans mon journal</span>
         <input
-          type="search"
+          type="text"
+          inputMode="search"
           enterKeyHint="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
