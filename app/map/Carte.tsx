@@ -28,8 +28,30 @@ const ICONES: Record<string, string> = {
   patisserie: '<path d="M4 20h16M5 20v-6h14v6M5 14c0-2 1.5-3 3.5-3h7c2 0 3.5 1 3.5 3M12 11V7M12 7c-1 0-1.5-1-1-2l1-2 1 2c.5 1 0 2-1 2z"/>',
   "boulangerie-patisserie": '<path d="M3 15c0-4.5 4-8 9-8s9 3.5 9 8c0 1.5-1 2-2 2H5c-1 0-2-.5-2-2zM9 8l1.5 9M15 8l-1.5 9"/>',
   glacier: '<path d="M8 11l4 10 4-10M7 11a5 5 0 0 1 10 0z"/>',
-  rapide: '<path d="M4 10a8 5 0 0 1 16 0zM4 13h16M5 16h14a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/>',
+  burger: '<path d="M4 10a8 5 0 0 1 16 0zM4 13h16M5 16h14a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/>',
+  rapide: '<path d="M5 8h14l-1.2 12H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  bol: '<path d="M3 11h18a9 9 0 0 1-18 0zM9 20.5h6M6 11c0-2 1.4-3 2.8-3 1.4 0 1.8 1 3.2 1s1.8-2 3.6-2S18 8.6 18 11"/>',
+  sushi: '<ellipse cx="12" cy="8.5" rx="8" ry="3.5"/><ellipse cx="12" cy="8.5" rx="3.2" ry="1.4"/><path d="M4 8.5v6c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-6"/>',
+  asie: '<path d="M3 12h18a9 9 0 0 1-18 0zM9 21h6M13.5 3L10 12M19.5 4l-6.5 8"/>',
+  sandwich: '<path d="M4 18L12 4l8 14zM7 13h10"/>',
 };
+
+// L'icône suit la cuisine quand elle est connue (un bol pour les poke bowls, pas un burger).
+const ICONE_CUISINE: [RegExp, string][] = [
+  [/poke|salade|healthy|vegan|végétarienne/, "bol"],
+  [/sushi|japonaise/, "sushi"],
+  [/ramen|nouilles|chinoise|vietnamienne|thaïlandaise|coréenne|asiatique/, "asie"],
+  [/pizza|italienne/, "pizzeria"],
+  [/burger|américaine/, "burger"],
+  [/kebab|sandwich|bagel|turque/, "sandwich"],
+];
+function iconeDe(l: Lieu) {
+  if (["restaurant", "rapide", "pizzeria"].includes(l.type) && l.cuisine?.length) {
+    const texte = l.cuisine.join(" ").toLowerCase();
+    for (const [motif, cle] of ICONE_CUISINE) if (motif.test(texte)) return cle;
+  }
+  return l.type;
+}
 const icone = (type: string, couleur: string) =>
   `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="${couleur}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES[type] ?? ICONES.restaurant}</svg>`;
 
@@ -44,7 +66,7 @@ function bulle(l: Lieu) {
   const contour = l.avis?.soucis ? TERRACOTTA : couleur;
   const milieu = l.photo
     ? `<img src="${l.photo}" alt="" style="width:100%;height:100%;object-fit:cover" loading="lazy"/>`
-    : `<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center">${icone(l.type, couleur)}</span>`;
+    : `<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center">${icone(iconeDe(l), couleur)}</span>`;
   // Le bouton lui-même garde le positionnement de la carte (position absolue) : on n'y touche pas,
   // sinon les repères glissent quand on zoome. Le contenu est placé dans un bloc intérieur.
   el.innerHTML = `<span style="position:relative;display:block;width:46px;height:56px"><svg viewBox="0 0 46 56" width="46" height="56" style="position:absolute;inset:0"><path d="M23 55C23 55 3 33 3 21a20 20 0 0 1 40 0c0 12-20 34-20 34z" fill="${contour}"/></svg><span style="position:absolute;left:6px;top:4px;width:34px;height:34px;border-radius:50%;overflow:hidden;background:#fff">${milieu}</span></span>`;
