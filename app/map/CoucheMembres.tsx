@@ -52,8 +52,6 @@ export default function CoucheMembres({ carte, actif, abonne, payer }: { carte: 
       });
       marqueurs.current.push(new maplibregl.Marker({ element: el }).setLngLat([v.lon, v.lat]).addTo(m));
     }
-    // On reste sur la ville où l'on se trouve : on dézoome seulement jusqu'à voir toute la ville.
-    if (m.getZoom() > 11) m.easeTo({ zoom: 11, duration: 600 });
     return () => {
       marqueurs.current.forEach((x) => x.remove());
       marqueurs.current = [];

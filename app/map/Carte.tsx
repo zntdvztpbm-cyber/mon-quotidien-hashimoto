@@ -416,6 +416,7 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
     e.preventDefault();
     if (!recherche.trim()) return;
     setMessage("");
+    autour.current = null;
     const r = await fetch(`/api/ville?q=${encodeURIComponent(recherche)}`).then((x) => x.json());
     if (!r.trouve) return setMessage("Je ne trouve pas ce lieu. Essaie avec le nom de la ville.");
     const [w, s, e2, n] = r.bbox as number[];
@@ -424,11 +425,24 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
     else carte.current?.fitBounds([[w, s], [e2, n]], { maxZoom: 16, padding: 20, duration: 400 });
   }
 
+  // « Autour de moi » : on garde la position, pour y revenir en passant des lieux aux membres.
+  const autour = useRef<[number, number] | null>(null);
+  function basculerVue(membres: boolean) {
+    setVoirMembres(membres);
+    const m = carte.current;
+    if (!m) return;
+    if (autour.current) m.flyTo({ center: autour.current, zoom: 14, duration: 600 });
+    else if (m.getZoom() > 11) m.easeTo({ zoom: 11, duration: 600 });
+  }
+
   function autourDeMoi() {
     setMessage("");
     if (!navigator.geolocation) return setMessage("Ton téléphone ne permet pas de te localiser.");
     navigator.geolocation.getCurrentPosition(
-      (p) => carte.current?.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 14 }),
+      (p) => {
+        autour.current = [p.coords.longitude, p.coords.latitude];
+        carte.current?.flyTo({ center: autour.current, zoom: 14 });
+      },
       () => setMessage("Je n'ai pas accès à ta position. Tu peux chercher ta ville à la place."),
       { enableHighAccuracy: false, timeout: 10000 },
     );
@@ -474,10 +488,10 @@ export default function Carte({ abonne, regimesProfil, pseudo }: { abonne: boole
       {message && <p className="mt-2 text-sm text-terracotta">{message}</p>}
 
       <div role="group" aria-label="Afficher sur la carte" className="mt-3 grid grid-cols-2 rounded-full border border-sauge/40 bg-white p-1">
-        <button type="button" aria-pressed={!voirMembres} onClick={() => setVoirMembres(false)} className={`rounded-full py-2 font-semibold ${!voirMembres ? "bg-sauge text-white" : "text-sauge"}`}>
+        <button type="button" aria-pressed={!voirMembres} onClick={() => basculerVue(false)} className={`rounded-full py-2 font-semibold ${!voirMembres ? "bg-sauge text-white" : "text-sauge"}`}>
           Les lieux
         </button>
-        <button type="button" aria-pressed={voirMembres} onClick={() => setVoirMembres(true)} className={`rounded-full py-2 font-semibold ${voirMembres ? "bg-terracotta text-white" : "text-sauge"}`}>
+        <button type="button" aria-pressed={voirMembres} onClick={() => basculerVue(true)} className={`rounded-full py-2 font-semibold ${voirMembres ? "bg-terracotta text-white" : "text-sauge"}`}>
           Voir les membres
         </button>
       </div>
