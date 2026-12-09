@@ -8,7 +8,7 @@ import Cycle from "./cycle";
 import { prevision, SYMPTOMES } from "./cycle-donnees";
 import { enregistrerDurees } from "./cycle-actions";
 import Recherche from "./Recherche";
-import { MALADIES_INTESTIN, resumePassage } from "./transit-donnees";
+import { MALADIES_INTESTIN } from "./transit-donnees";
 
 const EMAIL_CONTACT = "occhipintilou.lo@gmail.com";
 
@@ -129,17 +129,6 @@ export default async function Journal({
     .sort((a, b) => b.n - a.n)
     .slice(0, 3);
 
-  // Passages aux toilettes du jour (table « transit »).
-  const { data: transitBrut } = email
-    ? await base.from("transit").select("id, heure, forme, details, note").eq("email", email).eq("jour", jourChoisi).order("heure")
-    : { data: [] };
-  const passages = (transitBrut ?? []).map((l) => ({
-    id: l.id as string,
-    heure: String(l.heure).slice(0, 5),
-    forme: (l.forme as number | null) ?? null,
-    details: (l.details as string[] | null) ?? [],
-    note: (l.note as string | null) ?? "",
-  }));
   const transitEnAvant = pathologies.some((m) => MALADIES_INTESTIN.includes(m));
 
   const remplis = new Set((dansLAnnee ?? []).map((l: Record<string, unknown>) => chaine(l.jour)));
@@ -341,22 +330,6 @@ export default async function Journal({
         <Verrou actif={!abonne}>
           <FormulaireJournal key={jourChoisi} jour={jourChoisi} valeurs={valeurs} />
         </Verrou>
-
-        {email && passages.length > 0 && (
-          <section className="mt-10">
-            <h2 className="font-titre text-2xl font-semibold text-sauge">Mon transit</h2>
-            <ul className="mt-2">
-              {passages.map((x) => (
-                <li key={x.id} className="border-t border-[#e9e2d6]">
-                  <Link prefetch={false} href={`/journal/transit?jour=${jourChoisi}&id=${x.id}`} className="block py-3 text-base">
-                    <span className="font-semibold text-sauge">{x.heure}</span> · {resumePassage(x)}
-                    {x.note && <span className="block text-sm text-brun/70">{x.note}</span>}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
 
         {email && (
           // Bouton fixe au-dessus du menu : vert pour les maladies de l'intestin, discret pour les autres.
