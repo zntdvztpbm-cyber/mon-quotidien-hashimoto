@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { clientAdmin } from "@/lib/supabase";
 import { lecteur } from "@/lib/acces";
 import { SYMPTOMES, FLUX } from "@/app/journal/cycle-donnees";
+import { FORMES } from "@/app/journal/transit-donnees";
 import { correspond, estMotCycle, racines, type Resultat } from "@/app/journal/recherche-outils";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +84,16 @@ export async function GET(req: Request) {
       }
       const tech = Array.isArray(l.stress_techniques) ? (l.stress_techniques as string[]).join(", ") : "";
       if (tech && correspond(tech, rac)) resultats.push({ jour: l.jour as string, rubrique: "Anti-stress", texte: tech });
+    }
+    // Passages aux toilettes (page « Mon transit »).
+    const { data: tr } = await base.from("transit").select("jour, heure, forme, details, note").eq("email", email).order("jour", { ascending: false }).limit(3000);
+    for (const l of tr ?? []) {
+      const forme = l.forme ? `Type ${l.forme}` : "";
+      const details = ((l.details as string[] | null) ?? []).join(", ");
+      const note = ((l.note as string | null) ?? "").trim();
+      const cherche = [forme, l.forme ? FORMES[(l.forme as number) - 1] : "", details, note, "transit toilettes selles"].join(" ");
+      if (correspond(cherche, rac))
+        resultats.push({ jour: l.jour as string, rubrique: `Transit ${String(l.heure).slice(0, 5)}`, texte: [forme, details, note].filter(Boolean).join(" · ") || "Passage" });
     }
   }
   return NextResponse.json({ resultats: resultats.slice(0, 100) });
