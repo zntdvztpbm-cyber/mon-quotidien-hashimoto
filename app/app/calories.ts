@@ -27,6 +27,7 @@ const POUR_100: [RegExp, number][] = [
   [/^(Lait végétal|Lait d'amande)/, 24],
   [/^Boisson végétale/, 40],
   [/^Lait sans lactose/, 46],
+  [/^Lait entier/, 65],
   [/^Lait de coco/, 190],
   [/^Lait/, 46],
   [/^Banane/, 90],
@@ -78,11 +79,15 @@ const POUR_100: [RegExp, number][] = [
   [/^Pain sans gluten/, 260],
   [/^Pain/, 265],
   [/^Farine/, 355],
+  [/^Psyllium/, 200],
+  [/^Levure sèche/, 325],
+  [/^Graines de lin moulues/, 530],
   [/^Chocolat/, 540],
   [/^Dattes/, 280],
 ];
 
 const PAR_UNITE: [RegExp, number][] = [
+  [/œufs?$/, 77],
   [/^Citron vert/, 10],
   [/^Citron/, 20],
 ];
@@ -115,4 +120,21 @@ export function repasDeRubrique(rubrique: string): Repas[] | null {
   if (rubrique === "repas") return ["dejeuner", "diner"];
   if (rubrique === "collations") return ["collation"];
   return null;
+}
+
+// Après le calcul des quantités : les œufs s'écrivent à l'unité. Moins d'un œuf → 1 œuf entier,
+// et un peu moins de lait (jusqu'à 25 ml) pour garder la même texture.
+export function arrondirOeufs(ingredients: string[]): string[] {
+  const i = ingredients.findIndex((x) => /^Œufs?\b.*?(\d+(?:,\d+)?) g/.test(x));
+  if (i < 0) return ingredients;
+  const g = Number(ingredients[i].match(/(\d+(?:,\d+)?) g/)![1].replace(",", "."));
+  const n = Math.max(1, Math.round(g / 55));
+  const sortie = [...ingredients];
+  sortie[i] = n === 1 ? "1 œuf" : `${n} œufs`;
+  const enTrop = Math.min(25, Math.round(n * 55 - g));
+  if (enTrop >= 10) {
+    const j = sortie.findIndex((x) => /^(Lait|Boisson végétale)/.test(x) && / ml/.test(x));
+    if (j >= 0) sortie[j] = sortie[j].replace(/(\d+(?:,\d+)?) ml/, (_, v: string) => `${Math.max(0, Math.round((Number(v.replace(",", ".")) - enTrop) / 5) * 5)} ml`);
+  }
+  return sortie;
 }

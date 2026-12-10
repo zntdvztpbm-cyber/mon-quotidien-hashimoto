@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export type Version = { label: string; kcal: number; ingredients: string[] };
+export type Version = { label: string; kcal: number; ingredients: string[]; portion?: string };
 
 // Ingrédients et calories d'une recette. Pour les repas, un petit choix Déjeuner / Dîner adapte les quantités.
 export default function Quantites({ versions }: { versions: Version[] }) {
@@ -25,7 +25,7 @@ export default function Quantites({ versions }: { versions: Version[] }) {
           ))}
         </div>
       )}
-      <p className="text-sm text-brun/70">Environ {v.kcal} kcal</p>
+      <p className="text-sm text-brun/70">{v.portion ?? `Environ ${v.kcal} kcal`}</p>
       <ul className="mt-1 list-inside list-disc leading-relaxed">
         {v.ingredients.map((x) => (
           <li key={x}>{x}</li>

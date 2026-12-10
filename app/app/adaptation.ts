@@ -39,6 +39,8 @@ type Regle = {
   titre?: [RegExp, Partial<Record<Contrainte, string>>];
   // mots qui désignent l'ingrédient dans l'astuce (les phrases qui en parlent sont retirées s'il change)
   mots?: RegExp;
+  // le même ingrédient dans les étapes, pour chaque contrainte
+  etape?: [RegExp, Partial<Record<Contrainte, string>>][];
 };
 
 const VIANDE: Remplacement = "Tofu ferme";
@@ -49,15 +51,16 @@ const R: Regle[] = [
   { re: /^(Poisson|Cabillaud|Colin|Merlu|Thon|Sardines?|Maquereau|Crevettes?)/, par: { vegan: VIANDE, vegetarien: VIANDE }, titre: [/poisson|cabillaud|colin|merlu|thon|sardines?|maquereau|crevettes?/i, { vegan: "tofu", vegetarien: "tofu" }], mots: /poisson|thon|sardine|maquereau|crevette/i },
   { re: /^(Jambon|Lardons|Bacon)/, par: { vegan: "=Tofu fumé 60 g", vegetarien: "=Tofu fumé 60 g", "moins-de-sel": "=Blanc de poulet rôti 60 g" }, mots: /jambon|lardon|bacon/i },
   // Œufs et miel
-  { re: /^Œufs?/, par: { vegan: "Tofu soyeux" }, titre: [/omelette/i, { vegan: "brouillade de tofu" }], mots: /œuf/i },
+  { re: /^Œuf \(pour lier\)/, par: { vegan: "=Graines de lin moulues 7 g (mélangées à 20 ml d'eau)" }, mots: /œuf/i, etape: [[/l'œuf/g, { vegan: "les graines de lin mélangées à l'eau" }]] },
+  { re: /^Œufs?(?! \(pour lier\))/, par: { vegan: "Tofu soyeux" }, titre: [/omelette/i, { vegan: "brouillade de tofu" }], mots: /œuf/i },
   { re: /^Miel/, par: { vegan: "Sirop d'érable", "sans-fodmap": "Sirop d'érable", keto: null }, mots: /miel/i },
   // Laitages
   { re: /^Yaourt nature/, par: { vegan: "Yaourt de soja nature enrichi en calcium", paleo: "Yaourt de coco nature", "sans-lactose": "Yaourt sans lactose", "sans-fodmap": "Yaourt sans lactose" }, titre: [/yaourt/i, { vegan: "yaourt de soja", paleo: "yaourt de coco" }], mots: /yaourt/i },
   { re: /^Fromage blanc/, par: { vegan: "Yaourt de soja nature", paleo: "Yaourt de coco nature", "sans-lactose": "Yaourt sans lactose", "sans-fodmap": "Yaourt sans lactose", keto: "Fromage frais à la crème" }, mots: /fromage blanc/i },
   { re: /^Fromage de chèvre/, par: { vegan: "Fromage végétal", paleo: null, "sans-lactose": "Comté râpé", "sans-fodmap": "Comté râpé" }, titre: [/ et chèvre| au chèvre|chèvre/i, { vegan: " et fromage végétal", paleo: "", "sans-lactose": " et comté", "sans-fodmap": " et comté" }], mots: /fromage|chèvre/i },
   { re: /^(Parmesan|Comté|Emmental|Gruyère)/, par: { vegan: "Levure maltée", paleo: null, "moins-de-sel": "=Parmesan 5 g" }, mots: /parmesan|comté|emmental|gruyère|fromage/i },
-  { re: /^Lait(?! de coco| végétal)/, par: { vegan: "Boisson végétale enrichie en calcium", paleo: "Lait d'amande", keto: "Lait d'amande", "sans-lactose": "Lait sans lactose", "sans-fodmap": "Lait sans lactose" }, mots: /\blait\b/i },
-  { re: /^Beurre/, par: { vegan: "Huile d'olive", "sans-lactose": "Huile d'olive" }, mots: /beurre/i },
+  { re: /^Lait( entier| demi-écrémé)?(?! de coco| végétal| sans lactose| d'amande)/, par: { vegan: "Boisson végétale enrichie en calcium", paleo: "Lait d'amande", keto: "Lait d'amande", "sans-lactose": "Lait sans lactose", "sans-fodmap": "Lait sans lactose" }, mots: /\blait\b/i, etape: [[/\bdu lait\b/g, { vegan: "de la boisson végétale" }], [/\blait\b/g, { vegan: "boisson végétale", paleo: "lait d'amande", keto: "lait d'amande", "sans-lactose": "lait sans lactose", "sans-fodmap": "lait sans lactose" }]] },
+  { re: /^Beurre( mou)?/, par: { vegan: "Huile d'olive", "sans-lactose": "Huile d'olive" }, mots: /beurre/i, etape: [[/le beurre mou|le beurre/g, { vegan: "l'huile d'olive", "sans-lactose": "l'huile d'olive" }]] },
   { re: /^Crème( fraîche)?/, par: { vegan: "Crème de coco", paleo: "Crème de coco", "sans-lactose": "Crème de coco" }, mots: /crème/i },
   // Céréales et féculents
   { re: /^Quinoa/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur" }, titre: [/quinoa/i, { keto: "riz de chou-fleur", paleo: "riz de chou-fleur" }], mots: /quinoa/i },
@@ -67,7 +70,7 @@ const R: Regle[] = [
   { re: /^(Flocons|Porridge)/, par: { keto: "impossible", paleo: "impossible" }, mots: /flocons/i },
   { re: /^Flocons d'avoine(?! certifiés)/, par: { "sans-gluten": "Flocons d'avoine certifiés sans gluten" } },
   { re: /^Flocons de sarrasin(?! certifiés)/, par: { "sans-gluten": "Flocons de sarrasin certifiés sans gluten" } },
-  { re: /^(Farine de blé|Farine)(?! de (riz|sarrasin|maïs|pois|coco|châtaigne))/, par: { keto: "Poudre d'amande", paleo: "Poudre d'amande", "sans-gluten": "Farine de riz", "sans-fodmap": "Farine de riz" }, mots: /farine/i },
+  { re: /^(Farine de blé|Farine)(?! de (riz|sarrasin|maïs|pois|coco|châtaigne)| mix| sans gluten)/, par: { keto: "Poudre d'amande", paleo: "Poudre d'amande", "sans-gluten": "Farine de riz", "sans-fodmap": "Farine de riz" }, mots: /farine/i },
   { re: /^Pain/, par: { keto: "impossible", paleo: "impossible", "sans-gluten": "Pain sans gluten", "sans-fodmap": "Pain au levain d'épeautre" }, mots: /\bpain\b/i },
   { re: /^(Semoule|Boulgour|Couscous)/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur", "sans-gluten": "Quinoa", "sans-fodmap": "Quinoa" }, mots: /semoule|boulgour|couscous/i },
   { re: /^Sauce soja/, par: { "sans-gluten": "Tamari sans gluten", "moins-de-sel": "Sauce soja réduite en sel", paleo: "Aminos de coco" }, mots: /soja/i },
@@ -99,7 +102,9 @@ function remplacer(ligne: string, regle: Regle, par: Remplacement & string): str
 // Une recette réécrite pour ces contraintes, ou null si elle ne peut pas l'être.
 export function adapterRecette(recette: Recette, c: Set<Contrainte>): Recette | null {
   if (c.size === 0) return recette;
+  if (recette.sauf?.some((x) => c.has(x as Contrainte))) return null;
   let titre = recette.titre;
+  let etapes = recette.etapes;
   const motsRetires: RegExp[] = [];
   const ingredients: string[] = [];
   for (const depart of recette.ingredients) {
@@ -113,6 +118,10 @@ export function adapterRecette(recette: Recette, c: Set<Contrainte>): Recette | 
       if (par === "impossible") return null;
       if (regle.titre && regle.titre[1][k] !== undefined) titre = titre.replace(regle.titre[0], regle.titre[1][k] as string);
       if (regle.mots) motsRetires.push(regle.mots);
+      for (const [re, par] of regle.etape ?? []) {
+        const mot = par[k];
+        if (mot !== undefined && etapes) etapes = etapes.map((e) => e.replace(re, mot));
+      }
       if (par === null) {
         ligne = null;
         break;
@@ -136,5 +145,5 @@ export function adapterRecette(recette: Recette, c: Set<Contrainte>): Recette | 
     precedenteRetiree = retirer;
   }
   const astuce = gardees.join(" ");
-  return { ...recette, titre, ingredients, astuce };
+  return { ...recette, titre, ingredients, astuce, etapes };
 }

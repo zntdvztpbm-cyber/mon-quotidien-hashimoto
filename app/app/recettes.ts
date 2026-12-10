@@ -5,7 +5,22 @@ export type Regime = "sans-lactose" | "sans-gluten" | "sans-fodmap" | "vegetarie
 
 // rubrique / sous : où la recette est rangée (voir app/recettes/rubriques.ts).
 // phases : phases du cycle où la recette est mise en avant (menstruelle : fer + vitamine C ; lutéale : calcium, zinc, vitamine B6).
-export type Recette = { titre: string; rubrique: string; sous: string; detail?: string; phases?: string[]; tags: Regime[]; ingredients: string[]; astuce: string };
+// portions : pour les préparations « fait maison » (pain…), la recette donne toujours ce nombre de portions,
+// chacune de la taille conseillée pour la personne (part du besoin du déjeuner).
+// sauf : régimes pour lesquels la recette n'a pas de version possible.
+export type Recette = {
+  titre: string;
+  rubrique: string;
+  sous: string;
+  detail?: string;
+  phases?: string[];
+  tags: Regime[];
+  ingredients: string[];
+  etapes?: string[];
+  astuce: string;
+  portions?: { nombre: number; unite: string; part: number };
+  sauf?: string[];
+};
 
 export const recettes: Recette[] = [
   {
@@ -55,6 +70,35 @@ export const recettes: Recette[] = [
     tags: ["sans-gluten", "sans-lactose"],
     ingredients: ["Poulet 120 g", "Quinoa cuit 150 g", "Brocoli 100 g", "Huile d'olive 10 g", "Ail 3 g", "Persil 5 g", "Paprika 1 g", "Sel 1 g", "Poivre 0,5 g", "Citron ½", "Kiwi 80 g en dessert"],
     astuce: "Le fer de la viande s'absorbe facilement, et il aide aussi le corps à mieux absorber celui du quinoa, du brocoli et du persil. La vitamine C du brocoli, du citron et du kiwi renforce cet effet, utile contre la fatigue.",
+  },
+  {
+    titre: "Pains burger moelleux à la pomme de terre",
+    rubrique: "fait-maison",
+    sous: "pains",
+    tags: ["sans-gluten"],
+    portions: { nombre: 6, unite: "pains", part: 0.25 },
+    sauf: ["keto", "paleo"],
+    ingredients: [
+      "Farine mix pain sans gluten 190 g",
+      "Pommes de terre 110 g",
+      "Lait entier tiède 110 ml",
+      "Beurre mou 22 g",
+      "Œuf (pour lier) 20 g",
+      "Sucre 6 g",
+      "Levure sèche de boulanger sans gluten 4 g",
+      "Psyllium 2 g",
+      "Sel 2 g",
+    ],
+    etapes: [
+      "Fais cuire les pommes de terre épluchées dans l'eau bouillante jusqu'à ce qu'elles soient tendres, écrase-les en purée et laisse-les refroidir.",
+      "Mélange la levure et le sucre avec un tiers du lait tiède, puis laisse reposer 15 minutes : le mélange doit mousser.",
+      "Dans un saladier, mets la farine, la purée froide, l'œuf, le sel et le psyllium. Ajoute le mélange à la levure et le reste du lait, puis pétris.",
+      "Ajoute le beurre mou et pétris encore jusqu'à obtenir une pâte souple. Elle colle un peu, c'est normal.",
+      "Couvre et laisse lever 1 heure dans un endroit tiède.",
+      "Farine légèrement tes mains, partage la pâte en 6 boules égales et pose-les sur une plaque recouverte de papier cuisson. Laisse lever encore 40 minutes.",
+      "Badigeonne-les d'un peu de lait pour qu'ils dorent, puis fais-les cuire 20 à 25 minutes à 180 °C.",
+    ],
+    astuce: "La purée de pomme de terre garde la mie moelleuse, et le psyllium, une fibre végétale, remplace l'élasticité que le gluten apporte d'habitude à la pâte.",
   },
 ];
 

@@ -7,7 +7,7 @@ import Retour from "./Retour";
 import BoutonCourses from "./BoutonCourses";
 import { messagesPour } from "./messages-sante";
 import Quantites, { type Version } from "./Quantites";
-import { kcalRecette, repasDeRubrique } from "../app/calories";
+import { arrondirOeufs, kcalRecette, repasDeRubrique } from "../app/calories";
 
 // Page d'une liste de recettes (sous-rubrique ou sous-sous-rubrique) : régimes, quantités adaptées, recettes.
 export default async function ListeRecettes({
@@ -37,12 +37,21 @@ export default async function ListeRecettes({
   const NOMS = { petitDejeuner: "Petit-déjeuner", dejeuner: "Déjeuner", collation: "Collation", diner: "Dîner" } as const;
   const versions = (x: Recette): Version[] => {
     const base = kcalRecette(x.ingredients);
+    if (x.portions) {
+      // Préparation maison : toujours le même nombre de portions, chacune à la taille conseillée pour la personne.
+      const p = x.portions;
+      const f = total && base ? Math.min(3, Math.max(0.3, (total * repartition.dejeuner * p.part * p.nombre) / base)) : 1;
+      const ingredients = arrondirOeufs(x.ingredients.map((i) => adapter(i, f)));
+      const kcal = kcalRecette(ingredients);
+      const une = Math.round(kcal / p.nombre / 5) * 5;
+      return [{ label: "", kcal, ingredients, portion: `Pour ${p.nombre} ${p.unite} d'environ ${une} kcal chacun. Portion conseillée pour toi : 1 par repas.` }];
+    }
     const repas = repasDeRubrique(x.rubrique);
-    if (!total || !base || !repas) return [{ label: "", kcal: Math.round(base / 10) * 10, ingredients: x.ingredients }];
+    if (!total || !base || !repas) return [{ label: "", kcal: Math.round(base / 10) * 10, ingredients: arrondirOeufs(x.ingredients) }];
     return repas.map((r) => {
       const cible = total * (repartition[r] || 0.1);
       const f = Math.min(3, Math.max(0.4, cible / base));
-      const ingredients = x.ingredients.map((i) => adapter(i, f));
+      const ingredients = arrondirOeufs(x.ingredients.map((i) => adapter(i, f)));
       return { label: NOMS[r], kcal: Math.round(kcalRecette(ingredients) / 10) * 10, ingredients };
     });
   };
@@ -105,6 +114,13 @@ export default async function ListeRecettes({
             <details key={x.titre} className="py-4">
               <summary className="cursor-pointer text-lg font-semibold">{x.titre}</summary>
               <Quantites versions={versions(x)} />
+              {x.etapes && (
+                <ol className="mt-3 list-inside list-decimal space-y-1 leading-relaxed">
+                  {x.etapes.map((e) => (
+                    <li key={e}>{e}</li>
+                  ))}
+                </ol>
+              )}
               {x.astuce && (
                 <p className="mt-3 leading-relaxed">
                   <span className="font-semibold">Pourquoi cette association : </span>
