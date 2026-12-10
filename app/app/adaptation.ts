@@ -53,7 +53,7 @@ const R: Regle[] = [
   // Œufs et miel
   { re: /^Œuf \(pour lier\)/, par: { vegan: "=Graines de lin moulues 7 g (mélangées à 20 ml d'eau)" }, mots: /œuf/i, etape: [[/l'œuf/g, { vegan: "les graines de lin mélangées à l'eau" }]] },
   { re: /^Jaune d'œuf pour dorer/, par: { vegan: "=Boisson végétale pour dorer 1 c. à soupe" }, etape: [[/de jaune d'œuf mélangé à un peu de (lait|boisson végétale)/g, { vegan: "d'un peu de boisson végétale" }]] },
-  { re: /^Œufs \(pâte à crêpes\)/, par: { vegan: "=Graines de lin moulues 10 g (mélangées à 30 ml d'eau)" }, mots: /œuf/i, etape: [[/les œufs battus/g, { vegan: "les graines de lin mélangées à l'eau" }]] },
+  { re: /^Œufs \(pâte à crêpes\)/, par: { vegan: "=Graines de lin moulues 5 g (mélangées à 15 ml d'eau)" }, mots: /œuf/i, etape: [[/les œufs battus/g, { vegan: "les graines de lin mélangées à l'eau" }]] },
   { re: /^Crème de marrons/, par: { keto: "impossible" }, mots: /marron/i },
   { re: /^Œufs?(?! \(pour lier\)| \(pâte à crêpes\))/, par: { vegan: "Tofu soyeux" }, titre: [/omelette/i, { vegan: "brouillade de tofu" }], mots: /œuf/i },
   { re: /^Miel/, par: { vegan: "Sirop d'érable", "sans-fodmap": "Sirop d'érable", keto: null }, mots: /miel/i },

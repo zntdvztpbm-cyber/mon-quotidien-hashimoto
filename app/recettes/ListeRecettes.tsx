@@ -53,7 +53,7 @@ export default async function ListeRecettes({
       const ingredients = arrondirOeufs(x.ingredients.map((i) => adapter(i, f)));
       const kcal = kcalRecette(ingredients);
       const une = Math.round(kcal / p.nombre / 5) * 5;
-      return [{ label: "", kcal, ingredients, portion: p.partJour ? `Pour ${p.nombre} ${p.unite} d'environ ${une} kcal chacune. Portion conseillée pour toi : ${p.conseil ?? 1}.` : `Pour ${p.nombre} ${p.unite} d'environ ${une} kcal chacun. Portion conseillée pour toi : 1 par repas.` }];
+      return [{ label: "", kcal, ingredients, portion: p.partJour ? (p.conseil === p.nombre ? `Pour ${p.nombre} ${p.unite}, ta portion : environ ${Math.round(kcal / 10) * 10} kcal en tout.` : `Pour ${p.nombre} ${p.unite} d'environ ${une} kcal chacune. Ta portion : ${p.conseil ?? 1}, garde les autres pour plus tard.`) : `Pour ${p.nombre} ${p.unite} d'environ ${une} kcal chacun. Portion conseillée pour toi : 1 par repas.` }];
     }
     const repas = repasDeRubrique(x.rubrique);
     if (!total || !base || !repas) return [{ label: "", kcal: Math.round(base / 10) * 10, ingredients: arrondirOeufs(x.ingredients) }];
