@@ -88,7 +88,8 @@ const R: Regle[] = [
   { re: /^Ail/, par: { "sans-fodmap": "Huile infusée à l'ail" }, mots: /\bail\b/i },
   { re: /^Champignons?/, par: { "sans-fodmap": "Courgette" }, mots: /champignon/i },
   { re: /^(Pomme|Poire)(?! de terre)/, par: { "sans-fodmap": "Kiwi", keto: "Framboises" }, mots: /pomme|poire/i },
-  { re: /^Bananes?\b(?!.*ferme)/, par: { keto: "impossible", "sans-fodmap": "Bananes bien fermes" }, mots: /banane/i },
+  { re: /^Bananes?\b(?!.*ferme)/, par: { "sans-fodmap": "Bananes bien fermes" } },
+  { re: /^Banane/, par: { keto: "impossible" }, mots: /banane/i },
   { re: /^(Kiwi|Orange|Clémentine|Mangue|Ananas)/, par: { keto: "Framboises" }, mots: /kiwi|orange|clémentine|mangue|ananas/i },
   // Sucres
   { re: /^(Sucre|Sirop d'érable|Sirop d'agave|Dattes)/, par: { keto: null }, mots: /sucre|sirop|dattes/i },
