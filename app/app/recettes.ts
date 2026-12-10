@@ -32,16 +32,8 @@ export type Recette = {
   equipements?: string[];
 };
 
-// Pâte à crêpes : version au blé et version sans gluten (farine de riz et fécule), partagées par les recettes de crêpes.
+// Pâte à crêpes sans gluten (farine de riz et fécule), partagée par les recettes de crêpes et adaptée à tous les régimes.
 const PATE_CREPES = {
-  ble: [
-    "Farine de blé T45 250 g",
-    "Œufs (pâte à crêpes) 165 g",
-    "Lait demi-écrémé 500 ml",
-    "Sucre 20 g",
-    "Huile neutre 10 g",
-    "Sel 1 pincée",
-  ],
   sansGluten: [
     "Farine de riz 175 g",
     "Fécule de pomme de terre 75 g",
@@ -53,13 +45,6 @@ const PATE_CREPES = {
   ],
 };
 const ETAPES_CREPES = {
-  ble: [
-    "Dans un saladier, mélange la farine, le sucre et le sel. Verse le lait petit à petit en fouettant pour éviter les grumeaux.",
-    "Ajoute les œufs battus et l'huile, puis fouette jusqu'à obtenir une pâte lisse et fluide. S'il reste des grumeaux, un petit coup de mixeur plongeant les fait disparaître.",
-    "Couvre et laisse reposer au moins 30 minutes au réfrigérateur.",
-    "Fais chauffer une poêle antiadhésive légèrement huilée, verse une petite louche de pâte et incline aussitôt la poêle pour l'étaler en une couche fine.",
-    "Laisse cuire environ 1 minute de chaque côté, puis continue jusqu'à la fin de la pâte, en la remuant rapidement entre deux crêpes.",
-  ],
   sansGluten: [
     "Dans un saladier, mélange la farine de riz, la fécule, le sucre et le sel. Verse le lait petit à petit en fouettant pour éviter les grumeaux.",
     "Ajoute les œufs battus et l'huile, puis fouette jusqu'à obtenir une pâte lisse et fluide. S'il reste des grumeaux, un petit coup de mixeur plongeant les fait disparaître.",
@@ -223,22 +208,8 @@ export const recettes: Recette[] = [
     equipements: ["plaques"],
     rubrique: "petits-dejeuners",
     sous: "sucres",
-    tags: ["vegetarien"],
-    portions: { nombre: 12, unite: "crêpes", part: 1, partJour: 0.25 / 3, conseil: 3 },
-    version: { groupe: "crepes-chocolat", classique: true, exclutSi: ["sans-gluten", "sans-fodmap"], avecRegime: true },
-    sauf: ["keto", "paleo"],
-    ingredients: [...PATE_CREPES.ble, "Chocolat noir 120 g", "Bananes 480 g", "Amandes effilées 60 g"],
-    etapes: [...ETAPES_CREPES.ble, "Fais fondre le chocolat noir au bain-marie ou à feu très doux. Garnis chaque crêpe chaude d'un filet de chocolat, de rondelles de banane et d'amandes effilées, puis plie-la en quatre."],
-    astuce: "Fais dorer les amandes effilées quelques minutes à sec dans la poêle avant de commencer : elles deviennent plus croquantes et plus parfumées.",
-  },
-  {
-    titre: "Crêpes chocolat noir, banane et amandes",
-    equipements: ["plaques"],
-    rubrique: "petits-dejeuners",
-    sous: "sucres",
     tags: ["vegetarien", "sans-gluten"],
     portions: { nombre: 12, unite: "crêpes", part: 1, partJour: 0.25 / 3, conseil: 3 },
-    version: { groupe: "crepes-chocolat", classique: false },
     sauf: ["keto", "paleo"],
     ingredients: [...PATE_CREPES.sansGluten, "Chocolat noir 120 g", "Bananes 480 g", "Amandes effilées 60 g"],
     etapes: [...ETAPES_CREPES.sansGluten, "Fais fondre le chocolat noir au bain-marie ou à feu très doux. Garnis chaque crêpe chaude d'un filet de chocolat, de rondelles de banane et d'amandes effilées, puis plie-la en quatre."],
@@ -249,22 +220,8 @@ export const recettes: Recette[] = [
     equipements: ["plaques"],
     rubrique: "collations",
     sous: "sucrees",
-    tags: ["vegetarien"],
-    portions: { nombre: 12, unite: "crêpes", part: 1, partJour: 0.1, conseil: 1 },
-    version: { groupe: "crepes-marrons", classique: true, exclutSi: ["sans-gluten", "sans-fodmap"], avecRegime: true },
-    sauf: ["keto", "paleo"],
-    ingredients: [...PATE_CREPES.ble, "Crème de marrons 360 g", "Amandes effilées 60 g"],
-    etapes: [...ETAPES_CREPES.ble, "Étale une fine couche de crème de marrons sur chaque crêpe chaude, parsème d'amandes effilées et plie-la en quatre."],
-    astuce: "Fais dorer les amandes effilées quelques minutes à sec dans la poêle avant de commencer : elles deviennent plus croquantes et plus parfumées.",
-  },
-  {
-    titre: "Crêpes à la crème de marrons et aux amandes",
-    equipements: ["plaques"],
-    rubrique: "collations",
-    sous: "sucrees",
     tags: ["vegetarien", "sans-gluten"],
     portions: { nombre: 12, unite: "crêpes", part: 1, partJour: 0.1, conseil: 1 },
-    version: { groupe: "crepes-marrons", classique: false },
     sauf: ["keto", "paleo"],
     ingredients: [...PATE_CREPES.sansGluten, "Crème de marrons 360 g", "Amandes effilées 60 g"],
     etapes: [...ETAPES_CREPES.sansGluten, "Étale une fine couche de crème de marrons sur chaque crêpe chaude, parsème d'amandes effilées et plie-la en quatre."],
