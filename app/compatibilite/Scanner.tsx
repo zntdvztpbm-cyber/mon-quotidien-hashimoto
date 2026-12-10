@@ -51,6 +51,8 @@ export default function Scanner({ situations, regimes = [] as string[] }: { situ
           labels: p.labels_tags || [],
           nova: typeof p.nova_group === "number" ? p.nova_group : null,
           sucres: p.nutriments && typeof p.nutriments.sugars_100g === "number" ? p.nutriments.sugars_100g : null,
+          glucides: p.nutriments && typeof p.nutriments.carbohydrates_100g === "number" ? p.nutriments.carbohydrates_100g : null,
+          sel: p.nutriments && typeof p.nutriments.salt_100g === "number" ? p.nutriments.salt_100g : null,
           base: !j.alliee,
         });
       }

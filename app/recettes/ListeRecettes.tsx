@@ -5,6 +5,7 @@ import { regimes, recettesPour, type Recette } from "../app/donnees";
 import Verrou, { Bandeau } from "../Verrou";
 import Retour from "./Retour";
 import BoutonCourses from "./BoutonCourses";
+import { messagesPour } from "./messages-sante";
 
 // Page d'une liste de recettes (sous-rubrique ou sous-sous-rubrique) : régimes, quantités adaptées, recettes.
 export default async function ListeRecettes({
@@ -29,6 +30,7 @@ export default async function ListeRecettes({
   const proposes = regimes.filter((x) => enregistres.includes(x.id));
   const choisis = regime ? regime.split(",").filter((x) => !enregistres.length || enregistres.includes(x)) : enregistres;
   const liste = recettesPour(choisis.length ? choisis : ["aucun"], pathologies).filter(garder);
+  const messages = messagesPour(pathologies, choisis);
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-6">
       {!abonne && <Bandeau />}
@@ -38,7 +40,7 @@ export default async function ListeRecettes({
 
       {proposes.length > 0 && (
         <>
-          <p className="mt-3 leading-relaxed">Les recettes qui respectent tes régimes. Touche un régime pour l&rsquo;activer ou le retirer.</p>
+          <p className="mt-3 leading-relaxed">Tes recettes suivent tes régimes. Touche un régime pour l&rsquo;activer ou le retirer.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {proposes.map((x) => {
               const actif = choisis.includes(x.id);
@@ -56,6 +58,20 @@ export default async function ListeRecettes({
             })}
           </div>
         </>
+      )}
+      {messages.length > 0 && (
+        <div className="mt-4 space-y-3">
+          {messages.map((m) => (
+            <p key={m.texte} className="rounded-2xl bg-sauge/10 px-4 py-3 text-base leading-relaxed">
+              {m.texte}{" "}
+              {m.sources.map((src, i) => (
+                <a key={src.url} href={src.url} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-sm font-semibold text-sauge underline">
+                  {m.sources.length > 1 ? `Source ${i + 1}` : src.label}
+                </a>
+              )).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, " ", el] : [el]), [])}
+            </p>
+          ))}
+        </div>
       )}
       {facteur !== 1 && liste.length > 0 && (
         <p className="mt-3 text-sm leading-relaxed text-brun/80">
@@ -78,10 +94,12 @@ export default async function ListeRecettes({
                   <li key={i}>{adapter(i, facteur)}</li>
                 ))}
               </ul>
-              <p className="mt-3 leading-relaxed">
-                <span className="font-semibold">Pourquoi cette association : </span>
-                {x.astuce}
-              </p>
+              {x.astuce && (
+                <p className="mt-3 leading-relaxed">
+                  <span className="font-semibold">Pourquoi cette association : </span>
+                  {x.astuce}
+                </p>
+              )}
               <BoutonCourses titre={x.titre} />
             </details>
           ))}

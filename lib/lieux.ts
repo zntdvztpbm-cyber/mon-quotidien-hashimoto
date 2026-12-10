@@ -75,6 +75,7 @@ export const REGIMES_LIEUX: { id: string; label: string; osm?: string }[] = [
   { id: "vegan", label: "Vegan", osm: "vegan" },
   { id: "vegetarien", label: "Végétarien", osm: "vegetarian" },
   { id: "paleo", label: "Paléo", osm: "paleo" },
+  { id: "keto", label: "Cétogène" },
   { id: "sans-fodmap", label: "Sans FODMAP" },
 ];
 

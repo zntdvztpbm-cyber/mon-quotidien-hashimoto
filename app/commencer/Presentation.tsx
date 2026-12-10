@@ -22,7 +22,7 @@ const bienfaits = [
   },
   {
     titre: "Des recettes pour ton régime",
-    texte: "Sans lactose, sans gluten, vegan, végétarien ou anti-inflammatoire : tu ne vois que ce qui te concerne.",
+    texte: "Sans lactose, sans gluten, sans FODMAP, vegan, végétarien, paléo, cétogène ou anti-inflammatoire : les recettes s’adaptent à ce qui te concerne.",
   },
   {
     titre: "Un journal de bord sans limite",

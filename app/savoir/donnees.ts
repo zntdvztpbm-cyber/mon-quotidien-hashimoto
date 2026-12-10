@@ -30,6 +30,7 @@ export const maladies: Maladie[] = [
   { id: "crohn", label: "Maladie de Crohn (MICI)", disponible: true },
   { id: "rectocolite", label: "Rectocolite hémorragique (MICI)", disponible: true },
   { id: "cancer", label: "Cancer (tous types)", disponible: true },
+  { id: "hypertension", label: "Hypertension artérielle", disponible: true },
 ];
 
 // Groupes : une seule ligne sur « Ma situation », qui ouvre une page pour choisir le détail
@@ -58,5 +59,6 @@ import { cartes5 } from "./cartes5";
 import { cartes6 } from "./cartes6";
 import { cartes7 } from "./cartes7";
 import { cartes8 } from "./cartes8";
+import { cartes9 } from "./cartes9";
 
-export const cartes: Carte[] = [...cartes1, ...cartes2, ...cartes3, ...cartes4, ...cartes5, ...cartes6, ...cartes7, ...cartes8];
+export const cartes: Carte[] = [...cartes1, ...cartes2, ...cartes3, ...cartes4, ...cartes5, ...cartes6, ...cartes7, ...cartes8, ...cartes9];

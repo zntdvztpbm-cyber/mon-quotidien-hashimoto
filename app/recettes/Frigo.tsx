@@ -27,7 +27,7 @@ function nettoyer(m: string) {
 const NOMS: Record<string, string> = {
   coeliaque: "maladie cœliaque", sii: "intestin irritable", hashimoto: "Hashimoto", basedow: "Basedow", lupus: "lupus",
   polyarthrite: "polyarthrite", diabete1: "diabète de type 1", diabete2: "diabète de type 2", sopk: "SOPK",
-  crohn: "Crohn", rectocolite: "rectocolite", cancer: "cancer",
+  crohn: "Crohn", rectocolite: "rectocolite", cancer: "cancer", hypertension: "hypertension",
 };
 
 const GROUPE_DE: Record<string, Groupe> = {
@@ -73,6 +73,12 @@ function quantite(i: Ingredient, facteur: number) {
 }
 
 // Paléo : ni céréales, ni légumineuses, ni produits laitiers, ni sucre raffiné.
+// Cétogène : féculents, légumineuses et sucres exclus (les fruits sont traités à part).
+const PAS_KETO = new Set([
+  "riz", "pates", "pates-sg", "quinoa", "sarrasin", "semoule", "pdt", "patate-douce", "polenta", "pain", "lentilles", "pois-chiches",
+  "haricots-rouges", "farine", "farine-riz", "farine-sarrasin", "farine-mais", "farine-pois-chiche", "farine-epeautre",
+  "farine-sans-gluten", "sucre", "maizena", "avoine", "miel", "sirop-erable", "dattes", "compote", "banane", "mais-doux", "petits-pois", "potiron", "lait",
+]);
 const PAS_PALEO = new Set([
   "riz", "pates", "pates-sg", "quinoa", "sarrasin", "semoule", "pdt", "polenta", "pain", "tofu", "lentilles", "pois-chiches",
   "haricots-rouges", "soja", "farine", "farine-riz", "farine-sarrasin", "farine-mais", "farine-pois-chiche", "farine-epeautre",
@@ -136,6 +142,7 @@ export default function Frigo({ situations, regimes, facteur }: { situations: Si
     if (regimes.includes("vegetarien") && i.tags.some((t) => ["viande", "poisson"].includes(t))) pire = { v: "r", note: "", raison: "végétarien" };
     if (regimes.includes("sans-lactose") && i.tags.includes("lactose")) pire = { v: "r", note: "", raison: "sans lactose" };
     if (regimes.includes("paleo") && (PAS_PALEO.has(i.id) || i.tags.includes("laitier"))) pire = { v: "r", note: "", raison: "paléo" };
+    if (regimes.includes("keto") && (PAS_KETO.has(i.id) || (i.groupe === "fruit" && !["fraises", "fruits-rouges", "myrtilles", "citron", "citron-vert"].includes(i.id)))) pire = { v: "r", note: "", raison: "cétogène" };
     return pire;
   }
 

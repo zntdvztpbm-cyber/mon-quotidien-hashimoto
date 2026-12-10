@@ -11,6 +11,8 @@ export type Produit = {
   labels: string[];
   nova: number | null;
   sucres: number | null;
+  glucides?: number | null;
+  sel?: number | null;
 };
 export type Ligne = { v: Verdict; texte: string };
 export type Resultat = { verdict: Verdict | "?"; lignes: Ligne[] };

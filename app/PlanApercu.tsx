@@ -53,10 +53,12 @@ export default function PlanApercu(p: { maladies: string[]; phase: string | null
           {p.total ? (
             <p className="mt-2 text-sm text-brun/70">Quantités adaptées à tes besoins du jour, environ {Math.round(p.total / 10) * 10} kcal.</p>
           ) : null}
-          <p className="mt-3 leading-relaxed">
+          {offerte.astuce && (
+<p className="mt-3 leading-relaxed">
             <span className="font-semibold">Pourquoi cette association : </span>
             {offerte.astuce}
           </p>
+)}
         </section>
       ) : (
         <p className="mt-8 rounded-2xl bg-sauge/10 px-5 py-4 leading-relaxed">

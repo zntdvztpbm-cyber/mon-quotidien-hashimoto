@@ -15,6 +15,7 @@ import { notes2a } from "./avis2-notes-a";
 import { notes2b } from "./avis2-notes-b";
 import { compotesBase, compotesAutres } from "./compotes";
 import { famillesBase, famillesAutres } from "./familles";
+import { avisHypertension } from "./hypertension";
 
 export { categories, normaliser };
 export type { Avis, Verdict };
@@ -31,7 +32,8 @@ export type SituationId =
   | "sopk"
   | "crohn"
   | "rectocolite"
-  | "cancer";
+  | "cancer"
+  | "hypertension";
 type AutreId = Exclude<SituationId, "coeliaque" | "sii">;
 export type Aliment = AlimentBase & Record<AutreId, Avis>;
 
@@ -87,6 +89,11 @@ export const situations: { id: SituationId; label: string; aide: string }[] = [
     label: "Cancer",
     aide: "Pendant les traitements, manger assez passe avant tout. Vert : bon choix. Orange : à limiter quand tu manges normalement. Rouge : à éviter autant que possible.",
   },
+  {
+    id: "hypertension",
+    label: "Hypertension",
+    aide: "Le sel est le principal repère. Vert : bon choix. Orange : contient pas mal de sel, petite quantité. Rouge : très salé, à éviter.",
+  },
 ];
 
 const nouveaux: AlimentBase[] = [
@@ -129,6 +136,7 @@ export const aliments: Aliment[] = [...base, ...nouveaux, ...compotesBase, ...fa
     crohn: avis(d[3], pool2, ""),
     rectocolite: avis(d[4], pool2, ""),
     cancer: avis(d[5], pool2, ""),
+    hypertension: avisHypertension(a.nom, a.categorie),
   };
   return { ...r, ...(compotesAutres[a.nom] ?? famillesAutres[a.nom] ?? {}) };
 });

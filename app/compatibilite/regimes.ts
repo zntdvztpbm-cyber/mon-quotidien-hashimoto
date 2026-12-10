@@ -11,6 +11,7 @@ export const REGIMES_AVIS: RegimeAvis[] = [
   { id: "vegetarien", label: "Végétarien" },
   { id: "vegan", label: "Vegan" },
   { id: "paleo", label: "Paléo" },
+  { id: "keto", label: "Cétogène" },
 ];
 
 type Table = Record<string, [Verdict, string]>;
@@ -128,6 +129,25 @@ function paleo(a: Aliment): [Verdict, string] | null {
   return null;
 }
 
+// Cétogène (keto) : très peu de glucides. Féculents, légumineuses, sucres et la plupart des fruits sont exclus.
+function keto(a: Aliment): [Verdict, string] | null {
+  const n = a.nom;
+  if (["Avocat", "Citron", "Tofu ferme", "Lait d'amande", "Édulcorants « sans sucre »", "Chocolat noir", "Herbes et épices pures"].includes(n)) return null;
+  if (["Fraise", "Framboise", "Myrtille"].includes(n)) return ["o", "Fruit rouge pauvre en sucres : en petite portion, il reste compatible."];
+  if (["Pomme de terre", "Patate douce", "Maïs doux", "Petits pois", "Betterave", "Potiron et butternut"].includes(n)) return ["r", "Riche en glucides : exclu du cétogène."];
+  if (["Carotte", "Oignon", "Échalote", "Poireau"].includes(n)) return ["o", "Contient un peu plus de glucides que les autres légumes : en petite quantité."];
+  if (["Lait de vache", "Yaourt nature", "Lait et yaourt sans lactose", "Lait de riz", "Lait d'avoine", "Lait de soja", "Fromage blanc et ricotta"].includes(n)) return ["o", "Contient des glucides (lactose ou céréales) : en petite quantité, ou choisis un fromage affiné."];
+  if (["Glace", "Ketchup", "Sauce tomate du commerce", "Vinaigre balsamique", "Houmous", "Cacahuètes enrobées ou aromatisées", "Noix de cajou nature"].includes(n)) return ["r", "Trop de glucides pour le cétogène."];
+  if (["Vin", "Bière", "Cidre", "Jus d'orange", "Jus de pomme", "Boissons gazeuses sucrées"].includes(n)) return ["r", "Contient des sucres ou de l'alcool : exclu du cétogène."];
+  if (a.categorie === "Céréales et féculents") return ["r", "Féculent : exclu du cétogène."];
+  if (a.categorie === "Légumineuses et soja") return ["r", "Légumineuse riche en glucides : exclue du cétogène."];
+  if (a.categorie === "Fruits") return ["r", "Fruit riche en sucres : exclu du cétogène."];
+  if (a.categorie === "Sucres et douceurs") return ["r", "Sucre ou produit sucré : exclu du cétogène."];
+  if (a.categorie === "Produits transformés") return ["o", "Souvent riche en glucides cachés : vérifie la ligne « glucides » de l'étiquette."];
+  if (["Nuggets et poisson pané", "Surimi", "Saucisse type knacki ou Strasbourg"].includes(n)) return ["o", "Contient de la panure, de l'amidon ou du sucre : vérifie l'étiquette."];
+  return null;
+}
+
 // Avis de chaque régime coché pour un aliment (seulement ceux qui ont quelque chose à dire).
 export function avisRegimes(a: Aliment, regimes: string[]): { label: string; v: Verdict; note: string }[] {
   const sortie: { label: string; v: Verdict; note: string }[] = [];
@@ -140,6 +160,7 @@ export function avisRegimes(a: Aliment, regimes: string[]): { label: string; v: 
     else if (r.id === "vegetarien") avis = VEGETARIEN[a.nom];
     else if (r.id === "vegan") avis = VEGAN[a.nom];
     else if (r.id === "paleo") avis = paleo(a);
+    else if (r.id === "keto") avis = keto(a);
     if (avis) sortie.push({ label: r.label, v: avis[0], note: avis[1] });
   }
   return sortie;
@@ -199,5 +220,19 @@ export function avisRegimesProduit(p: Produit, regimes: string[]): { label: stri
       sortie.push({ label: "Paléo", r: { verdict, lignes: lignes.length ? lignes : [{ v: "v", texte: "Pas de céréale, de légumineuse, de laitage ni de sucre ajouté dans la liste." }] } });
     }
   }
+  if (regimes.includes("keto")) {
+    // Cétogène : d'après les glucides pour 100 g quand on les connaît, sinon d'après la liste d'ingrédients.
+    const g = p.glucides ?? null;
+    if (lab.some((l) => /keto|cetogen/.test(l))) sortie.push({ label: "Cétogène", r: { verdict: "v", lignes: [{ v: "v", texte: "Étiqueté cétogène." }] } });
+    else if (g !== null) {
+      const t2 = String(Math.round(g * 10) / 10).replace(".", ",");
+      const verdict: Verdict = g <= 5 ? "v" : g <= 10 ? "o" : "r";
+      const texte = g <= 5 ? `${t2} g de glucides pour 100 g : compatible avec le cétogène.` : g <= 10 ? `${t2} g de glucides pour 100 g : en petite quantité seulement.` : `${t2} g de glucides pour 100 g : trop pour le cétogène.`;
+      sortie.push({ label: "Cétogène", r: { verdict, lignes: [{ v: verdict, texte }] } });
+    } else if (!connu) sortie.push({ label: "Cétogène", r: inconnu });
+    else if (/\b(sucre|sucres|sirop|glucose|dextrose|fructose|saccharose|maltodextrine|farine|ble|riz|mais|avoine|amidon|pomme de terre|semoule)\b/.test(t)) sortie.push({ label: "Cétogène", r: { verdict: "r", lignes: [{ v: "r", texte: "Contient du sucre, une céréale ou un amidon : trop de glucides pour le cétogène." }] } });
+    else sortie.push({ label: "Cétogène", r: { verdict: "o", lignes: [{ v: "o", texte: "Pas de sucre ni de céréale dans la liste, mais vérifie la ligne « glucides » de l'étiquette." }] } });
+  }
+
   return sortie;
 }

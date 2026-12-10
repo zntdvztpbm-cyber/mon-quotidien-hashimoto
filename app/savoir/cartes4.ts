@@ -117,7 +117,7 @@ export const cartes4: Carte[] = [
     ],
     "theme": "assiette",
     "titre": "L'alimentation méditerranéenne : la piste la mieux soutenue",
-    "texte": "Aucun régime ne soigne la polyarthrite, mais l'alimentation de type méditerranéen est celle que recommandent les sociétés de rhumatologie : légumes, fruits, légumineuses, céréales complètes, poissons gras, huile d'olive, noix, peu de viande rouge, de charcuteries et de produits sucrés. Les preuves sont limitées, mais elle semble aider la douleur et la raideur du matin, et elle protège aussi ton cœur.",
+    "texte": "Aucun régime ne soigne la polyarthrite. Les recommandations européennes conseillent une alimentation saine et équilibrée, et l'alimentation de type méditerranéen est la piste la mieux étudiée : légumes, fruits, légumineuses, céréales complètes, poissons gras, huile d'olive, noix, peu de viande rouge, de charcuteries et de produits sucrés. Les preuves sont limitées, mais elle semble aider la douleur et la raideur du matin, et elle protège aussi ton cœur.",
     "essaye": "Cette semaine, remplace une fois la viande rouge par du poisson ou des légumineuses."
   },
   {
@@ -627,7 +627,7 @@ export const cartes4: Carte[] = [
     ],
     "theme": "assiette",
     "titre": "Si tes reins sont touchés : ne change pas ton alimentation seule",
-    "texte": "En cas d'atteinte des reins, certains apports (protéines, sel, potassium) peuvent devoir être adaptés, mais cela doit se faire avec ton néphrologue et un diététicien. Les régimes très riches en protéines (cétogène, paléo) sont déconseillés dans ce cas. Ne réduis pas non plus tes protéines de toi-même : demande ce qui est adapté à ta situation."
+    "texte": "En cas d'atteinte des reins, certains apports (protéines, sel, potassium) peuvent devoir être adaptés, mais cela doit se faire avec ton néphrologue et un diététicien. Les régimes très riches en protéines (hyperprotéinés, certains régimes paléo) sont déconseillés dans ce cas. Ne réduis pas non plus tes protéines de toi-même : demande ce qui est adapté à ta situation."
   },
   {
     "id": "lu-a6",

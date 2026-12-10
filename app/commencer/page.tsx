@@ -204,10 +204,12 @@ export default function Commencer() {
                 <li key={i}>{i}</li>
               ))}
             </ul>
-            <p className="mt-3 leading-relaxed">
+            {offerte.astuce && (
+<p className="mt-3 leading-relaxed">
               <span className="font-semibold">Pourquoi cette association : </span>
               {offerte.astuce}
             </p>
+)}
           </section>
         ) : (
           <p className="mt-8 rounded-2xl bg-sauge/10 px-5 py-4 leading-relaxed">

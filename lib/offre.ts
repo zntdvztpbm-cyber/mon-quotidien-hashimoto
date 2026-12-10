@@ -14,7 +14,7 @@ export const inclus = [
 export const questions = [
   {
     q: "Est-ce que ça marche pour mon cas ?",
-    r: "Alliée t’accompagne pour Hashimoto, Basedow, la maladie cœliaque, l’intestin irritable, Crohn, la rectocolite, le SOPK, le diabète de type 1 et 2, le lupus, la polyarthrite rhumatoïde et le cancer. Les recettes sont classées par régime (sans lactose, sans gluten, sans FODMAP, végétarien, vegan, anti-inflammatoire), et tu peux en combiner plusieurs : tu ne vois que celles qui te concernent. Alliée accompagne ton quotidien, elle ne soigne pas et ne remplace pas le suivi de ton médecin.",
+    r: "Alliée t’accompagne pour Hashimoto, Basedow, la maladie cœliaque, l’intestin irritable, Crohn, la rectocolite, le SOPK, le diabète de type 1 et 2, le lupus, la polyarthrite rhumatoïde, l’hypertension et le cancer. Les recettes s’adaptent à ton régime (sans lactose, sans gluten, sans FODMAP, végétarien, vegan, paléo, cétogène, anti-inflammatoire) et à ta situation, et tu peux combiner plusieurs régimes. Alliée accompagne ton quotidien, elle ne soigne pas et ne remplace pas le suivi de ton médecin.",
   },
   {
     q: "Combien de temps ça me prend ?",

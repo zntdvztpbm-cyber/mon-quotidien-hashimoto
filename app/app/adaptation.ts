@@ -1,0 +1,140 @@
+// Adaptation silencieuse des recettes : chaque recette est écrite une seule fois, dans sa version de base,
+// puis réécrite pour le régime et la maladie de la personne. Rien n'indique qu'elle a été modifiée.
+//
+// Contraintes :
+// - les régimes choisis (sauf « aucun » et anti-inflammatoire, qui n'exclut rien) ;
+// - la maladie cœliaque impose toujours le sans gluten, l'hypertension toujours moins de sel ;
+// - sans régime, l'intestin irritable donne des recettes pauvres en FODMAP.
+import type { Recette } from "./recettes";
+
+export type Contrainte =
+  | "vegan"
+  | "vegetarien"
+  | "keto"
+  | "paleo"
+  | "sans-fodmap"
+  | "sans-lactose"
+  | "sans-gluten"
+  | "moins-de-sel";
+
+const ORDRE: Contrainte[] = ["vegan", "keto", "paleo", "vegetarien", "sans-fodmap", "sans-lactose", "sans-gluten", "moins-de-sel"];
+
+export function contraintesPour(regimes: string[], maladies: string[]): Set<Contrainte> {
+  const r = regimes.filter((x) => x && x !== "aucun" && x !== "anti-inflammatoire");
+  const c = new Set<Contrainte>(r.filter((x): x is Contrainte => (ORDRE as string[]).includes(x)));
+  if (maladies.includes("coeliaque")) c.add("sans-gluten");
+  if (maladies.includes("hypertension")) c.add("moins-de-sel");
+  if (r.length === 0 && maladies.includes("sii")) c.add("sans-fodmap");
+  if (c.has("vegan")) c.add("vegetarien");
+  return c;
+}
+
+// Remplacement : un nouveau nom (la quantité est gardée), une ligne entière (« = »), null pour retirer,
+// ou « impossible » quand la recette ne peut pas être adaptée.
+type Remplacement = string | null | "impossible";
+type Regle = {
+  re: RegExp;
+  par: Partial<Record<Contrainte, Remplacement>>;
+  // mot du titre à remplacer, pour chaque contrainte qui change l'ingrédient
+  titre?: [RegExp, Partial<Record<Contrainte, string>>];
+  // mots qui désignent l'ingrédient dans l'astuce (les phrases qui en parlent sont retirées s'il change)
+  mots?: RegExp;
+};
+
+const VIANDE: Remplacement = "Tofu ferme";
+const R: Regle[] = [
+  // Viandes et poissons
+  { re: /^Saumon/, par: { vegan: VIANDE, vegetarien: VIANDE }, titre: [/saumon/i, { vegan: "tofu", vegetarien: "tofu" }], mots: /saumon/i },
+  { re: /^(Poulet|Dinde|Bœuf|Boeuf|Porc|Veau|Agneau|Canard|Steak)/, par: { vegan: VIANDE, vegetarien: VIANDE }, titre: [/poulet|dinde|bœuf|boeuf|porc|veau|agneau|canard/i, { vegan: "tofu", vegetarien: "tofu" }], mots: /viande|poulet|dinde|bœuf|porc/i },
+  { re: /^(Poisson|Cabillaud|Colin|Merlu|Thon|Sardines?|Maquereau|Crevettes?)/, par: { vegan: VIANDE, vegetarien: VIANDE }, titre: [/poisson|cabillaud|colin|merlu|thon|sardines?|maquereau|crevettes?/i, { vegan: "tofu", vegetarien: "tofu" }], mots: /poisson|thon|sardine|maquereau|crevette/i },
+  { re: /^(Jambon|Lardons|Bacon)/, par: { vegan: "=Tofu fumé 60 g", vegetarien: "=Tofu fumé 60 g", "moins-de-sel": "=Blanc de poulet rôti 60 g" }, mots: /jambon|lardon|bacon/i },
+  // Œufs et miel
+  { re: /^Œufs?/, par: { vegan: "Tofu soyeux" }, titre: [/omelette/i, { vegan: "brouillade de tofu" }], mots: /œuf/i },
+  { re: /^Miel/, par: { vegan: "Sirop d'érable", "sans-fodmap": "Sirop d'érable", keto: null }, mots: /miel/i },
+  // Laitages
+  { re: /^Yaourt nature/, par: { vegan: "Yaourt de soja nature enrichi en calcium", paleo: "Yaourt de coco nature", "sans-lactose": "Yaourt sans lactose", "sans-fodmap": "Yaourt sans lactose" }, titre: [/yaourt/i, { vegan: "yaourt de soja", paleo: "yaourt de coco" }], mots: /yaourt/i },
+  { re: /^Fromage blanc/, par: { vegan: "Yaourt de soja nature", paleo: "Yaourt de coco nature", "sans-lactose": "Yaourt sans lactose", "sans-fodmap": "Yaourt sans lactose", keto: "Fromage frais à la crème" }, mots: /fromage blanc/i },
+  { re: /^Fromage de chèvre/, par: { vegan: "Fromage végétal", paleo: null, "sans-lactose": "Comté râpé", "sans-fodmap": "Comté râpé" }, titre: [/ et chèvre| au chèvre|chèvre/i, { vegan: " et fromage végétal", paleo: "", "sans-lactose": " et comté", "sans-fodmap": " et comté" }], mots: /fromage|chèvre/i },
+  { re: /^(Parmesan|Comté|Emmental|Gruyère)/, par: { vegan: "Levure maltée", paleo: null, "moins-de-sel": "=Parmesan 5 g" }, mots: /parmesan|comté|emmental|gruyère|fromage/i },
+  { re: /^Lait(?! de coco| végétal)/, par: { vegan: "Boisson végétale enrichie en calcium", paleo: "Lait d'amande", keto: "Lait d'amande", "sans-lactose": "Lait sans lactose", "sans-fodmap": "Lait sans lactose" }, mots: /\blait\b/i },
+  { re: /^Beurre/, par: { vegan: "Huile d'olive", "sans-lactose": "Huile d'olive" }, mots: /beurre/i },
+  { re: /^Crème( fraîche)?/, par: { vegan: "Crème de coco", paleo: "Crème de coco", "sans-lactose": "Crème de coco" }, mots: /crème/i },
+  // Céréales et féculents
+  { re: /^Quinoa/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur" }, titre: [/quinoa/i, { keto: "riz de chou-fleur", paleo: "riz de chou-fleur" }], mots: /quinoa/i },
+  { re: /^Riz(?! de chou-fleur)/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur" }, titre: [/riz/i, { keto: "riz de chou-fleur", paleo: "riz de chou-fleur" }], mots: /\briz\b/i },
+  { re: /^Pâtes/, par: { keto: "Courgettes en spaghettis", paleo: "Courgettes en spaghettis", "sans-gluten": "Pâtes de riz", "sans-fodmap": "Pâtes de riz" }, mots: /pâtes/i },
+  { re: /^(Patate douce|Pomme de terre|Pommes de terre)/, par: { keto: "Chou-fleur", "sans-fodmap": "Pomme de terre" }, titre: [/patate douce|pommes? de terre/i, { keto: "chou-fleur", "sans-fodmap": "pomme de terre" }], mots: /patate douce|pomme de terre/i },
+  { re: /^(Flocons|Porridge)/, par: { keto: "impossible", paleo: "impossible" }, mots: /flocons/i },
+  { re: /^Flocons d'avoine(?! certifiés)/, par: { "sans-gluten": "Flocons d'avoine certifiés sans gluten" } },
+  { re: /^Flocons de sarrasin(?! certifiés)/, par: { "sans-gluten": "Flocons de sarrasin certifiés sans gluten" } },
+  { re: /^(Farine de blé|Farine)(?! de (riz|sarrasin|maïs|pois|coco|châtaigne))/, par: { keto: "Poudre d'amande", paleo: "Poudre d'amande", "sans-gluten": "Farine de riz", "sans-fodmap": "Farine de riz" }, mots: /farine/i },
+  { re: /^Pain/, par: { keto: "impossible", paleo: "impossible", "sans-gluten": "Pain sans gluten", "sans-fodmap": "Pain au levain d'épeautre" }, mots: /\bpain\b/i },
+  { re: /^(Semoule|Boulgour|Couscous)/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur", "sans-gluten": "Quinoa", "sans-fodmap": "Quinoa" }, mots: /semoule|boulgour|couscous/i },
+  { re: /^Sauce soja/, par: { "sans-gluten": "Tamari sans gluten", "moins-de-sel": "Sauce soja réduite en sel", paleo: "Aminos de coco" }, mots: /soja/i },
+  { re: /^Chapelure/, par: { "sans-gluten": "Chapelure sans gluten", keto: "Poudre d'amande", paleo: "Poudre d'amande" } },
+  // Légumineuses
+  { re: /^Lentilles/, par: { keto: "=Chou-fleur 200 g", paleo: "=Chou-fleur 200 g", "sans-fodmap": "=Tofu ferme 120 g" }, titre: [/lentilles( corail)?/i, { keto: "chou-fleur", paleo: "chou-fleur", "sans-fodmap": "tofu" }], mots: /lentilles/i },
+  { re: /^Pois chiches/, par: { keto: "=Chou-fleur 200 g", paleo: "=Chou-fleur 200 g", "sans-fodmap": "=Pois chiches en conserve rincés 40 g" }, titre: [/pois chiches/i, { keto: "chou-fleur", paleo: "chou-fleur" }], mots: /pois chiches/i },
+  { re: /^Haricots rouges/, par: { keto: "=Chou-fleur 200 g", paleo: "=Chou-fleur 200 g" }, mots: /haricots/i },
+  // Légumes et fruits
+  { re: /^Oignon/, par: { "sans-fodmap": "Vert de poireau" }, mots: /oignon/i },
+  { re: /^Ail/, par: { "sans-fodmap": "Huile infusée à l'ail" }, mots: /\bail\b/i },
+  { re: /^Champignons?/, par: { "sans-fodmap": "Courgette" }, mots: /champignon/i },
+  { re: /^(Pomme|Poire)(?! de terre)/, par: { "sans-fodmap": "Kiwi", keto: "Framboises" }, mots: /pomme|poire/i },
+  { re: /^Banane/, par: { keto: "impossible" }, mots: /banane/i },
+  { re: /^(Kiwi|Orange|Clémentine|Mangue|Ananas)/, par: { keto: "Framboises" }, mots: /kiwi|orange|clémentine|mangue|ananas/i },
+  // Sucres
+  { re: /^(Sucre|Sirop d'érable|Sirop d'agave|Dattes)/, par: { keto: null }, mots: /sucre|sirop|dattes/i },
+  // Sel
+  { re: /^Sel (\d+(?:,\d+)?) g/, par: { "moins-de-sel": "=Sel 0,5 g" } },
+  { re: /^Bouillon/, par: { "moins-de-sel": "Bouillon maison sans sel ajouté" }, mots: /bouillon/i },
+];
+
+function remplacer(ligne: string, regle: Regle, par: Remplacement & string): string {
+  if (par.startsWith("=")) return par.slice(1);
+  const m = ligne.match(regle.re);
+  return m ? par + ligne.slice(m[0].length) : par;
+}
+
+// Une recette réécrite pour ces contraintes, ou null si elle ne peut pas l'être.
+export function adapterRecette(recette: Recette, c: Set<Contrainte>): Recette | null {
+  if (c.size === 0) return recette;
+  let titre = recette.titre;
+  const motsRetires: RegExp[] = [];
+  const ingredients: string[] = [];
+  for (const depart of recette.ingredients) {
+    let ligne: string | null = depart;
+    // Plusieurs passes : un remplacement peut lui-même devoir être adapté (yaourt → yaourt sans lactose → …).
+    for (let passe = 0; passe < 3 && ligne; passe++) {
+      const regle = R.find((r) => r.re.test(ligne as string) && ORDRE.some((k) => c.has(k) && k in r.par));
+      if (!regle) break;
+      const k = ORDRE.find((x) => c.has(x) && x in regle.par) as Contrainte;
+      const par = regle.par[k] as Remplacement;
+      if (par === "impossible") return null;
+      if (regle.titre && regle.titre[1][k] !== undefined) titre = titre.replace(regle.titre[0], regle.titre[1][k] as string);
+      if (regle.mots) motsRetires.push(regle.mots);
+      if (par === null) {
+        ligne = null;
+        break;
+      }
+      const nouvelle = remplacer(ligne, regle, par);
+      if (nouvelle === ligne) break;
+      ligne = nouvelle;
+    }
+    if (ligne) ingredients.push(ligne);
+  }
+  titre = titre.replace(/\s{2,}/g, " ").replace(/\s,/g, ",").trim();
+  titre = titre.charAt(0).toUpperCase() + titre.slice(1);
+  // Astuce : on retire les phrases qui parlent d'un ingrédient remplacé, pour ne rien affirmer de faux.
+  // Une phrase qui renvoie à la précédente (« cet effet », « Ensemble »…) part avec elle.
+  const phrases = recette.astuce.split(/(?<=[.!?])\s+/);
+  const gardees: string[] = [];
+  let precedenteRetiree = false;
+  for (const p of phrases) {
+    const retirer: boolean = motsRetires.some((m) => m.test(p)) || (precedenteRetiree && /\bcet effet\b|^(Ensemble|Ils|Elles|Cela|Ça)\b/.test(p));
+    if (!retirer) gardees.push(p);
+    precedenteRetiree = retirer;
+  }
+  const astuce = gardees.join(" ");
+  return { ...recette, titre, ingredients, astuce };
+}

@@ -1,5 +1,7 @@
+import { adapterRecette, contraintesPour } from "./adaptation";
+
 // Recettes (une par bloc) et choix de la recette offerte selon le régime et la maladie.
-export type Regime = "sans-lactose" | "sans-gluten" | "sans-fodmap" | "vegetarien" | "vegan" | "paleo" | "anti-inflammatoire" | "aucun";
+export type Regime = "sans-lactose" | "sans-gluten" | "sans-fodmap" | "vegetarien" | "vegan" | "paleo" | "keto" | "anti-inflammatoire" | "aucun";
 
 // rubrique / sous : où la recette est rangée (voir app/recettes/rubriques.ts).
 // phases : phases du cycle où la recette est mise en avant (menstruelle : fer + vitamine C ; lutéale : calcium, zinc, vitamine B6).
@@ -56,15 +58,11 @@ export const recettes: Recette[] = [
   },
 ];
 
-// Recettes compatibles avec TOUS les régimes cochés et la maladie choisie
-// (cœliaque : sans gluten seulement ; intestin irritable : sans oignon, ail ni lentilles).
+// Recettes adaptées au régime et à la maladie de la personne (voir adaptation.ts) :
+// chaque recette est réécrite pour elle, et seules celles qui ne peuvent pas l'être sont retirées.
 export function recettesPour(regimes?: string | string[], maladie?: string | string[]): Recette[] {
   const maladies = Array.isArray(maladie) ? maladie : maladie ? [maladie] : [];
-  const liste = (Array.isArray(regimes) ? regimes : regimes ? regimes.split(",") : []).filter((r) => r && r !== "aucun");
-  return recettes.filter((r) => {
-    if (liste.some((x) => !r.tags.includes(x as Regime))) return false;
-    if (maladies.includes("coeliaque") && !r.tags.includes("sans-gluten")) return false;
-    if ((maladies.includes("sii") || liste.includes("sans-fodmap")) && r.ingredients.some((i) => /oignon|ail |ail$|lentilles/i.test(i))) return false;
-    return true;
-  });
+  const liste = Array.isArray(regimes) ? regimes : regimes ? regimes.split(",") : [];
+  const c = contraintesPour(liste, maladies);
+  return recettes.map((r) => adapterRecette(r, c)).filter((r): r is Recette => r !== null);
 }

@@ -86,7 +86,14 @@ function avisDe(codes: string, fn: string) {
     u === 1 && ["o", "Produit très transformé : à limiter quand tu manges normalement. Pendant les traitements, manger assez et se faire plaisir comptent d'abord."],
     s >= 2 && u === 0 && ["o", "Produit sucré : occasionnellement quand tu manges normalement."],
   ), "Rien de particulier à signaler. Pendant les traitements, manger assez passe avant tout.");
-  return { coeliaque, sii, autres: { hashimoto: thy(false), basedow: thy(true), lupus, polyarthrite: poly, diabete1: d1, diabete2: d2, sopk, crohn: mici, rectocolite: mici, cancer } as Record<Autre, Avis> };
+  const hypertension = combine(L(
+    c === 2 && ["r", "Charcuterie très salée : à éviter ou à garder pour de rares occasions."],
+    c === 1 && ["o", "Charcuterie : contient pas mal de sel, petite quantité."],
+    sel === 1 && c === 0 && ["o", "Riche en sel : en petite quantité, et pas tous les jours."],
+    al === 1 && ["o", "L'alcool fait monter la tension : le moins possible."],
+    s === 3 && ["o", "Boisson sucrée : à limiter, l'eau reste la meilleure boisson."],
+  ), "Rien de particulier à signaler pour ta tension. Regarde quand même la ligne « sel » de l'étiquette.");
+  return { coeliaque, sii, autres: { hashimoto: thy(false), basedow: thy(true), lupus, polyarthrite: poly, diabete1: d1, diabete2: d2, sopk, crohn: mici, rectocolite: mici, cancer, hypertension } as Record<Autre, Avis> };
 }
 
 export const famillesBase: Aliment[] = TOUT.map(([nom, cat, mots, , codes, fn]) => {

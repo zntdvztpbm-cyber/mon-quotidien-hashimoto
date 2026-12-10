@@ -431,7 +431,7 @@ export const cartes1: Carte[] = [
     ],
     "theme": "gluten-lait",
     "titre": "Tous les laitages ne contiennent pas autant de lactose",
-    "texte": "Les fromages à pâte dure affinés (parmesan, comté, emmental) en contiennent très peu. Les yaourts sont souvent mieux tolérés que le lait, car leurs ferments digèrent une partie du lactose. Le lait, les fromages frais et les crèmes en contiennent davantage. La mozzarella (de vache ou de bufflonne) fait exception : elle en contient très peu, alors que le lait de bufflonne en contient autant que le lait de vache. La mozzarella (y compris la mozzarella di bufala) en contient très peu, moins de 1 g pour 100 g, mais pas zéro. Attention : le lait de bufflonne lui-même contient du lactose, à peu près comme le lait de vache. Tu peux aussi trouver des produits sans lactose, ou des alternatives végétales."
+    "texte": "Les fromages à pâte dure affinés (parmesan, comté, emmental) en contiennent très peu. Les yaourts sont souvent mieux tolérés que le lait, car leurs ferments digèrent une partie du lactose. Le lait, les fromages frais et les crèmes en contiennent davantage. La mozzarella, de vache ou de bufflonne, en contient aussi très peu (moins de 1 g pour 100 g, mais pas zéro), alors que le lait de bufflonne lui-même en contient à peu près autant que le lait de vache. Tu peux aussi trouver des produits sans lactose, ou des alternatives végétales."
   },
   {
     "id": "g6",

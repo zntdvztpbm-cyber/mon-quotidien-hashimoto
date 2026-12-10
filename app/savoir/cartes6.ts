@@ -91,7 +91,7 @@ export const cartes6: Carte[] = [
     ],
     "theme": "assiette",
     "titre": "Quand ça coince, change la texture avant de supprimer l'aliment",
-    "texte": "Beaucoup d'aliments passent mieux cuits, pelés, mixés ou en purée qu'à l'état cru. Cela évite de t'enlever des légumes ou des fruits pour toujours. Une alimentation de type méditerranéen est considérée comme bénéfique dans les MICI, avec des ajustements de texture si tu as un rétrécissement de l'intestin. En poussée, tu peux temporairement choisir les formes les plus douces, puis réintroduire progressivement.",
+    "texte": "Beaucoup d'aliments passent mieux cuits, pelés, mixés ou en purée qu'à l'état cru. Cela évite de t'enlever des légumes ou des fruits pour toujours. Une alimentation de type méditerranéen peut aider à rester en rémission dans la rectocolite, avec des ajustements de texture si tu as un rétrécissement de l'intestin. En poussée, tu peux temporairement choisir les formes les plus douces, puis réintroduire progressivement.",
     "essaye": "Essaie un légume habituellement mal supporté en soupe ou en purée."
   },
   {

@@ -27,7 +27,7 @@ const sucre = "Du sucre est ajouté : à garder pour l'occasion. Préfère la ve
 
 function f(a: [string, string][]): Record<Autre, Avis> {
   const [hashimoto, basedow, lupus, polyarthrite, diabete1, diabete2, sopk, crohn, rectocolite, cancer] = t(a);
-  return { hashimoto, basedow, lupus, polyarthrite, diabete1, diabete2, sopk, crohn, rectocolite, cancer };
+  return { hashimoto, basedow, lupus, polyarthrite, diabete1, diabete2, sopk, crohn, rectocolite, cancer, hypertension: ["v", "Rien de particulier à signaler pour ta tension."] as Avis };
 }
 
 export const compotesAutres: Record<string, Record<Autre, Avis>> = {

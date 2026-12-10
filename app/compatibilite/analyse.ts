@@ -93,6 +93,21 @@ export function analyser(p: Produit, situation: string): Resultat {
       if (connu && L.length === 0) v("Rien de particulier à signaler dans la liste pour ta situation.");
       break;
     }
+    case "hypertension": {
+      // Sel pour 100 g : plus de 1,5 g = beaucoup, 0,3 g ou moins = peu (repères européens d'étiquetage).
+      const sel = p.sel ?? null;
+      if (sel !== null) {
+        const g = String(Math.round(sel * 100) / 100).replace(".", ",");
+        if (sel > 1.5) r("Très salé (" + g + " g de sel pour 100 g) : à éviter ou à garder pour de rares occasions.");
+        else if (sel > 0.3) o(g + " g de sel pour 100 g : en petite quantité, et pas tous les jours.");
+        else v("Peu salé (" + g + " g de sel pour 100 g).");
+      } else if (charcut) o("Charcuterie : souvent très salée, petite quantité.");
+      else if (/ (sel|sodium|bouillon|sauce soja) /.test(t)) o("Contient du sel : regarde la ligne « sel » de l'étiquette.");
+      if (/ reglisse /.test(t)) r("Contient de la réglisse : elle fait monter la tension.");
+      if (alcool) o("Contient de l'alcool : il fait monter la tension, le moins possible.");
+      if (connu && L.length === 0) v("Rien de particulier à signaler dans la liste. Regarde quand même la ligne « sel » de l'étiquette.");
+      break;
+    }
     default:
       regles2(situation, { t, tAdd, sucres, transforme, alcool, charcut, connu, L, o, r, v });
   }

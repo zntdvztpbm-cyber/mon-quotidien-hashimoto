@@ -16,6 +16,7 @@ export const maladiesChoix: { id: string; label: string; phrase: string }[] = [
   { id: "lupus", label: "Lupus", phrase: "tu vis avec un lupus" },
   { id: "polyarthrite", label: "Polyarthrite rhumatoïde", phrase: "tu vis avec une polyarthrite rhumatoïde" },
   { id: "cancer", label: "Cancer", phrase: "tu es touchée par un cancer" },
+  { id: "hypertension", label: "Hypertension", phrase: "tu as de l'hypertension" },
 ];
 
 export const regimes: { id: Regime; label: string; phrase: string }[] = [
@@ -25,6 +26,7 @@ export const regimes: { id: Regime; label: string; phrase: string }[] = [
   { id: "vegetarien", label: "Végétarien", phrase: "végétarien" },
   { id: "vegan", label: "Vegan", phrase: "vegan" },
   { id: "paleo", label: "Paléo", phrase: "paléo" },
+  { id: "keto", label: "Cétogène (keto)", phrase: "cétogène" },
   { id: "anti-inflammatoire", label: "Anti-inflammatoire", phrase: "anti-inflammatoire" },
   { id: "aucun", label: "Aucun en particulier", phrase: "sans régime particulier" },
 ];

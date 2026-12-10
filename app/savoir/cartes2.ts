@@ -410,7 +410,7 @@ export const cartes2: Carte[] = [
     ],
     "theme": "comprendre",
     "titre": "Le seul traitement : un régime sans gluten, à vie",
-    "texte": "Il n'existe pas de médicament : le traitement, c'est le régime sans gluten, strict et pour toute la vie. Les symptômes s'améliorent en quelques jours ou semaines, et la paroi de l'intestin se répare en général en un an environ. Un régime bien suivi réduit les risques de complications à long terme (carences, ostéoporose, lymphome de l'intestin)."
+    "texte": "Il n'existe pas de médicament : le traitement, c'est le régime sans gluten, strict et pour toute la vie. Les symptômes s'améliorent en quelques jours ou semaines, et la paroi de l'intestin se répare souvent en un à deux ans chez l'adulte, parfois plus. Un régime bien suivi réduit les risques de complications à long terme (carences, ostéoporose, lymphome de l'intestin)."
   },
   {
     "id": "k-c8",
@@ -611,7 +611,7 @@ export const cartes2: Carte[] = [
     ],
     "theme": "intestin",
     "titre": "Ton intestin se répare",
-    "texte": "Quand le gluten est supprimé, la paroi de l'intestin retrouve peu à peu son fonctionnement normal : en général en un an environ. Sois patiente avec toi-même : l'énergie, la digestion et les analyses s'améliorent progressivement."
+    "texte": "Quand le gluten est supprimé, la paroi de l'intestin retrouve peu à peu son fonctionnement normal : souvent en un à deux ans chez l'adulte, parfois plus. Sois patiente avec toi-même : l'énergie, la digestion et les analyses s'améliorent progressivement."
   },
   {
     "id": "k-i2",
