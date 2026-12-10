@@ -30,7 +30,8 @@ export type Recette = {
   // sauf si une contrainte de exclutSi s'applique (ex. sans gluten) ou si elle contient des œufs crus
   // et que la personne est fragile ; sinon c'est l'autre version qui s'affiche.
   // avecRegime : la classique reste proposée (et adaptée) même quand un régime est renseigné.
-  version?: { groupe: string; classique: boolean; exclutSi?: string[]; avecRegime?: boolean };
+  // pour : version réservée à ces contraintes (ex. keto, paléo), prioritaire sur l'autre version.
+  version?: { groupe: string; classique: boolean; exclutSi?: string[]; avecRegime?: boolean; pour?: string[] };
   oeufsCrus?: boolean;
   // Appareils nécessaires (voir EQUIPEMENTS dans donnees.ts). « mixeur|blender » : l'un ou l'autre suffit.
   equipements?: string[];
@@ -597,7 +598,7 @@ export const recettes: Recette[] = [
     sous: "pains",
     tags: ["vegetarien"],
     portions: { nombre: 6, unite: "bagels", part: 0.25 },
-    version: { groupe: "bagels", classique: true, exclutSi: ["sans-gluten", "sans-fodmap"], avecRegime: true },
+    version: { groupe: "bagels", classique: true, exclutSi: ["sans-gluten", "sans-fodmap", "keto", "paleo"], avecRegime: true },
     ingredients: [
       "Farine de blé T55 250 g",
       "Levure chimique 10 g",
@@ -614,6 +615,35 @@ export const recettes: Recette[] = [
       "Fais cuire 22 à 25 minutes, jusqu'à ce qu'ils soient bien dorés. Ils se gardent 2 jours dans un sac, ou 2 mois au congélateur.",
     ],
     astuce: "Grâce à la levure chimique, la pâte gonfle sans temps de levée : les bagels sont prêts en 40 minutes.",
+  },
+  {
+    titre: "Bagels aux graines",
+    equipements: ["four"],
+    rubrique: "fait-maison",
+    sous: "pains",
+    tags: ["vegetarien", "sans-gluten", "keto", "paleo"],
+    portions: { nombre: 6, unite: "bagels", part: 0.25 },
+    version: { groupe: "bagels", classique: false, pour: ["keto", "paleo"] },
+    ingredients: [
+      "Poudre d'amande 150 g",
+      "Psyllium 15 g",
+      "Levure chimique 8 g",
+      "Sel 2 g",
+      "Œufs (gâteau) 110 g",
+      "Vinaigre de cidre 10 ml",
+      "Eau chaude 150 ml",
+      "Œuf pour dorer 1",
+      "Mélange de graines (sésame, lin, tournesol) 20 g",
+    ],
+    etapes: [
+      "Préchauffe le four à 180 °C et recouvre une plaque de papier cuisson.",
+      "Dans un saladier, mélange la poudre d'amande, le psyllium, la levure et le sel.",
+      "Ajoute les œufs battus et le vinaigre, puis verse l'eau chaude en mélangeant. Laisse reposer 2 minutes : la pâte épaissit et devient malléable.",
+      "Mouille-toi les mains, partage la pâte en 6 boules, aplatis-les légèrement et perce le centre pour former des anneaux.",
+      "Badigeonne les bagels d'œuf battu et trempe le dessus dans les graines.",
+      "Fais cuire 35 à 40 minutes, jusqu'à ce qu'ils sonnent creux quand tu tapes dessous. Ils se gardent 2 jours au réfrigérateur, ou 2 mois au congélateur.",
+    ],
+    astuce: "Au contact de l'eau chaude, le psyllium donne à la pâte une vraie texture de pain : c'est lui qui permet à la poudre d'amande de se tenir.",
   },
   {
     titre: "Bagels aux graines",
@@ -777,9 +807,13 @@ export function recettesPour(
     .filter((r) => (r.equipements ?? []).every((e) => e.split("|").some((x) => !manque.includes(x))))
     .filter((r) => {
       if (!r.version) return !(r.oeufsCrus && fragile);
-      const classique = recettes.find((x) => x.version?.groupe === r.version!.groupe && x.version.classique);
-      const montrerClassique = !!classique && classiqueOk(classique);
-      return r.version.classique === montrerClassique;
+      const groupe = recettes.filter((x) => x.version?.groupe === r.version!.groupe);
+      const classique = groupe.find((x) => x.version!.classique);
+      if (classique && classiqueOk(classique)) return r === classique;
+      // Sinon : la version réservée à une contrainte de la personne, ou à défaut l'autre version.
+      const ciblee = groupe.find((x) => !x.version!.classique && (x.version!.pour ?? []).some((k) => c.has(k as never)));
+      const choisie = ciblee ?? groupe.find((x) => !x.version!.classique && !x.version!.pour);
+      return r === choisie;
     })
     .map((r) => (options.prendCollation !== false || r.rubrique !== "collations" ? r : { ...r, rubrique: "petits-dejeuners", sous: r.sous === "salees" ? "sales" : "sucres" }))
     .map((r) => {
