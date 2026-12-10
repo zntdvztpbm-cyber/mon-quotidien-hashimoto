@@ -22,6 +22,9 @@ export type Recette = {
   // base : préparation qui sert à d'autres recettes (pâte à tarte…). Quantités fixes, calories pour 100 g et par part.
   base?: { parts: number; pour: string };
   sauf?: string[];
+  // sansRegime : "seulement" = visible uniquement sans régime renseigné ;
+  // "jamais" = sa version pour tous les autres (ex. pâte feuilletée classique / sans gluten).
+  sansRegime?: "seulement" | "jamais";
 };
 
 export const recettes: Recette[] = [
@@ -108,6 +111,7 @@ export const recettes: Recette[] = [
     sous: "pates",
     tags: ["sans-gluten"],
     base: { parts: 6, pour: "une tarte" },
+    sansRegime: "jamais",
     sauf: ["keto", "paleo"],
     ingredients: [
       "Farine de riz 120 g",
@@ -127,6 +131,30 @@ export const recettes: Recette[] = [
     ],
     astuce: "Sans gluten, la pâte n'a pas de réseau élastique et se fissure facilement. Le psyllium, une fibre végétale, retient l'eau et lui redonne de la souplesse.",
   },
+  {
+    titre: "Pâte feuilletée maison",
+    rubrique: "fait-maison",
+    sous: "pates",
+    tags: [],
+    base: { parts: 6, pour: "une tarte" },
+    sansRegime: "seulement",
+    ingredients: [
+      "Farine de blé T45 250 g",
+      "Sel 5 g",
+      "Eau froide 125 ml",
+      "Beurre doux bien froid 200 g",
+    ],
+    etapes: [
+      "La détrempe : dans un saladier, mélange la farine et le sel. Ajoute l'eau froide petit à petit et rassemble la pâte du bout des doigts, sans trop la pétrir. Forme une boule, filme-la et laisse-la 30 minutes au réfrigérateur.",
+      "Le beurre : place-le entre deux feuilles de papier cuisson et aplatis-le au rouleau en un carré d'environ 15 cm de côté. Remets-le au frais : il doit rester froid, mais assez souple pour se travailler sans casser.",
+      "Étale la détrempe en croix sur un plan fariné, pose le carré de beurre au centre et rabats les quatre côtés de la pâte pour l'enfermer complètement.",
+      "Premier et deuxième tours : étale la pâte en long rectangle, plie-la en trois comme une lettre, tourne-la d'un quart de tour et recommence. Filme-la et laisse-la 30 minutes au réfrigérateur.",
+      "Troisième et quatrième tours : refais deux fois la même chose, puis remets la pâte 30 minutes au frais.",
+      "Cinquième tour : étale, plie en trois une dernière fois et laisse reposer 30 minutes au frais avant d'utiliser la pâte.",
+      "Pour réussir : garde la pâte et le beurre bien froids, farine légèrement le plan de travail et, si le beurre commence à ramollir, remets la pâte au frais avant de continuer.",
+    ],
+    astuce: "Ce sont les couches de beurre emprisonnées entre les couches de pâte qui font gonfler le feuilletage à la cuisson : plus tout reste froid, plus les feuillets se séparent bien.",
+  },
 ];
 
 // Recettes adaptées au régime et à la maladie de la personne (voir adaptation.ts) :
@@ -135,5 +163,9 @@ export function recettesPour(regimes?: string | string[], maladie?: string | str
   const maladies = Array.isArray(maladie) ? maladie : maladie ? [maladie] : [];
   const liste = Array.isArray(regimes) ? regimes : regimes ? regimes.split(",") : [];
   const c = contraintesPour(liste, maladies);
-  return recettes.map((r) => adapterRecette(r, c)).filter((r): r is Recette => r !== null);
+  // Sans régime renseigné (et sans besoin de sans gluten ou pauvre en FODMAP), on garde la version classique.
+  const sansRegime = !liste.some((x) => x && x !== "aucun") && !c.has("sans-gluten") && !c.has("sans-fodmap");
+  return recettes
+    .filter((r) => !r.sansRegime || (r.sansRegime === "seulement") === sansRegime)
+    .map((r) => adapterRecette(r, c)).filter((r): r is Recette => r !== null);
 }
