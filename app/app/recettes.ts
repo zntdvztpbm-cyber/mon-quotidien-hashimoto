@@ -30,7 +30,8 @@ export type Recette = {
   oeufsCrus?: boolean;
   // Appareils nécessaires (voir EQUIPEMENTS dans donnees.ts). « mixeur|blender » : l'un ou l'autre suffit.
   equipements?: string[];
-  // sansAppareil : étapes réécrites quand la personne n'a pas cet appareil (ex. courge à la poêle sans four).
+  // sansAppareil : étapes réécrites quand la personne n'a pas cet appareil (ex. courge à la poêle sans four) ;
+  // « mixeur|blender » : quand elle n'a aucun des deux.
   sansAppareil?: { appareil: string; etapes: [string, string][] }[];
   // aussi : autres rubriques où la recette apparaît.
   aussi?: { rubrique: string; sous: string; detail?: string }[];
@@ -317,6 +318,37 @@ export const recettes: Recette[] = [
     astuce: "Verse la sauce au dernier moment : la mâche reste bien croquante.",
   },
   {
+    titre: "Moelleux chocolat-châtaigne",
+    equipements: ["four", "plaques|micro-ondes"],
+    sansAppareil: [
+      {
+        appareil: "mixeur|blender",
+        etapes: [["Mixe les marrons avec le lait d'amande jusqu'à obtenir une purée lisse.", "Écrase finement les marrons à la fourchette, puis mélange-les avec le lait d'amande jusqu'à obtenir une purée la plus lisse possible."]],
+      },
+    ],
+    rubrique: "collations",
+    sous: "sucrees",
+    tags: ["vegetarien", "sans-gluten", "sans-lactose"],
+    portions: { nombre: 12, unite: "parts", part: 1, partJour: 0.1, conseil: 1 },
+    ingredients: [
+      "Marrons entiers précuits 400 g",
+      "Chocolat noir 200 g",
+      "Œufs (gâteau) 165 g",
+      "Lait d'amande 100 ml",
+      "Huile de coco 60 g",
+      "Sirop de yacon 50 g",
+      "Sel 1 pincée",
+    ],
+    etapes: [
+      "Préchauffe le four à 170 °C et chemise un moule d'environ 20 cm de papier cuisson.",
+      "Mixe les marrons avec le lait d'amande jusqu'à obtenir une purée lisse.",
+      "Fais fondre le chocolat avec l'huile de coco au bain-marie, ou au micro-ondes par courtes périodes en remuant entre chaque.",
+      "Dans un saladier, fouette les œufs avec le sirop de yacon, puis ajoute la purée de marrons, le chocolat fondu et le sel. Verse dans le moule.",
+      "Fais cuire 25 à 30 minutes : le centre doit rester fondant sans être liquide. Prolonge de quelques minutes si besoin, puis laisse refroidir avant de découper en 12 parts. Le moelleux se garde 3 jours au réfrigérateur, dans une boîte fermée.",
+    ],
+    astuce: "Sors le moelleux quand le centre tremble encore un peu : il finit de prendre en refroidissant et reste bien fondant.",
+  },
+  {
     titre: "Pâte feuilletée sans gluten",
     rubrique: "fait-maison",
     sous: "pates",
@@ -455,7 +487,7 @@ export function recettesPour(
     .map((r) => (options.prendCollation !== false || r.rubrique !== "collations" ? r : { ...r, rubrique: "petits-dejeuners", sous: r.sous === "salees" ? "sales" : "sucres" }))
     .map((r) => {
       // Sans un appareil, on réécrit les étapes avec l'autre (avant l'adaptation au régime, qui les relit ensuite).
-      const alt = (r.sansAppareil ?? []).filter((a) => manque.includes(a.appareil));
+      const alt = (r.sansAppareil ?? []).filter((a) => a.appareil.split("|").every((x) => manque.includes(x)));
       if (!alt.length || !r.etapes) return r;
       let etapes = r.etapes;
       for (const a of alt) for (const [de, vers] of a.etapes) etapes = etapes.map((e) => (e === de ? vers : e));

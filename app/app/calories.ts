@@ -84,6 +84,8 @@ const POUR_100: [RegExp, number][] = [
   [/^Eau/, 0],
   [/^Châtaignes/, 175],
   [/^Aquafaba/, 20],
+  [/^Marrons/, 175],
+  [/^Sirop de yacon/, 200],
   [/^Courge/, 45],
   [/^Mâche/, 20],
   [/^(Clémentine|Jus de clémentine)/, 47],
