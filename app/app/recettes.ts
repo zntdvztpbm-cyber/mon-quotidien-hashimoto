@@ -427,7 +427,7 @@ export const recettes: Recette[] = [
       "Purée de cacahuète pour la base 40 g",
       "Sirop d'érable 40 g",
       "Lait demi-écrémé 40 ml",
-      "Dattes Medjool dénoyautées 120 g",
+      "Dattes dénoyautées 120 g",
       "Purée de cacahuète pour le caramel 50 g",
       "Eau 40 ml",
       "Fleur de sel 1 pincée",
