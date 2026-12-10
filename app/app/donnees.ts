@@ -25,8 +25,10 @@ export const EQUIPEMENTS: { id: string; label: string }[] = [
   { id: "four", label: "Four" },
   { id: "plaques", label: "Plaques de cuisson" },
   { id: "micro-ondes", label: "Micro-ondes" },
-  { id: "mixeur", label: "Mixeur ou blender" },
-  { id: "batteur", label: "Batteur électrique ou robot pâtissier" },
+  { id: "mixeur", label: "Mixeur" },
+  { id: "blender", label: "Blender" },
+  { id: "batteur", label: "Batteur électrique" },
+  { id: "robot-patissier", label: "Robot pâtissier" },
   { id: "robot-cuiseur", label: "Robot cuiseur (Thermomix, Monsieur Cuisine, Companion, Cookeo…)" },
 ];
 

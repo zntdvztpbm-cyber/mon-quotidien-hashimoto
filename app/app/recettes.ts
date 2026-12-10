@@ -27,7 +27,7 @@ export type Recette = {
   // et que la personne est fragile ; sinon c'est l'autre version qui s'affiche.
   version?: { groupe: string; classique: boolean; exclutSi?: string[] };
   oeufsCrus?: boolean;
-  // Appareils nécessaires (voir EQUIPEMENTS dans donnees.ts).
+  // Appareils nécessaires (voir EQUIPEMENTS dans donnees.ts). « mixeur|blender » : l'un ou l'autre suffit.
   equipements?: string[];
 };
 
@@ -167,7 +167,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Mousse aux châtaignes",
-    equipements: ["mixeur", "batteur"],
+    equipements: ["mixeur|blender", "batteur|robot-patissier"],
     rubrique: "collations",
     sous: "sucrees",
     tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten"],
@@ -195,7 +195,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Mousse aux châtaignes",
-    equipements: ["mixeur", "batteur"],
+    equipements: ["mixeur|blender", "batteur|robot-patissier"],
     rubrique: "collations",
     sous: "sucrees",
     tags: ["vegetarien", "sans-gluten"],
@@ -244,7 +244,7 @@ export function recettesPour(
     sansRegime && !(r.version?.exclutSi ?? []).some((x) => c.has(x as never)) && !(r.oeufsCrus && fragile);
   const manque = options.sansEquipements ?? [];
   return recettes
-    .filter((r) => !(r.equipements ?? []).some((e) => manque.includes(e)))
+    .filter((r) => (r.equipements ?? []).every((e) => e.split("|").some((x) => !manque.includes(x))))
     .filter((r) => {
       if (!r.version) return !(r.oeufsCrus && fragile);
       const classique = recettes.find((x) => x.version?.groupe === r.version!.groupe && x.version.classique);
