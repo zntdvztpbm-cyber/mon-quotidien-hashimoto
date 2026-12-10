@@ -6,6 +6,8 @@ import Verrou, { Bandeau } from "../Verrou";
 import Retour from "./Retour";
 import BoutonCourses from "./BoutonCourses";
 import { messagesPour } from "./messages-sante";
+import Quantites, { type Version } from "./Quantites";
+import { kcalRecette, repasDeRubrique } from "../app/calories";
 
 // Page d'une liste de recettes (sous-rubrique ou sous-sous-rubrique) : régimes, quantités adaptées, recettes.
 export default async function ListeRecettes({
@@ -24,13 +26,26 @@ export default async function ListeRecettes({
   entete?: React.ReactNode;
 }) {
   const { membre, abonne, pathologies } = await lecteur();
-  const { profil, total, facteur } = await chargerBesoins(membre, pathologies);
+  const { profil, total, repartition } = await chargerBesoins(membre, pathologies);
   // Bulles : uniquement les régimes choisis par la personne à l'inscription ou dans son profil.
   const enregistres = (profil.regimes ?? []).filter((x) => x !== "aucun");
   const proposes = regimes.filter((x) => enregistres.includes(x.id));
   const choisis = regime ? regime.split(",").filter((x) => !enregistres.length || enregistres.includes(x)) : enregistres;
   const liste = recettesPour(choisis.length ? choisis : ["aucun"], pathologies).filter(garder);
   const messages = messagesPour(pathologies, choisis);
+  // Quantités de chaque recette recalculées pour tomber sur le besoin de la personne pour ce repas.
+  const NOMS = { petitDejeuner: "Petit-déjeuner", dejeuner: "Déjeuner", collation: "Collation", diner: "Dîner" } as const;
+  const versions = (x: Recette): Version[] => {
+    const base = kcalRecette(x.ingredients);
+    const repas = repasDeRubrique(x.rubrique);
+    if (!total || !base || !repas) return [{ label: "", kcal: Math.round(base / 10) * 10, ingredients: x.ingredients }];
+    return repas.map((r) => {
+      const cible = total * (repartition[r] || 0.1);
+      const f = Math.min(3, Math.max(0.4, cible / base));
+      const ingredients = x.ingredients.map((i) => adapter(i, f));
+      return { label: NOMS[r], kcal: Math.round(kcalRecette(ingredients) / 10) * 10, ingredients };
+    });
+  };
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-6">
       {!abonne && <Bandeau />}
@@ -73,9 +88,9 @@ export default async function ListeRecettes({
           ))}
         </div>
       )}
-      {facteur !== 1 && liste.length > 0 && (
+      {total && liste.length > 0 && (
         <p className="mt-3 text-sm leading-relaxed text-brun/80">
-          Les quantités sont adaptées à tes besoins du jour{total ? ` (${Math.round(total / 10) * 10} kcal)` : ""} : ×{String(facteur).replace(".", ",")} par rapport à la recette de base.
+          Les quantités sont calculées pour ton besoin du jour, environ {Math.round(total / 10) * 10} kcal, séances comprises.
         </p>
       )}
 
@@ -89,11 +104,7 @@ export default async function ListeRecettes({
           {liste.map((x) => (
             <details key={x.titre} className="py-4">
               <summary className="cursor-pointer text-lg font-semibold">{x.titre}</summary>
-              <ul className="mt-2 list-inside list-disc leading-relaxed">
-                {x.ingredients.map((i) => (
-                  <li key={i}>{adapter(i, facteur)}</li>
-                ))}
-              </ul>
+              <Quantites versions={versions(x)} />
               {x.astuce && (
                 <p className="mt-3 leading-relaxed">
                   <span className="font-semibold">Pourquoi cette association : </span>

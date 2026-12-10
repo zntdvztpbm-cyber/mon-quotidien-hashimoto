@@ -59,6 +59,20 @@ export function depenseActivite(met: number, minutes: number, poids: number): nu
   return Math.round((met - 1) * poids * (minutes / 60));
 }
 
+// Répartition du besoin du jour entre les repas. Sans collation : 25 %, 40 %, 35 %.
+export type Repartition = { petitDejeuner: number; dejeuner: number; collation: number; diner: number };
+export function repartition(prendCollation: boolean): Repartition {
+  return prendCollation
+    ? { petitDejeuner: 0.25, dejeuner: 0.35, collation: 0.1, diner: 0.3 }
+    : { petitDejeuner: 0.25, dejeuner: 0.4, collation: 0, diner: 0.35 };
+}
+
+// Besoins en plus pendant la grossesse (par trimestre) et l'allaitement : EFSA 2013 (doi:10.2903/j.efsa.2013.3005).
+export const GROSSESSE_KCAL: Record<number, number> = { 1: 70, 2: 260, 3: 500 };
+export const ALLAITEMENT_KCAL = 500;
+// Cancer : l'ESPEN estime les besoins à 25 à 30 kcal par kilo et par jour (doi:10.1016/j.clnu.2016.07.015).
+export const CANCER_MIN_KCAL_KG = 25;
+
 // Les quantités des recettes sont écrites pour une personne qui a besoin d'environ 2 000 kcal par jour.
 export const REFERENCE_RECETTES = 2000;
 

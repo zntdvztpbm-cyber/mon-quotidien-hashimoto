@@ -1,16 +1,16 @@
 import { clientAdmin } from "@/lib/supabase";
-import { facteurPortion, metabolismeBase, profilComplet, type Profil } from "@/lib/besoins";
+import { ALLAITEMENT_KCAL, CANCER_MIN_KCAL_KG, GROSSESSE_KCAL, facteurPortion, metabolismeBase, profilComplet, repartition, type Profil } from "@/lib/besoins";
 
-export type DonneesProfil = Profil & { pathologies?: string[]; regimes?: string[] | null; sport_type?: string | null; sport_seances?: number | null; sport_minutes?: number | null };
+export type DonneesProfil = Profil & { pathologies?: string[]; regimes?: string[] | null; sport_type?: string | null; sport_seances?: number | null; sport_minutes?: number | null; prend_collation?: boolean | null; grossesse?: number | null; allaitement?: boolean | null };
 
 // Profil, activités du jour et besoins calculés. Sans compte (aperçu), tout est vide.
 export async function chargerBesoins(email: string | null, pathologies: string[]) {
-  const vide = { profil: { pathologies } as DonneesProfil, activites: [] as { id: number; type: string; minutes: number; kcal: number }[], quotidien: null as number | null, sport: 0, minutesSport: 0, total: null as number | null, facteur: 1 };
+  const vide = { profil: { pathologies } as DonneesProfil, activites: [] as { id: number; type: string; minutes: number; kcal: number }[], quotidien: null as number | null, sport: 0, minutesSport: 0, total: null as number | null, facteur: 1, repartition: repartition(true) };
   if (!email) return vide;
 
   const { data } = await clientAdmin()
     .from("abonnes")
-    .select("pathologies, sexe, annee_naissance, taille_cm, poids_kg, nap, regimes, sport_type, sport_seances, sport_minutes")
+    .select("pathologies, sexe, annee_naissance, taille_cm, poids_kg, nap, regimes, sport_type, sport_seances, sport_minutes, prend_collation, grossesse, allaitement")
     .eq("email", email)
     .maybeSingle();
   const profil = (data ?? { pathologies }) as DonneesProfil;
@@ -23,9 +23,15 @@ export async function chargerBesoins(email: string | null, pathologies: string[]
   const minutesSport = activites.reduce((m, x) => m + (Number(x.minutes) || 0), 0);
 
   const base = profilComplet(profil) ? metabolismeBase(profil) : null;
-  const quotidien = base ? Math.round(base * Number(profil.nap)) : null;
+  let quotidien = base ? Math.round(base * Number(profil.nap)) : null;
+  if (quotidien) {
+    // Grossesse et allaitement (EFSA) ; cancer : jamais moins de 25 kcal par kilo (ESPEN).
+    if (profil.sexe === "femme" && profil.grossesse) quotidien += GROSSESSE_KCAL[profil.grossesse] ?? 0;
+    if (profil.sexe === "femme" && profil.allaitement) quotidien += ALLAITEMENT_KCAL;
+    if ((profil.pathologies ?? pathologies).includes("cancer") && profil.poids_kg) quotidien = Math.max(quotidien, Math.round(CANCER_MIN_KCAL_KG * Number(profil.poids_kg)));
+  }
   const total = quotidien ? quotidien + sport : null;
-  return { profil, activites, quotidien, sport, minutesSport, total, facteur: total ? facteurPortion(total) : 1 };
+  return { profil, activites, quotidien, sport, minutesSport, total, facteur: total ? facteurPortion(total) : 1, repartition: repartition(profil.prend_collation !== false) };
 }
 
 // Après le paiement : reprend ce que la personne a rempli dans le parcours « Commencer »

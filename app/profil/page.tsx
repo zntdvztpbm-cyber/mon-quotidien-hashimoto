@@ -38,7 +38,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
 
   const { data } = await clientAdmin()
     .from("abonnes")
-    .select("pathologies, sexe, taille_cm, poids_kg, nap, regimes, phase_thyroide, pseudo, photo, prenom, date_naissance, genes, besoins, visible, ville, montrer_maladies, montrer_regimes, suivre_position")
+    .select("pathologies, sexe, taille_cm, poids_kg, nap, regimes, prend_collation, grossesse, allaitement, phase_thyroide, pseudo, photo, prenom, date_naissance, genes, besoins, visible, ville, montrer_maladies, montrer_regimes, suivre_position")
     .eq("email", email)
     .maybeSingle();
   const p = data ?? null;
@@ -201,6 +201,35 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend className="text-lg font-semibold">Tes repas</legend>
+          <label className="mt-2 flex cursor-pointer items-start gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-4">
+            <input type="checkbox" name="prend_collation" value="oui" defaultChecked={p?.prend_collation !== false} className="mt-1 h-5 w-5 accent-sauge" />
+            <span>
+              <span className="block text-lg">Je prends une collation dans la journée</span>
+              <span className="block text-sm text-brun/70">Sans collation, tes besoins se répartissent entre le petit-déjeuner, le déjeuner et le dîner.</span>
+            </span>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-lg font-semibold">Grossesse et allaitement</legend>
+          <p className="text-sm text-brun/70">Tes besoins augmentent : je les recalcule. Tu peux changer ces réponses à tout moment.</p>
+          <label className="mt-2 block">
+            <span className="sr-only">Grossesse</span>
+            <select name="grossesse" defaultValue={p?.grossesse ? String(p.grossesse) : ""} className={champ}>
+              <option value="">Je ne suis pas enceinte</option>
+              <option value="1">Enceinte, 1er trimestre</option>
+              <option value="2">Enceinte, 2e trimestre</option>
+              <option value="3">Enceinte, 3e trimestre</option>
+            </select>
+          </label>
+          <label className="mt-3 flex cursor-pointer items-start gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-4">
+            <input type="checkbox" name="allaitement" value="oui" defaultChecked={!!p?.allaitement} className="mt-1 h-5 w-5 accent-sauge" />
+            <span className="text-lg">J’allaite</span>
+          </label>
+        </fieldset>
+
         <label className="flex cursor-pointer items-start gap-4 rounded-2xl bg-sauge/10 px-5 py-4">
           <input type="checkbox" name="accord" value="oui" required className="mt-1 h-5 w-5 accent-sauge" />
           <span className="leading-relaxed">
@@ -270,9 +299,10 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         </button>
       </form>
       <p className="mt-10 text-sm leading-relaxed text-brun/70">
-        Ce calcul est une estimation pour un adulte en bonne santé apparente. Il ne convient pas pendant une grossesse
-        ou l’allaitement. Pendant une poussée, un cancer ou une perte de poids involontaire, tes besoins peuvent être
-        plus élevés : suis les conseils de ton équipe soignante ou d’un diététicien.
+        Ce calcul est une estimation. Pendant une grossesse ou l’allaitement, j’ajoute les besoins estimés par l’autorité
+        européenne de sécurité des aliments (EFSA) ; avec un cancer, je ne descends jamais sous 25 kcal par kilo, comme le
+        conseillent les recommandations européennes (ESPEN). Pendant une poussée ou une perte de poids involontaire, tes
+        besoins peuvent être plus élevés : suis les conseils de ton équipe soignante ou d’un diététicien.
       </p>
       </>
       )}

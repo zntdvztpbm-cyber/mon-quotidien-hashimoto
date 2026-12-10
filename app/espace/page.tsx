@@ -8,12 +8,6 @@ import Hydratation from "../recettes/Hydratation";
 import { clientAdmin } from "@/lib/supabase";
 import Avatar from "../Avatar";
 
-const REPAS = [
-  { label: "Petit-déjeuner", part: 0.25 },
-  { label: "Déjeuner", part: 0.35 },
-  { label: "Collation", part: 0.1 },
-  { label: "Dîner", part: 0.3 },
-];
 
 function arrondi(n: number) {
   return Math.round(n / 10) * 10;
@@ -22,7 +16,13 @@ function arrondi(n: number) {
 export default async function Espace({ searchParams }: { searchParams: Promise<{ profil?: string }> }) {
   const { email, abonne, pathologies, membre } = await lecteur();
   if (email) await appliquerParcours(email);
-  const { quotidien, sport, total, activites, minutesSport, profil } = await chargerBesoins(membre, pathologies);
+  const { quotidien, sport, total, activites, minutesSport, profil, repartition } = await chargerBesoins(membre, pathologies);
+  const REPAS = [
+    { label: "Petit-déjeuner", part: repartition.petitDejeuner },
+    { label: "Déjeuner", part: repartition.dejeuner },
+    { label: "Collation", part: repartition.collation },
+    { label: "Dîner", part: repartition.diner },
+  ].filter((r) => r.part > 0);
 
   // Hydratation : environ 1,6 L de boissons par jour pour une femme, 2 L pour un homme (EFSA : 2 L et 2,5 L d'eau au total,
   // dont environ 20 % apportés par les aliments), plus environ 0,5 L par heure de séance du jour.
