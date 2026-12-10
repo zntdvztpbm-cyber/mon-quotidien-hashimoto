@@ -18,7 +18,7 @@ export type Recette = {
   ingredients: string[];
   etapes?: string[];
   astuce: string;
-  portions?: { nombre: number; unite: string; part: number };
+  portions?: { nombre: number; unite: string; part: number; partJour?: number };
   // base : préparation qui sert à d'autres recettes (pâte à tarte…). Quantités fixes, calories pour 100 g et par part.
   base?: { parts: number; pour: string };
   sauf?: string[];
@@ -155,11 +155,38 @@ export const recettes: Recette[] = [
     ],
     astuce: "Ce sont les couches de beurre emprisonnées entre les couches de pâte qui font gonfler le feuilletage à la cuisson : plus tout reste froid, plus les feuillets se séparent bien.",
   },
+  {
+    titre: "Mousse aux châtaignes",
+    rubrique: "collations",
+    sous: "sucrees",
+    tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten"],
+    // Chaque verrine vaut une collation (10 % du besoin du jour), même quand elle passe au petit-déjeuner.
+    portions: { nombre: 4, unite: "verrines", part: 1, partJour: 0.1 },
+    sauf: ["keto", "paleo", "sans-fodmap"],
+    ingredients: [
+      "Châtaignes cuites et pelées 250 g",
+      "Boisson végétale au soja 250 ml",
+      "Aquafaba (liquide d'une boîte de pois chiches) 120 ml",
+      "Sirop d'érable 50 g",
+      "Purée d'amande blanche 15 g (facultatif)",
+      "Extrait de vanille 5 ml",
+      "Sel 1 pincée",
+    ],
+    etapes: [
+      "Si tu pars de châtaignes fraîches, entaille-les, fais-les cuire 20 à 25 minutes dans l'eau bouillante, puis retire les deux peaux. En bocal ou sous vide, rince-les et égoutte-les simplement.",
+      "Mixe les châtaignes avec la boisson végétale, le sirop d'érable, la purée d'amande, la vanille et le sel jusqu'à obtenir une crème bien lisse.",
+      "Dans un saladier très propre, fouette l'aquafaba au batteur électrique jusqu'à ce qu'il forme des pics fermes, comme des blancs en neige. Quelques gouttes de jus de citron l'aident à bien tenir.",
+      "Incorpore la crème de châtaignes en trois fois, en soulevant doucement avec une maryse pour ne pas faire retomber la mousse.",
+      "Répartis dans 4 verrines, couvre et laisse prendre au réfrigérateur au moins 2 heures, idéalement 4.",
+    ],
+    astuce: "L'aquafaba, le liquide des pois chiches en conserve, monte en neige comme des blancs d'œufs : c'est lui qui rend la mousse légère, sans œuf ni crème.",
+  },
 ];
 
 // Recettes adaptées au régime et à la maladie de la personne (voir adaptation.ts) :
 // chaque recette est réécrite pour elle, et seules celles qui ne peuvent pas l'être sont retirées.
-export function recettesPour(regimes?: string | string[], maladie?: string | string[]): Recette[] {
+// prendCollation = false : les collations passent au petit-déjeuner (sucrées → Sucrés, salées → Salés).
+export function recettesPour(regimes?: string | string[], maladie?: string | string[], prendCollation = true): Recette[] {
   const maladies = Array.isArray(maladie) ? maladie : maladie ? [maladie] : [];
   const liste = Array.isArray(regimes) ? regimes : regimes ? regimes.split(",") : [];
   const c = contraintesPour(liste, maladies);
@@ -167,5 +194,6 @@ export function recettesPour(regimes?: string | string[], maladie?: string | str
   const sansRegime = !liste.some((x) => x && x !== "aucun") && !c.has("sans-gluten") && !c.has("sans-fodmap");
   return recettes
     .filter((r) => !r.sansRegime || (r.sansRegime === "seulement") === sansRegime)
+    .map((r) => (prendCollation || r.rubrique !== "collations" ? r : { ...r, rubrique: "petits-dejeuners", sous: r.sous === "salees" ? "sales" : "sucres" }))
     .map((r) => adapterRecette(r, c)).filter((r): r is Recette => r !== null);
 }

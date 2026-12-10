@@ -31,7 +31,7 @@ export default async function ListeRecettes({
   const enregistres = (profil.regimes ?? []).filter((x) => x !== "aucun");
   const proposes = regimes.filter((x) => enregistres.includes(x.id));
   const choisis = regime ? regime.split(",").filter((x) => !enregistres.length || enregistres.includes(x)) : enregistres;
-  const liste = recettesPour(choisis.length ? choisis : ["aucun"], pathologies).filter(garder);
+  const liste = recettesPour(choisis.length ? choisis : ["aucun"], pathologies, profil.prend_collation !== false).filter(garder);
   const messages = messagesPour(pathologies, choisis);
   // Quantités de chaque recette recalculées pour tomber sur le besoin de la personne pour ce repas.
   const NOMS = { petitDejeuner: "Petit-déjeuner", dejeuner: "Déjeuner", collation: "Collation", diner: "Dîner" } as const;
@@ -49,11 +49,11 @@ export default async function ListeRecettes({
     if (x.portions) {
       // Préparation maison : toujours le même nombre de portions, chacune à la taille conseillée pour la personne.
       const p = x.portions;
-      const f = total && base ? Math.min(3, Math.max(0.3, (total * repartition.dejeuner * p.part * p.nombre) / base)) : 1;
+      const f = total && base ? Math.min(3, Math.max(0.3, (total * (p.partJour ?? repartition.dejeuner * p.part) * p.nombre) / base)) : 1;
       const ingredients = arrondirOeufs(x.ingredients.map((i) => adapter(i, f)));
       const kcal = kcalRecette(ingredients);
       const une = Math.round(kcal / p.nombre / 5) * 5;
-      return [{ label: "", kcal, ingredients, portion: `Pour ${p.nombre} ${p.unite} d'environ ${une} kcal chacun. Portion conseillée pour toi : 1 par repas.` }];
+      return [{ label: "", kcal, ingredients, portion: p.partJour ? `Pour ${p.nombre} ${p.unite} d'environ ${une} kcal chacune. Portion conseillée pour toi : 1.` : `Pour ${p.nombre} ${p.unite} d'environ ${une} kcal chacun. Portion conseillée pour toi : 1 par repas.` }];
     }
     const repas = repasDeRubrique(x.rubrique);
     if (!total || !base || !repas) return [{ label: "", kcal: Math.round(base / 10) * 10, ingredients: arrondirOeufs(x.ingredients) }];

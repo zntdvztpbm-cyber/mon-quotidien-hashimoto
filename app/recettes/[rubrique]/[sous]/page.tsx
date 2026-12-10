@@ -18,7 +18,7 @@ export default async function PageSousRubrique({ params, searchParams }: { param
     const { membre, pathologies } = await lecteur();
     const { profil } = await chargerBesoins(membre, pathologies);
     const enregistres = (profil.regimes ?? []).filter((x) => x !== "aucun");
-    const liste = recettesPour(enregistres.length ? enregistres : ["aucun"], pathologies).filter((x) => x.rubrique === r.id && x.sous === s.id);
+    const liste = recettesPour(enregistres.length ? enregistres : ["aucun"], pathologies, profil.prend_collation !== false).filter((x) => x.rubrique === r.id && x.sous === s.id);
     return (
       <main className="mx-auto max-w-xl px-6 pb-16 pt-6">
         <Retour href={`/recettes/${r.id}`} label={r.label} />

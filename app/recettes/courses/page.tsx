@@ -16,16 +16,17 @@ export default async function Courses() {
   // active quand elle les a ajoutées), avec les quantités adaptées à ses besoins.
   const enregistres = (profil.regimes ?? []).filter((x) => x !== "aucun").slice(0, 6);
   const combinaisons = Array.from({ length: 2 ** enregistres.length }, (_, n) => enregistres.filter((_, i) => n & (1 << i)));
-  const parTitre = new Map<string, { ingredients: string[]; rubrique: string }>();
-  for (const c of combinaisons) for (const r of recettesPour(c.length ? c : ["aucun"], pathologies)) if (!parTitre.has(r.titre)) parTitre.set(r.titre, r);
+  const parTitre = new Map<string, { ingredients: string[]; rubrique: string; portions?: { nombre: number; part: number; partJour?: number } }>();
+  for (const c of combinaisons) for (const r of recettesPour(c.length ? c : ["aucun"], pathologies, profil.prend_collation !== false)) if (!parTitre.has(r.titre)) parTitre.set(r.titre, r);
   // Quantités comme dans la recette : pour les repas, celles du déjeuner.
-  const facteurDe = (ingredients: string[], rubrique: string) => {
+  const facteurDe = (ingredients: string[], rubrique: string, p?: { nombre: number; part: number; partJour?: number }) => {
     const base = kcalRecette(ingredients);
+    if (p && total && base) return Math.min(3, Math.max(0.3, (total * (p.partJour ?? repartition.dejeuner * p.part) * p.nombre) / base));
     const repas = repasDeRubrique(rubrique);
     if (!total || !base || !repas) return 1;
     return Math.min(3, Math.max(0.4, (total * (repartition[repas[0]] || 0.1)) / base));
   };
-  const toutes = [...parTitre].map(([titre, r]) => ({ titre, ingredients: r.ingredients.map((i) => adapter(i, facteurDe(r.ingredients, r.rubrique))) }));
+  const toutes = [...parTitre].map(([titre, r]) => ({ titre, ingredients: r.ingredients.map((i) => adapter(i, facteurDe(r.ingredients, r.rubrique, r.portions))) }));
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-6">
       {!abonne && <Bandeau />}

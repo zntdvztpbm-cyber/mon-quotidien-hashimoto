@@ -44,7 +44,7 @@ export default async function Recettes() {
     actuelle = phaseDuJour(debut, Number(ab?.duree_cycle) || 28);
   }
   // Recettes compatibles avec la situation et les régimes enregistrés (nombre affiché sous chaque rubrique).
-  const toutes = recettesPour(enregistres.length ? enregistres : ["aucun"], pathologies);
+  const toutes = recettesPour(enregistres.length ? enregistres : ["aucun"], pathologies, profil.prend_collation !== false);
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
@@ -73,7 +73,7 @@ export default async function Recettes() {
         </div>
         {montrerCycle && <CycleRecettes actuelle={actuelle} />}
         <Tuiles
-          items={RUBRIQUES.map((r) => ({ href: `/recettes/${r.id}`, label: r.label, accroche: r.accroche, nombre: toutes.filter((x) => x.rubrique === r.id).length }))}
+          items={RUBRIQUES.filter((r) => r.id !== "collations" || profil.prend_collation !== false).map((r) => ({ href: `/recettes/${r.id}`, label: r.label, accroche: r.accroche, nombre: toutes.filter((x) => x.rubrique === r.id).length }))}
         />
       </section>
 
