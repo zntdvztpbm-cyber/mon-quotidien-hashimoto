@@ -15,9 +15,11 @@ export type Contrainte =
   | "sans-fodmap"
   | "sans-lactose"
   | "sans-gluten"
+  | "sans-gluten-lactose"
   | "moins-de-sel";
 
-const ORDRE: Contrainte[] = ["vegan", "keto", "paleo", "vegetarien", "sans-fodmap", "sans-lactose", "sans-gluten", "moins-de-sel"];
+// sans-gluten-lactose : ajoutée quand la personne est à la fois sans gluten et sans lactose (le lait devient une boisson végétale).
+const ORDRE: Contrainte[] = ["vegan", "keto", "paleo", "vegetarien", "sans-fodmap", "sans-gluten-lactose", "sans-lactose", "sans-gluten", "moins-de-sel"];
 
 export function contraintesPour(regimes: string[], maladies: string[]): Set<Contrainte> {
   const r = regimes.filter((x) => x && x !== "aucun" && x !== "anti-inflammatoire");
@@ -26,6 +28,7 @@ export function contraintesPour(regimes: string[], maladies: string[]): Set<Cont
   if (maladies.includes("hypertension")) c.add("moins-de-sel");
   if (r.length === 0 && maladies.includes("sii")) c.add("sans-fodmap");
   if (c.has("vegan")) c.add("vegetarien");
+  if (c.has("sans-gluten") && c.has("sans-lactose")) c.add("sans-gluten-lactose");
   return c;
 }
 
@@ -69,7 +72,7 @@ const R: Regle[] = [
   { re: /^Grenade/, par: { keto: null, "sans-fodmap": "=Grenade 25 g" }, titre: [/ et grenade/i, { keto: " et framboises" }], mots: /grenade/i, etape: [[/ et récupère les graines de grenade/g, { keto: "" }]] },
   { re: /^Fromage de chèvre/, par: { vegan: "Fromage végétal", paleo: null, "sans-lactose": "Comté râpé", "sans-fodmap": "Comté râpé" }, titre: [/ et chèvre| au chèvre|chèvre/i, { vegan: " et fromage végétal", paleo: "", "sans-lactose": " et comté", "sans-fodmap": " et comté" }], mots: /fromage|chèvre/i },
   { re: /^(Parmesan|Comté|Emmental|Gruyère)/, par: { vegan: "Levure maltée", paleo: null, "moins-de-sel": "=Parmesan 5 g" }, mots: /parmesan|comté|emmental|gruyère|fromage/i },
-  { re: /^Lait( entier| demi-écrémé)?(?! de coco| végétal| sans lactose| d'amande)/, par: { vegan: "Boisson végétale enrichie en calcium", paleo: "Lait d'amande", keto: "Lait d'amande", "sans-lactose": "Lait sans lactose", "sans-fodmap": "Lait sans lactose" }, mots: /\blait\b/i, etape: [[/\bdu lait\b/g, { vegan: "de la boisson végétale" }], [/\ble lait\b/g, { vegan: "la boisson végétale" }], [/\blait\b/g, { vegan: "boisson végétale", paleo: "lait d'amande", keto: "lait d'amande", "sans-lactose": "lait sans lactose", "sans-fodmap": "lait sans lactose" }]] },
+  { re: /^Lait( entier| demi-écrémé)?(?! de coco| végétal| sans lactose| d'amande)/, par: { vegan: "Boisson végétale enrichie en calcium", paleo: "Lait d'amande", keto: "Lait d'amande", "sans-lactose": "Lait sans lactose", "sans-fodmap": "Lait sans lactose", "sans-gluten-lactose": "Boisson végétale enrichie en calcium (soja, amande ou riz, pas d’avoine)" }, mots: /\blait\b/i, etape: [[/\bdu lait\b/g, { vegan: "de la boisson végétale", "sans-gluten-lactose": "de la boisson végétale" }], [/\ble lait\b/g, { vegan: "la boisson végétale", "sans-gluten-lactose": "la boisson végétale" }], [/\blait\b/g, { vegan: "boisson végétale", paleo: "lait d'amande", keto: "lait d'amande", "sans-lactose": "lait sans lactose", "sans-fodmap": "lait sans lactose", "sans-gluten-lactose": "boisson végétale" }]] },
   { re: /^Beurre doux bien froid/, par: { vegan: "Margarine végétale spéciale feuilletage, bien froide", "sans-lactose": "Margarine végétale spéciale feuilletage, bien froide" }, mots: /beurre/i, etape: [[/Le beurre :/g, { vegan: "La margarine :", "sans-lactose": "La margarine :" }], [/le carré de beurre/g, { vegan: "le carré de margarine", "sans-lactose": "le carré de margarine" }], [/le beurre bien froids/g, { vegan: "la margarine bien froides", "sans-lactose": "la margarine bien froides" }], [/le beurre/g, { vegan: "la margarine", "sans-lactose": "la margarine" }], [/place-le/g, { vegan: "place-la", "sans-lactose": "place-la" }], [/aplatis-le/g, { vegan: "aplatis-la", "sans-lactose": "aplatis-la" }], [/Remets-le au frais : il doit rester froid/g, { vegan: "Remets-la au frais : elle doit rester froide", "sans-lactose": "Remets-la au frais : elle doit rester froide" }]] },
   { re: /^Beurre( mou)?(?! doux bien froid)/, par: { vegan: "Huile d'olive", "sans-lactose": "Huile d'olive" }, mots: /beurre/i, etape: [[/le beurre mou|le beurre/g, { vegan: "l'huile d'olive", "sans-lactose": "l'huile d'olive" }]] },
   { re: /^Crème( fraîche)?(?! de (coco|marrons))/, par: { vegan: "Crème de coco", paleo: "Crème de coco", "sans-lactose": "Crème de coco" }, mots: /crème/i },
