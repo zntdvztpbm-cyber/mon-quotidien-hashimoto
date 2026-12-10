@@ -22,9 +22,11 @@ export type Recette = {
   // base : préparation qui sert à d'autres recettes (pâte à tarte…). Quantités fixes, calories pour 100 g et par part.
   base?: { parts: number; pour: string };
   sauf?: string[];
-  // sansRegime : "seulement" = visible uniquement sans régime renseigné ;
-  // "jamais" = sa version pour tous les autres (ex. pâte feuilletée classique / sans gluten).
-  sansRegime?: "seulement" | "jamais";
+  // version : deux recettes d'un même groupe. La classique s'affiche sans régime renseigné,
+  // sauf si une contrainte de exclutSi s'applique (ex. sans gluten) ou si elle contient des œufs crus
+  // et que la personne est fragile ; sinon c'est l'autre version qui s'affiche.
+  version?: { groupe: string; classique: boolean; exclutSi?: string[] };
+  oeufsCrus?: boolean;
 };
 
 export const recettes: Recette[] = [
@@ -111,7 +113,7 @@ export const recettes: Recette[] = [
     sous: "pates",
     tags: ["sans-gluten"],
     base: { parts: 6, pour: "une tarte" },
-    sansRegime: "jamais",
+    version: { groupe: "pate-feuilletee", classique: false },
     sauf: ["keto", "paleo"],
     ingredients: [
       "Farine de riz 120 g",
@@ -137,7 +139,7 @@ export const recettes: Recette[] = [
     sous: "pates",
     tags: [],
     base: { parts: 6, pour: "une tarte" },
-    sansRegime: "seulement",
+    version: { groupe: "pate-feuilletee", classique: true, exclutSi: ["sans-gluten", "sans-fodmap"] },
     ingredients: [
       "Farine de blé T45 250 g",
       "Sel 5 g",
@@ -160,6 +162,7 @@ export const recettes: Recette[] = [
     rubrique: "collations",
     sous: "sucrees",
     tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten"],
+    version: { groupe: "mousse-chataignes", classique: false },
     // Chaque verrine vaut une collation (10 % du besoin du jour), même quand elle passe au petit-déjeuner.
     portions: { nombre: 4, unite: "verrines", part: 1, partJour: 0.1 },
     sauf: ["keto", "paleo", "sans-fodmap"],
@@ -181,19 +184,60 @@ export const recettes: Recette[] = [
     ],
     astuce: "L'aquafaba, le liquide des pois chiches en conserve, monte en neige comme des blancs d'œufs : c'est lui qui rend la mousse légère, sans œuf ni crème.",
   },
+  {
+    titre: "Mousse aux châtaignes",
+    rubrique: "collations",
+    sous: "sucrees",
+    tags: ["vegetarien", "sans-gluten"],
+    version: { groupe: "mousse-chataignes", classique: true },
+    oeufsCrus: true,
+    portions: { nombre: 4, unite: "verrines", part: 1, partJour: 0.1 },
+    ingredients: [
+      "Châtaignes cuites et pelées 250 g",
+      "Lait demi-écrémé 250 ml",
+      "Blancs d'œufs 100 g",
+      "Sirop d'érable 50 g",
+      "Purée d'amande blanche 15 g (facultatif)",
+      "Extrait de vanille 5 ml",
+      "Sel 1 pincée",
+    ],
+    etapes: [
+      "Si tu pars de châtaignes fraîches, entaille-les, fais-les cuire 20 à 25 minutes dans l'eau bouillante, puis retire les deux peaux. En bocal ou sous vide, rince-les et égoutte-les simplement.",
+      "Mixe les châtaignes avec le lait, le sirop d'érable, la purée d'amande, la vanille et le sel jusqu'à obtenir une crème bien lisse.",
+      "Dans un saladier très propre, fouette les blancs d'œufs (compte environ 35 g par blanc) avec la pincée de sel jusqu'à ce qu'ils forment des pics fermes. Quelques gouttes de jus de citron les aident à bien tenir.",
+      "Incorpore la crème de châtaignes en trois fois, en soulevant doucement avec une maryse pour ne pas faire retomber la mousse.",
+      "Répartis dans 4 verrines, couvre et laisse prendre au réfrigérateur au moins 2 heures, idéalement 4. Elles se gardent 24 heures au frais.",
+    ],
+    astuce: "Les blancs montés emprisonnent de l'air : c'est ce qui rend la mousse légère sans ajouter de crème.",
+  },
 ];
 
 // Recettes adaptées au régime et à la maladie de la personne (voir adaptation.ts) :
 // chaque recette est réécrite pour elle, et seules celles qui ne peuvent pas l'être sont retirées.
-// prendCollation = false : les collations passent au petit-déjeuner (sucrées → Sucrés, salées → Salés).
-export function recettesPour(regimes?: string | string[], maladie?: string | string[], prendCollation = true): Recette[] {
+// Maladies dont les traitements affaiblissent souvent les défenses : pas d'œufs crus.
+const DEFENSES_FRAGILES = ["cancer", "lupus", "polyarthrite", "crohn", "rectocolite"];
+
+// options.prendCollation = false : les collations passent au petit-déjeuner (sucrées → Sucrés, salées → Salés).
+// options.grossesse : pas d'œufs crus non plus.
+export function recettesPour(
+  regimes?: string | string[],
+  maladie?: string | string[],
+  options: { prendCollation?: boolean; grossesse?: boolean } = {},
+): Recette[] {
   const maladies = Array.isArray(maladie) ? maladie : maladie ? [maladie] : [];
   const liste = Array.isArray(regimes) ? regimes : regimes ? regimes.split(",") : [];
   const c = contraintesPour(liste, maladies);
-  // Sans régime renseigné (et sans besoin de sans gluten ou pauvre en FODMAP), on garde la version classique.
-  const sansRegime = !liste.some((x) => x && x !== "aucun") && !c.has("sans-gluten") && !c.has("sans-fodmap");
+  const sansRegime = !liste.some((x) => x && x !== "aucun");
+  const fragile = !!options.grossesse || maladies.some((m) => DEFENSES_FRAGILES.includes(m));
+  const classiqueOk = (r: Recette) =>
+    sansRegime && !(r.version?.exclutSi ?? []).some((x) => c.has(x as never)) && !(r.oeufsCrus && fragile);
   return recettes
-    .filter((r) => !r.sansRegime || (r.sansRegime === "seulement") === sansRegime)
-    .map((r) => (prendCollation || r.rubrique !== "collations" ? r : { ...r, rubrique: "petits-dejeuners", sous: r.sous === "salees" ? "sales" : "sucres" }))
+    .filter((r) => {
+      if (!r.version) return !(r.oeufsCrus && fragile);
+      const classique = recettes.find((x) => x.version?.groupe === r.version!.groupe && x.version.classique);
+      const montrerClassique = !!classique && classiqueOk(classique);
+      return r.version.classique === montrerClassique;
+    })
+    .map((r) => (options.prendCollation !== false || r.rubrique !== "collations" ? r : { ...r, rubrique: "petits-dejeuners", sous: r.sous === "salees" ? "sales" : "sucres" }))
     .map((r) => adapterRecette(r, c)).filter((r): r is Recette => r !== null);
 }

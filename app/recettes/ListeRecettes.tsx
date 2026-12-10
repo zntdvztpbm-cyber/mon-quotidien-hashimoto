@@ -31,7 +31,7 @@ export default async function ListeRecettes({
   const enregistres = (profil.regimes ?? []).filter((x) => x !== "aucun");
   const proposes = regimes.filter((x) => enregistres.includes(x.id));
   const choisis = regime ? regime.split(",").filter((x) => !enregistres.length || enregistres.includes(x)) : enregistres;
-  const liste = recettesPour(choisis.length ? choisis : ["aucun"], pathologies, profil.prend_collation !== false).filter(garder);
+  const liste = recettesPour(choisis.length ? choisis : ["aucun"], pathologies, { prendCollation: profil.prend_collation !== false, grossesse: !!profil.grossesse }).filter(garder);
   const messages = messagesPour(pathologies, choisis);
   // Quantités de chaque recette recalculées pour tomber sur le besoin de la personne pour ce repas.
   const NOMS = { petitDejeuner: "Petit-déjeuner", dejeuner: "Déjeuner", collation: "Collation", diner: "Dîner" } as const;
