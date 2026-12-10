@@ -53,7 +53,9 @@ const R: Regle[] = [
   // Œufs et miel
   { re: /^Œuf \(pour lier\)/, par: { vegan: "=Graines de lin moulues 7 g (mélangées à 20 ml d'eau)" }, mots: /œuf/i, etape: [[/l'œuf/g, { vegan: "les graines de lin mélangées à l'eau" }]] },
   { re: /^Jaune d'œuf pour dorer/, par: { vegan: "=Boisson végétale pour dorer 1 c. à soupe" }, etape: [[/de jaune d'œuf mélangé à un peu de (lait|boisson végétale)/g, { vegan: "d'un peu de boisson végétale" }]] },
-  { re: /^Œufs?(?! \(pour lier\))/, par: { vegan: "Tofu soyeux" }, titre: [/omelette/i, { vegan: "brouillade de tofu" }], mots: /œuf/i },
+  { re: /^Œufs \(pâte à crêpes\)/, par: { vegan: "=Graines de lin moulues 10 g (mélangées à 30 ml d'eau)" }, mots: /œuf/i, etape: [[/les œufs battus/g, { vegan: "les graines de lin mélangées à l'eau" }]] },
+  { re: /^Crème de marrons/, par: { keto: "impossible" }, mots: /marron/i },
+  { re: /^Œufs?(?! \(pour lier\)| \(pâte à crêpes\))/, par: { vegan: "Tofu soyeux" }, titre: [/omelette/i, { vegan: "brouillade de tofu" }], mots: /œuf/i },
   { re: /^Miel/, par: { vegan: "Sirop d'érable", "sans-fodmap": "Sirop d'érable", keto: null }, mots: /miel/i },
   // Laitages
   { re: /^Yaourt nature/, par: { vegan: "Yaourt de soja nature enrichi en calcium", paleo: "Yaourt de coco nature", "sans-lactose": "Yaourt sans lactose", "sans-fodmap": "Yaourt sans lactose" }, titre: [/yaourt/i, { vegan: "yaourt de soja", paleo: "yaourt de coco" }], mots: /yaourt/i },
@@ -63,7 +65,7 @@ const R: Regle[] = [
   { re: /^Lait( entier| demi-écrémé)?(?! de coco| végétal| sans lactose| d'amande)/, par: { vegan: "Boisson végétale enrichie en calcium", paleo: "Lait d'amande", keto: "Lait d'amande", "sans-lactose": "Lait sans lactose", "sans-fodmap": "Lait sans lactose" }, mots: /\blait\b/i, etape: [[/\bdu lait\b/g, { vegan: "de la boisson végétale" }], [/\ble lait\b/g, { vegan: "la boisson végétale" }], [/\blait\b/g, { vegan: "boisson végétale", paleo: "lait d'amande", keto: "lait d'amande", "sans-lactose": "lait sans lactose", "sans-fodmap": "lait sans lactose" }]] },
   { re: /^Beurre doux bien froid/, par: { vegan: "Margarine végétale spéciale feuilletage, bien froide", "sans-lactose": "Margarine végétale spéciale feuilletage, bien froide" }, mots: /beurre/i, etape: [[/Le beurre :/g, { vegan: "La margarine :", "sans-lactose": "La margarine :" }], [/le carré de beurre/g, { vegan: "le carré de margarine", "sans-lactose": "le carré de margarine" }], [/le beurre bien froids/g, { vegan: "la margarine bien froides", "sans-lactose": "la margarine bien froides" }], [/le beurre/g, { vegan: "la margarine", "sans-lactose": "la margarine" }], [/place-le/g, { vegan: "place-la", "sans-lactose": "place-la" }], [/aplatis-le/g, { vegan: "aplatis-la", "sans-lactose": "aplatis-la" }], [/Remets-le au frais : il doit rester froid/g, { vegan: "Remets-la au frais : elle doit rester froide", "sans-lactose": "Remets-la au frais : elle doit rester froide" }]] },
   { re: /^Beurre( mou)?(?! doux bien froid)/, par: { vegan: "Huile d'olive", "sans-lactose": "Huile d'olive" }, mots: /beurre/i, etape: [[/le beurre mou|le beurre/g, { vegan: "l'huile d'olive", "sans-lactose": "l'huile d'olive" }]] },
-  { re: /^Crème( fraîche)?/, par: { vegan: "Crème de coco", paleo: "Crème de coco", "sans-lactose": "Crème de coco" }, mots: /crème/i },
+  { re: /^Crème( fraîche)?(?! de (coco|marrons))/, par: { vegan: "Crème de coco", paleo: "Crème de coco", "sans-lactose": "Crème de coco" }, mots: /crème/i },
   // Céréales et féculents
   { re: /^Quinoa/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur" }, titre: [/quinoa/i, { keto: "riz de chou-fleur", paleo: "riz de chou-fleur" }], mots: /quinoa/i },
   { re: /^Riz(?! de chou-fleur)/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur" }, titre: [/riz/i, { keto: "riz de chou-fleur", paleo: "riz de chou-fleur" }], mots: /\briz\b/i },
@@ -86,7 +88,7 @@ const R: Regle[] = [
   { re: /^Ail/, par: { "sans-fodmap": "Huile infusée à l'ail" }, mots: /\bail\b/i },
   { re: /^Champignons?/, par: { "sans-fodmap": "Courgette" }, mots: /champignon/i },
   { re: /^(Pomme|Poire)(?! de terre)/, par: { "sans-fodmap": "Kiwi", keto: "Framboises" }, mots: /pomme|poire/i },
-  { re: /^Banane/, par: { keto: "impossible" }, mots: /banane/i },
+  { re: /^Bananes?\b(?!.*ferme)/, par: { keto: "impossible", "sans-fodmap": "Bananes bien fermes" }, mots: /banane/i },
   { re: /^(Kiwi|Orange|Clémentine|Mangue|Ananas)/, par: { keto: "Framboises" }, mots: /kiwi|orange|clémentine|mangue|ananas/i },
   // Sucres
   { re: /^(Sucre|Sirop d'érable|Sirop d'agave|Dattes)/, par: { keto: null }, mots: /sucre|sirop|dattes/i },
