@@ -507,7 +507,7 @@ export const recettes: Recette[] = [
     astuce: "Trempé toute une nuit, le riz se mixe en une pâte lisse qui remplace la farine : ce pain ne contient aucune céréale avec du gluten.",
   },
   {
-    titre: "Biscuits fourrés coco et chocolat-noisette",
+    titre: "Sablés choco-noisette",
     equipements: ["four"],
     rubrique: "collations",
     sous: "sucrees",
@@ -534,7 +534,7 @@ export const recettes: Recette[] = [
     astuce: "L'huile de coco doit avoir la texture d'un beurre mou, ni liquide ni dure : la pâte se rassemble alors facilement et s'étale sans se casser.",
   },
   {
-    titre: "Biscuits fourrés coco et chocolat-noisette",
+    titre: "Sablés choco-noisette",
     equipements: ["four"],
     rubrique: "collations",
     sous: "sucrees",
