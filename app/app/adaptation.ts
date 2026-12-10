@@ -68,7 +68,7 @@ const R: Regle[] = [
   { re: /^Quinoa/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur" }, titre: [/quinoa/i, { keto: "riz de chou-fleur", paleo: "riz de chou-fleur" }], mots: /quinoa/i },
   { re: /^Riz(?! de chou-fleur)/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur" }, titre: [/riz/i, { keto: "riz de chou-fleur", paleo: "riz de chou-fleur" }], mots: /\briz\b/i },
   { re: /^Pâtes/, par: { keto: "Courgettes en spaghettis", paleo: "Courgettes en spaghettis", "sans-gluten": "Pâtes de riz", "sans-fodmap": "Pâtes de riz" }, mots: /pâtes/i },
-  { re: /^(Patate douce|Pomme de terre|Pommes de terre)/, par: { keto: "Chou-fleur", "sans-fodmap": "Pomme de terre" }, titre: [/patate douce|pommes? de terre/i, { keto: "chou-fleur", "sans-fodmap": "pomme de terre" }], mots: /patate douce|pomme de terre/i },
+  { re: /^(Patate douce|Pomme de terre|Pommes de terre)/, par: { keto: "Chou-fleur", "sans-fodmap": "Pomme de terre" }, titre: [/patate douce|pommes? de terre/i, { keto: "chou-fleur", "sans-fodmap": "pomme de terre" }], mots: /patate douce|pomme de terre/i, etape: [[/patate douce/g, { "sans-fodmap": "pomme de terre" }]] },
   { re: /^(Flocons|Porridge)/, par: { keto: "impossible", paleo: "impossible" }, mots: /flocons/i },
   { re: /^Flocons d'avoine(?! certifiés)/, par: { "sans-gluten": "Flocons d'avoine certifiés sans gluten" } },
   { re: /^Flocons de sarrasin(?! certifiés)/, par: { "sans-gluten": "Flocons de sarrasin certifiés sans gluten" } },

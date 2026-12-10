@@ -25,7 +25,8 @@ export type Recette = {
   // version : deux recettes d'un même groupe. La classique s'affiche sans régime renseigné,
   // sauf si une contrainte de exclutSi s'applique (ex. sans gluten) ou si elle contient des œufs crus
   // et que la personne est fragile ; sinon c'est l'autre version qui s'affiche.
-  version?: { groupe: string; classique: boolean; exclutSi?: string[] };
+  // avecRegime : la classique reste proposée (et adaptée) même quand un régime est renseigné.
+  version?: { groupe: string; classique: boolean; exclutSi?: string[]; avecRegime?: boolean };
   oeufsCrus?: boolean;
   // Appareils nécessaires (voir EQUIPEMENTS dans donnees.ts). « mixeur|blender » : l'un ou l'autre suffit.
   equipements?: string[];
@@ -122,7 +123,8 @@ export const recettes: Recette[] = [
     sous: "pains",
     tags: ["vegetarien"],
     portions: { nombre: 8, unite: "pains", part: 0.25 },
-    sauf: ["sans-gluten", "sans-fodmap", "keto", "paleo"],
+    version: { groupe: "pains-patate-douce", classique: true, exclutSi: ["sans-gluten", "sans-fodmap"], avecRegime: true },
+    sauf: ["keto", "paleo"],
     ingredients: [
       "Patate douce cuite 250 g",
       "Farine de blé T45 500 g",
@@ -144,6 +146,38 @@ export const recettes: Recette[] = [
       "Badigeonne-les de jaune d'œuf mélangé à un peu de lait, parsème de graines de sésame si tu veux, puis fais cuire 15 à 20 minutes à 180 °C, chaleur tournante.",
     ],
     astuce: "La patate douce rend la mie plus moelleuse et lui donne une jolie couleur dorée, avec une petite douceur naturelle.",
+  },
+  {
+    titre: "Pains briochés à la patate douce",
+    equipements: ["four"],
+    rubrique: "fait-maison",
+    sous: "pains",
+    tags: ["vegetarien", "sans-gluten"],
+    portions: { nombre: 8, unite: "pains", part: 0.25 },
+    version: { groupe: "pains-patate-douce", classique: false },
+    sauf: ["keto", "paleo"],
+    ingredients: [
+      "Patate douce cuite 250 g",
+      "Farine mix pain sans gluten 500 g",
+      "Psyllium 10 g",
+      "Levure sèche de boulanger sans gluten 7 g",
+      "Œuf (pour lier) 55 g",
+      "Beurre mou 30 g",
+      "Sucre 12 g",
+      "Sel 6 g",
+      "Lait tiède 180 ml",
+      "Jaune d'œuf pour dorer 1",
+      "Graines de sésame (facultatif)",
+    ],
+    etapes: [
+      "Fais cuire la patate douce épluchée à l'eau ou à la vapeur jusqu'à ce qu'elle soit très tendre, écrase-la en purée et laisse-la refroidir complètement.",
+      "Dans un grand saladier, mélange la farine, le psyllium, la levure, le sucre et le sel. Ajoute la purée de patate douce et l'œuf.",
+      "Verse le lait tiède petit à petit en mélangeant, puis incorpore le beurre mou. Mélange environ 5 minutes : la pâte reste collante, c'est normal. Si elle est trop ferme, ajoute encore un peu de lait.",
+      "Couvre et laisse lever 1 h 30 dans un endroit tiède : la pâte doit nettement gonfler.",
+      "Mouille-toi légèrement les mains, partage la pâte en 8 boules et pose-les sur une plaque recouverte de papier cuisson. Laisse-les lever encore 45 minutes.",
+      "Badigeonne-les de jaune d'œuf mélangé à un peu de lait, parsème de graines de sésame si tu veux, puis fais cuire 20 à 25 minutes à 180 °C, chaleur tournante.",
+    ],
+    astuce: "Le psyllium, une fibre végétale, donne à la pâte l'élasticité qui lui manque sans gluten. La patate douce, elle, garde la mie moelleuse et bien dorée.",
   },
   {
     titre: "Pâte feuilletée sans gluten",
@@ -271,7 +305,7 @@ export function recettesPour(
   const sansRegime = !liste.some((x) => x && x !== "aucun");
   const fragile = !!options.grossesse || maladies.some((m) => DEFENSES_FRAGILES.includes(m));
   const classiqueOk = (r: Recette) =>
-    sansRegime && !(r.version?.exclutSi ?? []).some((x) => c.has(x as never)) && !(r.oeufsCrus && fragile);
+    (sansRegime || !!r.version?.avecRegime) && !(r.version?.exclutSi ?? []).some((x) => c.has(x as never)) && !(r.oeufsCrus && fragile);
   const manque = options.sansEquipements ?? [];
   return recettes
     .filter((r) => (r.equipements ?? []).every((e) => e.split("|").some((x) => !manque.includes(x))))
