@@ -22,8 +22,8 @@ export const cartes9: Carte[] = [
     id: "hta-c3",
     maladies: ["hypertension"],
     theme: "comprendre",
-    titre: "L'hygiène de vie fait partie du traitement",
-    texte: "Les recommandations françaises et européennes proposent à toutes les personnes hypertendues des changements d'hygiène de vie : moins de sel, plus de légumes et de fruits, moins d'alcool, une activité physique régulière, un poids adapté et l'arrêt du tabac. Ils ne remplacent pas un traitement quand ton médecin en prescrit un, mais ils l'aident à mieux marcher. Ne modifie jamais ton traitement sans lui en parler.",
+    titre: "Tes habitudes font baisser ta tension",
+    texte: "Certaines habitudes font vraiment baisser la tension : manger moins salé, plus de légumes et de fruits, boire moins d'alcool, bouger régulièrement, garder un poids adapté et arrêter de fumer. Les recommandations françaises et européennes les conseillent à toutes les personnes hypertendues. Si ton médecin t'a prescrit un traitement, ces habitudes ne le remplacent pas : elles l'aident à mieux marcher. Ne change jamais ton traitement sans lui en parler.",
   },
   {
     id: "hta-a1",
@@ -68,14 +68,14 @@ export const cartes9: Carte[] = [
     maladies: ["hypertension"],
     theme: "pese",
     titre: "L'alcool fait monter la tension",
-    texte: "Une grande analyse d'essais montre que réduire l'alcool fait baisser la tension, surtout chez les personnes qui boivent plus de deux verres par jour. Le moins possible est le mieux. Si tu bois, garde-le pour les occasions et jamais en grande quantité.",
+    texte: "Plus on boit d'alcool, plus la tension monte. À l'inverse, boire moins la fait baisser : une grande analyse d'études l'a montré, surtout chez les personnes qui buvaient plus de deux verres par jour. Avec une hypertension, le mieux est d'en boire le moins possible, et seulement de temps en temps.",
   },
   {
     id: "hta-p3",
     maladies: ["hypertension"],
     theme: "pese",
     titre: "La réglisse : à éviter",
-    texte: "La réglisse contient de la glycyrrhizine, une substance qui fait retenir le sel et peut faire monter la tension quand on en consomme régulièrement. On la trouve dans les bonbons à la réglisse, certaines tisanes, le pastis sans alcool et certaines boissons anisées. Avec une hypertension, mieux vaut l'éviter.",
+    texte: "La réglisse contient de la glycyrrhizine : elle retient le sel et fait monter la tension quand on en consomme régulièrement. On la trouve dans les bonbons à la réglisse, certaines tisanes, le pastis sans alcool et certaines boissons anisées. Avec une hypertension, mieux vaut l'éviter.",
   },
   {
     id: "hta-p4",
