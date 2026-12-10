@@ -30,6 +30,10 @@ export type Recette = {
   oeufsCrus?: boolean;
   // Appareils nécessaires (voir EQUIPEMENTS dans donnees.ts). « mixeur|blender » : l'un ou l'autre suffit.
   equipements?: string[];
+  // sansAppareil : étapes réécrites quand la personne n'a pas cet appareil (ex. courge à la poêle sans four).
+  sansAppareil?: { appareil: string; etapes: [string, string][] }[];
+  // aussi : autres rubriques où la recette apparaît.
+  aussi?: { rubrique: string; sous: string; detail?: string }[];
 };
 
 // Pâte à crêpes : version au blé et version sans gluten (farine de riz et fécule), partagées par les recettes de crêpes.
@@ -272,10 +276,22 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Salade de fête, courge rôtie, lentilles et grenade",
-    equipements: ["four"],
+    equipements: ["four|plaques"],
+    sansAppareil: [
+      {
+        appareil: "four",
+        etapes: [
+          [
+            "Préchauffe le four à 190 °C. Coupe la courge en dés et mets-les sur une plaque avec un filet d'huile d'olive, le thym et le zaatar. Fais rôtir 25 à 30 minutes.",
+            "Coupe la courge en dés et fais-les revenir 15 à 20 minutes à feu moyen dans une poêle avec un filet d'huile d'olive, le thym et le zaatar, en remuant de temps en temps, jusqu'à ce que tout soit tendre et bien doré.",
+          ],
+        ],
+      },
+    ],
     rubrique: "repas",
     sous: "themes",
     detail: "noel",
+    aussi: [{ rubrique: "repas", sous: "de-saison", detail: "automne" }],
     tags: ["vegetarien", "sans-gluten"],
     ingredients: [
       "Courge butternut 250 g",
@@ -437,5 +453,20 @@ export function recettesPour(
       return r.version.classique === montrerClassique;
     })
     .map((r) => (options.prendCollation !== false || r.rubrique !== "collations" ? r : { ...r, rubrique: "petits-dejeuners", sous: r.sous === "salees" ? "sales" : "sucres" }))
+    .map((r) => {
+      // Sans un appareil, on réécrit les étapes avec l'autre (avant l'adaptation au régime, qui les relit ensuite).
+      const alt = (r.sansAppareil ?? []).filter((a) => manque.includes(a.appareil));
+      if (!alt.length || !r.etapes) return r;
+      let etapes = r.etapes;
+      for (const a of alt) for (const [de, vers] of a.etapes) etapes = etapes.map((e) => (e === de ? vers : e));
+      return { ...r, etapes };
+    })
     .map((r) => adapterRecette(r, c)).filter((r): r is Recette => r !== null);
+}
+
+// La recette est-elle rangée à cet endroit (place principale ou « aussi ») ?
+export function estDans(x: Recette, rubrique: string, sous?: string, detail?: string): boolean {
+  return [{ rubrique: x.rubrique, sous: x.sous, detail: x.detail }, ...(x.aussi ?? [])].some(
+    (p) => p.rubrique === rubrique && (sous === undefined || p.sous === sous) && (detail === undefined || p.detail === detail),
+  );
 }

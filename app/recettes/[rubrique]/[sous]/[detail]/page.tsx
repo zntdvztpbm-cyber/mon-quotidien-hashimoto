@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { trouverRubrique } from "../../../rubriques";
 import ListeRecettes from "../../../ListeRecettes";
+import { estDans } from "../../../../app/donnees";
 
 export default async function PageDetail({ params, searchParams }: { params: Promise<{ rubrique: string; sous: string; detail: string }>; searchParams: Promise<{ regime?: string }> }) {
   const { rubrique, sous, detail } = await params;
@@ -14,7 +15,7 @@ export default async function PageDetail({ params, searchParams }: { params: Pro
       titre={d.label}
       retour={{ href: `/recettes/${r.id}/${s.id}`, label: s.label }}
       ici={`/recettes/${r.id}/${s.id}/${d.id}`}
-      garder={(x) => x.rubrique === r.id && x.sous === s.id && x.detail === d.id}
+      garder={(x) => estDans(x, r.id, s.id, d.id)}
       regime={regime}
     />
   );

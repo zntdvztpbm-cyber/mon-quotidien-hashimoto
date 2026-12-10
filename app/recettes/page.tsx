@@ -2,7 +2,7 @@ import { lecteur } from "@/lib/acces";
 import { chargerBesoins } from "@/lib/profil";
 import Verificateur from "../compatibilite/Verificateur";
 import type { SituationId } from "../compatibilite/avis";
-import { recettesPour } from "../app/donnees";
+import { recettesPour, estDans } from "../app/donnees";
 import { RUBRIQUES } from "./rubriques";
 import Tuiles from "./Tuiles";
 import CycleRecettes from "./Cycle";
@@ -73,7 +73,7 @@ export default async function Recettes() {
         </div>
         {montrerCycle && <CycleRecettes actuelle={actuelle} />}
         <Tuiles
-          items={RUBRIQUES.filter((r) => r.id !== "collations" || profil.prend_collation !== false).map((r) => ({ href: `/recettes/${r.id}`, label: r.label, accroche: r.accroche, nombre: toutes.filter((x) => x.rubrique === r.id).length }))}
+          items={RUBRIQUES.filter((r) => r.id !== "collations" || profil.prend_collation !== false).map((r) => ({ href: `/recettes/${r.id}`, label: r.label, accroche: r.accroche, nombre: toutes.filter((x) => estDans(x, r.id)).length }))}
         />
       </section>
 

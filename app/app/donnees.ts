@@ -1,7 +1,7 @@
 import type { Regime } from "./recettes";
 
 export type { Regime, Recette } from "./recettes";
-export { recettes, recettesPour } from "./recettes";
+export { recettes, recettesPour, estDans } from "./recettes";
 
 export const maladiesChoix: { id: string; label: string; phrase: string }[] = [
   { id: "hashimoto", label: "Hashimoto", phrase: "tu vis avec Hashimoto" },
