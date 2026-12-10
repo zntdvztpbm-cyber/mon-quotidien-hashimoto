@@ -20,7 +20,10 @@ export type Recette = {
   astuce: string;
   portions?: { nombre: number; unite: string; part: number; partJour?: number; conseil?: number };
   // base : préparation qui sert à d'autres recettes (pâte à tarte…). Quantités fixes, calories pour 100 g et par part.
-  base?: { parts: number; pour: string };
+  // base.unite + base.part : un pain à trancher (part = part du déjeuner pour la portion conseillée).
+  base?: { parts: number; pour: string; unite?: string; part?: number };
+  // seulementSi : visible uniquement quand l'une de ces contraintes s'applique (ex. pain de riz : sans gluten).
+  seulementSi?: string[];
   sauf?: string[];
   // version : deux recettes d'un même groupe. La classique s'affiche sans régime renseigné,
   // sauf si une contrainte de exclutSi s'applique (ex. sans gluten) ou si elle contient des œufs crus
@@ -476,6 +479,33 @@ export const recettes: Recette[] = [
     astuce: "Sans dattes ni sirop, ces barres sont peu sucrées : le chocolat à 85 % et la fleur de sel leur donnent tout leur goût.",
   },
   {
+    titre: "Pain de riz sans farine",
+    equipements: ["four", "mixeur|blender"],
+    rubrique: "fait-maison",
+    sous: "pains",
+    tags: ["vegan", "vegetarien", "sans-gluten", "sans-lactose"],
+    seulementSi: ["sans-gluten"],
+    sauf: ["keto", "paleo"],
+    base: { parts: 12, pour: "un pain", unite: "tranches", part: 0.25 },
+    ingredients: [
+      "Riz blanc (cru) 370 g",
+      "Eau 240 ml",
+      "Levure sèche de boulanger sans gluten 7 g",
+      "Sucre 4 g",
+      "Sel 6 g",
+      "Huile d'olive 25 g",
+      "Graines de sésame 10 g",
+    ],
+    etapes: [
+      "La veille, mets le riz dans un saladier, couvre-le largement d'eau et laisse-le tremper toute la nuit.",
+      "Le lendemain, égoutte le riz et mets-le dans le blender avec les 240 ml d'eau, la levure, le sucre, le sel et l'huile d'olive.",
+      "Mixe jusqu'à obtenir une pâte parfaitement lisse, sans aucun grain.",
+      "Verse dans un moule à cake recouvert de papier cuisson et parsème de graines de sésame. Couvre et laisse lever 45 minutes dans un endroit tiède.",
+      "Fais cuire 50 minutes à 200 °C, puis laisse refroidir complètement avant de trancher. Il se garde 3 jours dans un torchon, ou 2 mois au congélateur en tranches.",
+    ],
+    astuce: "Trempé toute une nuit, le riz se mixe en une pâte lisse qui remplace la farine : ce pain ne contient aucune céréale avec du gluten.",
+  },
+  {
     titre: "Pâte feuilletée sans gluten",
     rubrique: "fait-maison",
     sous: "pates",
@@ -604,6 +634,7 @@ export function recettesPour(
     (sansRegime || !!r.version?.avecRegime) && !(r.version?.exclutSi ?? []).some((x) => c.has(x as never)) && !(r.oeufsCrus && fragile);
   const manque = options.sansEquipements ?? [];
   return recettes
+    .filter((r) => !r.seulementSi || r.seulementSi.some((x) => c.has(x as never)))
     .filter((r) => (r.equipements ?? []).every((e) => e.split("|").some((x) => !manque.includes(x))))
     .filter((r) => {
       if (!r.version) return !(r.oeufsCrus && fragile);

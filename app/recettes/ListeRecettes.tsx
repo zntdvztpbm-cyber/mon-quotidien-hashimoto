@@ -44,6 +44,10 @@ export default async function ListeRecettes({
       const poids = ingredients.reduce((s, i) => s + Number((i.match(/(\d+(?:,\d+)?)\s?(g|ml)\b/)?.[1] ?? "0").replace(",", ".")), 0);
       const pour100 = poids ? Math.round((kcal / poids) * 100 / 5) * 5 : 0;
       const parPart = Math.round(kcal / x.base.parts / 5) * 5;
+      if (x.base.unite) {
+        const n = total ? Math.max(1, Math.round((total * repartition.dejeuner * (x.base.part ?? 0.25)) / (kcal / x.base.parts))) : 1;
+        return [{ label: "", kcal, ingredients, portion: `Environ ${Math.round(kcal / 10) * 10} kcal pour tout le pain, soit environ ${parPart} kcal par tranche (${x.base.parts} ${x.base.unite}). Portion conseillée pour toi : ${n} ${n > 1 ? x.base.unite : x.base.unite.replace(/s$/, "")} par repas.` }];
+      }
       return [{ label: "", kcal, ingredients, portion: `Environ ${Math.round(kcal / 10) * 10} kcal pour toute la pâte (${pour100} kcal pour 100 g), soit environ ${parPart} kcal de pâte par part pour ${x.base.pour} de ${x.base.parts} parts.` }];
     }
     if (x.portions) {
