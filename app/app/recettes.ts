@@ -84,13 +84,13 @@ export const recettes: Recette[] = [
     astuce: "Le saumon apporte des oméga-3, bons pour le cœur, et de la vitamine D, utile aux os et aux défenses ; l'huile d'olive aide à l'absorber. Le fer des épinards et le magnésium des graines de courge aident à réduire la fatigue, et le citron fait mieux absorber le fer. Le curcuma contient de la curcumine, étudiée pour ses effets anti-inflammatoires, et le poivre la rend bien mieux assimilée.",
   },
   {
-    titre: "Porridge de sarrasin, banane, noix",
+    titre: "Porridge de sarrasin, kiwi, noix",
     equipements: ["plaques"],
     phases: ["menstruelle"],
     rubrique: "petits-dejeuners",
     sous: "sucres",
     tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten", "sans-fodmap"],
-    ingredients: ["Flocons de sarrasin 50 g", "Lait végétal au choix 200 ml (amande ou riz si tu évites les FODMAP)", "Banane encore ferme 100 g", "Noix 15 g", "Graines de chia 5 g", "Cannelle 1 g", "Kiwi 80 g à côté"],
+    ingredients: ["Flocons de sarrasin 50 g", "Lait végétal au choix 200 ml (amande ou riz si tu évites les FODMAP)", "Kiwis en rondelles 160 g (environ 2)", "Noix 15 g", "Graines de chia 5 g", "Cannelle 1 g"],
     astuce: "Le sarrasin apporte du fer végétal, utile contre la fatigue, et la vitamine C du kiwi aide ton corps à bien l'absorber. Garde le thé ou le café à distance du repas : ils freinent l'absorption du fer.",
   },
   {
