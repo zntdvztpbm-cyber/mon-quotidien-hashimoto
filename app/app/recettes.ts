@@ -19,6 +19,8 @@ export type Recette = {
   etapes?: string[];
   astuce: string;
   portions?: { nombre: number; unite: string; part: number };
+  // base : préparation qui sert à d'autres recettes (pâte à tarte…). Quantités fixes, calories pour 100 g et par part.
+  base?: { parts: number; pour: string };
   sauf?: string[];
 };
 
@@ -99,6 +101,31 @@ export const recettes: Recette[] = [
       "Badigeonne-les d'un peu de lait pour qu'ils dorent, puis fais-les cuire 20 à 25 minutes à 180 °C.",
     ],
     astuce: "La purée de pomme de terre garde la mie moelleuse, et le psyllium, une fibre végétale, remplace l'élasticité que le gluten apporte d'habitude à la pâte.",
+  },
+  {
+    titre: "Pâte feuilletée sans gluten",
+    rubrique: "fait-maison",
+    sous: "pates",
+    tags: ["sans-gluten"],
+    base: { parts: 6, pour: "une tarte" },
+    sauf: ["keto", "paleo"],
+    ingredients: [
+      "Farine de riz 120 g",
+      "Fécule de maïs ou de pomme de terre 80 g",
+      "Psyllium blond 5 g",
+      "Sel 5 g",
+      "Eau froide 150 ml",
+      "Beurre doux bien froid 200 g",
+    ],
+    etapes: [
+      "La détrempe : dans un saladier, mélange la farine de riz, la fécule, le sel et le psyllium. Verse l'eau froide petit à petit en mélangeant jusqu'à obtenir une pâte homogène. Filme-la et laisse-la 1 heure au réfrigérateur : le psyllium a besoin de ce temps pour bien s'hydrater.",
+      "Le beurre : place-le entre deux feuilles de papier cuisson et aplatis-le au rouleau en un carré d'environ 15 cm de côté. Remets-le au frais : il doit rester froid, mais assez souple pour se travailler sans casser.",
+      "Étale la détrempe entre deux feuilles de papier cuisson, pose le carré de beurre au centre et rabats les bords de la pâte pour l'enfermer complètement.",
+      "Premier tour : étale doucement la pâte en long rectangle, puis plie-la en trois comme une lettre. Filme-la et laisse-la 30 minutes au réfrigérateur.",
+      "Deuxième tour : tourne la pâte d'un quart de tour, étale-la de nouveau en rectangle et plie-la en trois. Remets-la 30 minutes au frais avant de l'utiliser.",
+      "Pour réussir : garde la pâte et le beurre bien froids, respecte les temps de repos, étale sans forcer sur le rouleau et travaille toujours entre deux feuilles de papier cuisson.",
+    ],
+    astuce: "Sans gluten, la pâte n'a pas de réseau élastique et se fissure facilement. Le psyllium, une fibre végétale, retient l'eau et lui redonne de la souplesse.",
   },
 ];
 

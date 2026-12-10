@@ -37,6 +37,15 @@ export default async function ListeRecettes({
   const NOMS = { petitDejeuner: "Petit-déjeuner", dejeuner: "Déjeuner", collation: "Collation", diner: "Dîner" } as const;
   const versions = (x: Recette): Version[] => {
     const base = kcalRecette(x.ingredients);
+    if (x.base) {
+      // Préparation de base : quantités fixes, calories pour 100 g et par part.
+      const ingredients = arrondirOeufs(x.ingredients);
+      const kcal = kcalRecette(ingredients);
+      const poids = ingredients.reduce((s, i) => s + Number((i.match(/(\d+(?:,\d+)?)\s?(g|ml)\b/)?.[1] ?? "0").replace(",", ".")), 0);
+      const pour100 = poids ? Math.round((kcal / poids) * 100 / 5) * 5 : 0;
+      const parPart = Math.round(kcal / x.base.parts / 5) * 5;
+      return [{ label: "", kcal, ingredients, portion: `Environ ${Math.round(kcal / 10) * 10} kcal pour toute la pâte (${pour100} kcal pour 100 g), soit environ ${parPart} kcal de pâte par part pour ${x.base.pour} de ${x.base.parts} parts.` }];
+    }
     if (x.portions) {
       // Préparation maison : toujours le même nombre de portions, chacune à la taille conseillée pour la personne.
       const p = x.portions;
