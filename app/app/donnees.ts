@@ -20,12 +20,14 @@ export const maladiesChoix: { id: string; label: string; phrase: string }[] = [
 ];
 
 // Équipement de cuisine : une recette qui demande un appareil absent n'est pas proposée.
+// Le robot cuiseur est décoché par défaut (valeur par défaut de equipements_absents en base).
 export const EQUIPEMENTS: { id: string; label: string }[] = [
   { id: "four", label: "Four" },
   { id: "plaques", label: "Plaques de cuisson" },
   { id: "micro-ondes", label: "Micro-ondes" },
   { id: "mixeur", label: "Mixeur ou blender" },
   { id: "batteur", label: "Batteur électrique ou robot pâtissier" },
+  { id: "robot-cuiseur", label: "Robot cuiseur (Thermomix, Monsieur Cuisine, Companion, Cookeo…)" },
 ];
 
 export const regimes: { id: Regime; label: string; phrase: string }[] = [
