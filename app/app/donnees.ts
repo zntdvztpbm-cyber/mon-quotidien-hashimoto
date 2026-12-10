@@ -19,6 +19,15 @@ export const maladiesChoix: { id: string; label: string; phrase: string }[] = [
   { id: "hypertension", label: "Hypertension", phrase: "tu as de l'hypertension" },
 ];
 
+// Équipement de cuisine : une recette qui demande un appareil absent n'est pas proposée.
+export const EQUIPEMENTS: { id: string; label: string }[] = [
+  { id: "four", label: "Four" },
+  { id: "plaques", label: "Plaques de cuisson" },
+  { id: "micro-ondes", label: "Micro-ondes" },
+  { id: "mixeur", label: "Mixeur ou blender" },
+  { id: "batteur", label: "Batteur électrique ou robot pâtissier" },
+];
+
 export const regimes: { id: Regime; label: string; phrase: string }[] = [
   { id: "sans-lactose", label: "Sans lactose", phrase: "sans lactose" },
   { id: "sans-gluten", label: "Sans gluten", phrase: "sans gluten" },

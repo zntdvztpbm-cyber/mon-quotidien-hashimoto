@@ -27,11 +27,14 @@ export type Recette = {
   // et que la personne est fragile ; sinon c'est l'autre version qui s'affiche.
   version?: { groupe: string; classique: boolean; exclutSi?: string[] };
   oeufsCrus?: boolean;
+  // Appareils nécessaires (voir EQUIPEMENTS dans donnees.ts).
+  equipements?: string[];
 };
 
 export const recettes: Recette[] = [
   {
     titre: "Bowl saumon, patate douce, épinards",
+    equipements: ["plaques"],
     phases: ["menstruelle", "luteale"],
     rubrique: "repas",
     sous: "cuisine-du-monde",
@@ -42,6 +45,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Porridge de sarrasin, banane, noix",
+    equipements: ["plaques"],
     phases: ["menstruelle"],
     rubrique: "petits-dejeuners",
     sous: "sucres",
@@ -51,6 +55,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Curry de lentilles corail et lait de coco",
+    equipements: ["plaques"],
     phases: ["menstruelle"],
     rubrique: "repas",
     sous: "cuisine-du-monde",
@@ -61,6 +66,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Omelette courgette et chèvre, yaourt en dessert",
+    equipements: ["plaques"],
     phases: ["luteale"],
     rubrique: "petits-dejeuners",
     sous: "sales",
@@ -70,6 +76,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Poulet rôti, quinoa, brocoli",
+    equipements: ["four", "plaques"],
     phases: ["menstruelle"],
     rubrique: "repas",
     sous: "de-saison",
@@ -80,6 +87,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Pains burger moelleux à la pomme de terre",
+    equipements: ["four", "plaques"],
     rubrique: "fait-maison",
     sous: "pains",
     tags: ["sans-gluten"],
@@ -159,6 +167,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Mousse aux châtaignes",
+    equipements: ["mixeur", "batteur"],
     rubrique: "collations",
     sous: "sucrees",
     tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten"],
@@ -186,6 +195,7 @@ export const recettes: Recette[] = [
   },
   {
     titre: "Mousse aux châtaignes",
+    equipements: ["mixeur", "batteur"],
     rubrique: "collations",
     sous: "sucrees",
     tags: ["vegetarien", "sans-gluten"],
@@ -219,10 +229,11 @@ const DEFENSES_FRAGILES = ["cancer", "lupus", "polyarthrite", "crohn", "rectocol
 
 // options.prendCollation = false : les collations passent au petit-déjeuner (sucrées → Sucrés, salées → Salés).
 // options.grossesse : pas d'œufs crus non plus.
+// options.sansEquipements : appareils que la personne n'a pas.
 export function recettesPour(
   regimes?: string | string[],
   maladie?: string | string[],
-  options: { prendCollation?: boolean; grossesse?: boolean } = {},
+  options: { prendCollation?: boolean; grossesse?: boolean; sansEquipements?: string[] | null } = {},
 ): Recette[] {
   const maladies = Array.isArray(maladie) ? maladie : maladie ? [maladie] : [];
   const liste = Array.isArray(regimes) ? regimes : regimes ? regimes.split(",") : [];
@@ -231,7 +242,9 @@ export function recettesPour(
   const fragile = !!options.grossesse || maladies.some((m) => DEFENSES_FRAGILES.includes(m));
   const classiqueOk = (r: Recette) =>
     sansRegime && !(r.version?.exclutSi ?? []).some((x) => c.has(x as never)) && !(r.oeufsCrus && fragile);
+  const manque = options.sansEquipements ?? [];
   return recettes
+    .filter((r) => !(r.equipements ?? []).some((e) => manque.includes(e)))
     .filter((r) => {
       if (!r.version) return !(r.oeufsCrus && fragile);
       const classique = recettes.find((x) => x.version?.groupe === r.version!.groupe && x.version.classique);

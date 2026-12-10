@@ -7,7 +7,7 @@ import { clientAdmin, clientSupabase } from "@/lib/supabase";
 import { membreConnecte } from "@/lib/acces";
 import { NIVEAUX } from "@/lib/besoins";
 import { dateNaissance } from "@/lib/profil";
-import { regimes, phasesHashimoto, maladiesChoix, gGenes, besoins } from "../app/donnees";
+import { regimes, phasesHashimoto, maladiesChoix, gGenes, besoins, EQUIPEMENTS } from "../app/donnees";
 
 function nombre(donnees: FormData, nom: string, min: number, max: number): number | null {
   const n = Number(String(donnees.get(nom) ?? "").replace(",", ".").trim());
@@ -69,6 +69,7 @@ export async function enregistrerMesures(donnees: FormData) {
     poids_kg: Math.round(poids * 10) / 10,
     nap,
     prend_collation: donnees.get("prend_collation") === "oui",
+    equipements_absents: EQUIPEMENTS.map((e) => e.id).filter((id) => !donnees.getAll("equipements").includes(id)),
     grossesse: sexe === "femme" && ["1", "2", "3"].includes(String(donnees.get("grossesse"))) ? Number(donnees.get("grossesse")) : null,
     allaitement: sexe === "femme" && donnees.get("allaitement") === "oui",
     sport_type: null,

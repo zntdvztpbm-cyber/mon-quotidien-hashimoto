@@ -2,7 +2,7 @@ import Link from "next/link";
 import { membreConnecte } from "@/lib/acces";
 import { clientAdmin } from "@/lib/supabase";
 import { NIVEAUX } from "@/lib/besoins";
-import { regimes, phasesHashimoto, maladiesChoix, gGenes, besoins } from "../app/donnees";
+import { regimes, phasesHashimoto, maladiesChoix, gGenes, besoins, EQUIPEMENTS } from "../app/donnees";
 import { changerMotDePasse, enregistrerInfos, enregistrerMesures, enregistrerSituation, enregistrerVisibilite } from "./actions";
 import PhotoProfil from "./PhotoProfil";
 import CaseSuivi from "./CaseSuivi";
@@ -38,7 +38,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
 
   const { data } = await clientAdmin()
     .from("abonnes")
-    .select("pathologies, sexe, taille_cm, poids_kg, nap, regimes, prend_collation, grossesse, allaitement, phase_thyroide, pseudo, photo, prenom, date_naissance, genes, besoins, visible, ville, montrer_maladies, montrer_regimes, suivre_position")
+    .select("pathologies, sexe, taille_cm, poids_kg, nap, regimes, prend_collation, equipements_absents, grossesse, allaitement, phase_thyroide, pseudo, photo, prenom, date_naissance, genes, besoins, visible, ville, montrer_maladies, montrer_regimes, suivre_position")
     .eq("email", email)
     .maybeSingle();
   const p = data ?? null;
@@ -264,9 +264,22 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
             <input type="checkbox" name="prend_collation" value="oui" defaultChecked={p?.prend_collation !== false} className="mt-1 h-5 w-5 accent-sauge" />
             <span>
               <span className="block text-lg">Je prends une collation dans la journée</span>
-              <span className="block text-sm text-brun/70">Sans collation, tes besoins se répartissent entre le petit-déjeuner, le déjeuner et le dîner.</span>
+              <span className="block text-sm text-brun/70">Sans collation, tes besoins se répartissent entre le petit-déjeuner, le déjeuner et le dîner, et les recettes de collation passent au petit-déjeuner.</span>
             </span>
           </label>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-lg font-semibold">Ton équipement de cuisine</legend>
+          <p className="text-sm text-brun/70">Coche ce que tu as : je ne te propose pas de recette qui demande un appareil que tu n&rsquo;as pas.</p>
+          <div className="mt-2 space-y-2">
+            {EQUIPEMENTS.map((e) => (
+              <label key={e.id} className="flex cursor-pointer items-center gap-4 rounded-2xl border border-sauge/40 bg-white px-5 py-4">
+                <input type="checkbox" name="equipements" value={e.id} defaultChecked={!((p?.equipements_absents as string[] | null) ?? []).includes(e.id)} className="h-5 w-5 accent-sauge" />
+                <span className="text-lg">{e.label}</span>
+              </label>
+            ))}
+          </div>
         </fieldset>
 
         <fieldset>

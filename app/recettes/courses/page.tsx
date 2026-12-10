@@ -18,7 +18,7 @@ export default async function Courses() {
   const combinaisons = Array.from({ length: 2 ** enregistres.length }, (_, n) => enregistres.filter((_, i) => n & (1 << i)));
   const parTitre = new Map<string, { ingredients: string[]; rubrique: string; portions?: { nombre: number; part: number; partJour?: number } }>();
   // Toutes les bulles actives d'abord : à titre égal, c'est la version de ses régimes qui compte.
-  for (const c of combinaisons.reverse()) for (const r of recettesPour(c.length ? c : ["aucun"], pathologies, { prendCollation: profil.prend_collation !== false, grossesse: !!profil.grossesse })) if (!parTitre.has(r.titre)) parTitre.set(r.titre, r);
+  for (const c of combinaisons.reverse()) for (const r of recettesPour(c.length ? c : ["aucun"], pathologies, { prendCollation: profil.prend_collation !== false, grossesse: !!profil.grossesse, sansEquipements: profil.equipements_absents })) if (!parTitre.has(r.titre)) parTitre.set(r.titre, r);
   // Quantités comme dans la recette : pour les repas, celles du déjeuner.
   const facteurDe = (ingredients: string[], rubrique: string, p?: { nombre: number; part: number; partJour?: number }) => {
     const base = kcalRecette(ingredients);

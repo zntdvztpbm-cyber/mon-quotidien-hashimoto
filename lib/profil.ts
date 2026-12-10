@@ -1,7 +1,7 @@
 import { clientAdmin } from "@/lib/supabase";
 import { ALLAITEMENT_KCAL, CANCER_MIN_KCAL_KG, GROSSESSE_KCAL, facteurPortion, metabolismeBase, profilComplet, repartition, type Profil } from "@/lib/besoins";
 
-export type DonneesProfil = Profil & { pathologies?: string[]; regimes?: string[] | null; sport_type?: string | null; sport_seances?: number | null; sport_minutes?: number | null; prend_collation?: boolean | null; grossesse?: number | null; allaitement?: boolean | null };
+export type DonneesProfil = Profil & { pathologies?: string[]; regimes?: string[] | null; sport_type?: string | null; sport_seances?: number | null; sport_minutes?: number | null; prend_collation?: boolean | null; equipements_absents?: string[] | null; grossesse?: number | null; allaitement?: boolean | null };
 
 // Profil, activités du jour et besoins calculés. Sans compte (aperçu), tout est vide.
 export async function chargerBesoins(email: string | null, pathologies: string[]) {
@@ -10,7 +10,7 @@ export async function chargerBesoins(email: string | null, pathologies: string[]
 
   const { data } = await clientAdmin()
     .from("abonnes")
-    .select("pathologies, sexe, annee_naissance, taille_cm, poids_kg, nap, regimes, sport_type, sport_seances, sport_minutes, prend_collation, grossesse, allaitement")
+    .select("pathologies, sexe, annee_naissance, taille_cm, poids_kg, nap, regimes, sport_type, sport_seances, sport_minutes, prend_collation, equipements_absents, grossesse, allaitement")
     .eq("email", email)
     .maybeSingle();
   const profil = (data ?? { pathologies }) as DonneesProfil;

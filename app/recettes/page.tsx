@@ -44,7 +44,7 @@ export default async function Recettes() {
     actuelle = phaseDuJour(debut, Number(ab?.duree_cycle) || 28);
   }
   // Recettes compatibles avec la situation et les régimes enregistrés (nombre affiché sous chaque rubrique).
-  const toutes = recettesPour(enregistres.length ? enregistres : ["aucun"], pathologies, { prendCollation: profil.prend_collation !== false, grossesse: !!profil.grossesse });
+  const toutes = recettesPour(enregistres.length ? enregistres : ["aucun"], pathologies, { prendCollation: profil.prend_collation !== false, grossesse: !!profil.grossesse, sansEquipements: profil.equipements_absents });
 
   return (
     <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
