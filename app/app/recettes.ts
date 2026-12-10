@@ -21,7 +21,8 @@ export type Recette = {
   portions?: { nombre: number; unite: string; part: number; partJour?: number; conseil?: number };
   // base : préparation qui sert à d'autres recettes (pâte à tarte…). Quantités fixes, calories pour 100 g et par part.
   // base.unite + base.part : un pain à trancher (part = part du déjeuner pour la portion conseillée).
-  base?: { parts: number; pour: string; unite?: string; part?: number };
+  // tout : « le pain », « le pot »… ; conseil : portion conseillée fixe (ex. « 1 cuillère à soupe par tartine »).
+  base?: { parts: number; pour: string; unite?: string; part?: number; tout?: string; conseil?: string };
   // seulementSi : visible uniquement quand l'une de ces contraintes s'applique (ex. pain de riz : sans gluten).
   seulementSi?: string[];
   sauf?: string[];
@@ -506,12 +507,12 @@ export const recettes: Recette[] = [
     astuce: "Trempé toute une nuit, le riz se mixe en une pâte lisse qui remplace la farine : ce pain ne contient aucune céréale avec du gluten.",
   },
   {
-    titre: "Biscuits à la noix de coco",
+    titre: "Biscuits fourrés coco et chocolat-noisette",
     equipements: ["four"],
     rubrique: "collations",
     sous: "sucrees",
     tags: ["vegan", "vegetarien", "sans-lactose"],
-    portions: { nombre: 10, unite: "biscuits", part: 1, partJour: 0.1, conseil: 1 },
+    portions: { nombre: 5, unite: "biscuits fourrés", part: 1, partJour: 0.1, conseil: 1 },
     version: { groupe: "biscuits-coco", classique: true, exclutSi: ["sans-gluten", "sans-fodmap"], avecRegime: true },
     ingredients: [
       "Sucre 115 g",
@@ -520,23 +521,25 @@ export const recettes: Recette[] = [
       "Sel 1 g",
       "Huile de coco 115 g",
       "Eau 40 ml",
+      "Pâte à tartiner chocolat-noisette maison 100 g",
     ],
     etapes: [
       "Dans un saladier, mélange le sucre, la noix de coco râpée, la farine et le sel.",
       "Ajoute l'huile de coco, qui doit être molle comme un beurre pommade : fais-la fondre à moitié si elle est trop dure. Verse l'eau et mélange du bout des doigts jusqu'à former une boule de pâte.",
       "Étale la pâte sur 2 mm d'épaisseur entre deux feuilles de papier cuisson, puis place-la 30 minutes au réfrigérateur.",
       "Préchauffe le four à 170 °C. Découpe 10 disques de 8 cm avec un emporte-pièce ou un verre, et pose-les sur une plaque recouverte de papier cuisson.",
-      "Fais cuire 15 à 20 minutes, jusqu'à ce qu'ils soient bien dorés. Laisse-les refroidir sur une grille : ils durcissent en refroidissant. Ils se gardent 2 semaines dans une boîte hermétique.",
+      "Fais cuire 15 à 20 minutes, jusqu'à ce qu'ils soient bien dorés. Laisse-les refroidir sur une grille : ils durcissent en refroidissant.",
+      "Quand ils sont bien froids, étale une bonne cuillerée de pâte à tartiner chocolat-noisette sur 5 biscuits et recouvre-les avec les 5 autres. Fourrés, ils se gardent une semaine dans une boîte hermétique.",
     ],
     astuce: "L'huile de coco doit avoir la texture d'un beurre mou, ni liquide ni dure : la pâte se rassemble alors facilement et s'étale sans se casser.",
   },
   {
-    titre: "Biscuits à la noix de coco",
+    titre: "Biscuits fourrés coco et chocolat-noisette",
     equipements: ["four"],
     rubrique: "collations",
     sous: "sucrees",
     tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten"],
-    portions: { nombre: 10, unite: "biscuits", part: 1, partJour: 0.1, conseil: 1 },
+    portions: { nombre: 5, unite: "biscuits fourrés", part: 1, partJour: 0.1, conseil: 1 },
     version: { groupe: "biscuits-coco", classique: false },
     ingredients: [
       "Sucre 115 g",
@@ -545,15 +548,47 @@ export const recettes: Recette[] = [
       "Sel 1 g",
       "Huile de coco 115 g",
       "Eau 40 ml",
+      "Pâte à tartiner chocolat-noisette maison 100 g",
     ],
     etapes: [
       "Dans un saladier, mélange le sucre, la noix de coco râpée, la farine et le sel.",
       "Ajoute l'huile de coco, qui doit être molle comme un beurre pommade : fais-la fondre à moitié si elle est trop dure. Verse l'eau et mélange du bout des doigts jusqu'à former une boule de pâte.",
       "Étale la pâte sur 2 mm d'épaisseur entre deux feuilles de papier cuisson, puis place-la 30 minutes au réfrigérateur.",
       "Préchauffe le four à 170 °C. Découpe 10 disques de 8 cm avec un emporte-pièce ou un verre, et pose-les sur une plaque recouverte de papier cuisson.",
-      "Fais cuire 15 à 20 minutes, jusqu'à ce qu'ils soient bien dorés. Laisse-les refroidir sur une grille : ils durcissent en refroidissant. Ils se gardent 2 semaines dans une boîte hermétique.",
+      "Fais cuire 15 à 20 minutes, jusqu'à ce qu'ils soient bien dorés. Laisse-les refroidir sur une grille : ils durcissent en refroidissant.",
+      "Quand ils sont bien froids, étale une bonne cuillerée de pâte à tartiner chocolat-noisette sur 5 biscuits et recouvre-les avec les 5 autres. Fourrés, ils se gardent une semaine dans une boîte hermétique.",
     ],
     astuce: "L'huile de coco doit avoir la texture d'un beurre mou, ni liquide ni dure : la pâte se rassemble alors facilement et s'étale sans se casser.",
+  },
+  {
+    titre: "Pâte à tartiner chocolat-noisette",
+    equipements: ["four|plaques", "blender|robot-cuiseur", "plaques|micro-ondes"],
+    sansAppareil: [
+      {
+        appareil: "four",
+        etapes: [["Préchauffe le four à 180 °C. Étale les noisettes sur une plaque et fais-les torréfier 10 minutes, jusqu'à ce que leur peau commence à se fendre.", "Fais torréfier les noisettes 5 à 8 minutes à sec dans une poêle, à feu moyen, en remuant souvent, jusqu'à ce que leur peau commence à se fendre."]],
+      },
+    ],
+    rubrique: "fait-maison",
+    sous: "pates-a-tartiner",
+    tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten"],
+    base: { parts: 19, pour: "un pot", unite: "cuillères à soupe", tout: "le pot", conseil: "1 cuillère à soupe (20 g) par tartine" },
+    ingredients: [
+      "Noisettes 200 g",
+      "Chocolat noir 100 g",
+      "Sucre 40 g",
+      "Cacao en poudre non sucré 15 g",
+      "Huile neutre 20 g",
+      "Sel 1 pincée",
+    ],
+    etapes: [
+      "Préchauffe le four à 180 °C. Étale les noisettes sur une plaque et fais-les torréfier 10 minutes, jusqu'à ce que leur peau commence à se fendre.",
+      "Laisse-les tiédir, puis frotte-les dans un torchon propre pour retirer le plus de peau possible.",
+      "Mixe les noisettes 8 à 10 minutes en raclant les bords de temps en temps : elles deviennent d'abord une poudre, puis une purée lisse et coulante.",
+      "Fais fondre le chocolat au bain-marie ou au micro-ondes. Ajoute-le avec le sucre, le cacao, l'huile et le sel, puis mixe encore 1 à 2 minutes.",
+      "Verse dans un pot en verre bien propre. Elle épaissit un peu en refroidissant et se garde 2 semaines dans un endroit frais, à l'abri de la chaleur.",
+    ],
+    astuce: "Ne t'arrête pas au stade de la poudre : en mixant plus longtemps, les noisettes libèrent leur huile et la pâte devient lisse.",
   },
   {
     titre: "Pâte feuilletée sans gluten",

@@ -64,6 +64,7 @@ const R: Regle[] = [
   { re: /^Protéine en poudre(?! sans lactose)/, par: { vegan: "Protéine végétale en poudre", "sans-lactose": "Protéine en poudre sans lactose", "sans-fodmap": "Protéine en poudre sans lactose", paleo: "Protéine de chanvre en poudre" } },
   { re: /^Purée de cacahuète/, par: { paleo: "Purée d'amande" }, mots: /cacahuète/i, etape: [[/la purée de cacahuète/g, { paleo: "la purée d'amande" }]] },
   { re: /^Cacahuètes/, par: { paleo: "Amandes" }, titre: [/cacahuètes/i, { paleo: "amandes" }], mots: /cacahuète/i, etape: [[/les cacahuètes/g, { paleo: "les amandes" }]] },
+  { re: /^Pâte à tartiner chocolat-noisette maison(?!, sans sucre)/, par: { keto: "Pâte à tartiner chocolat-noisette maison, sans sucre" } },
   { re: /^Sucre de coco/, par: { "sans-fodmap": "Sucre" }, etape: [[/le sucre de coco/g, { "sans-fodmap": "le sucre" }]] },
   { re: /^Marrons/, par: { keto: "impossible" }, mots: /marron/i },
   { re: /^Sirop de yacon ou sirop d'érable/, par: { "sans-fodmap": "Sirop d'érable" }, mots: /yacon/i },

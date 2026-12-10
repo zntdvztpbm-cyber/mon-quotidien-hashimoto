@@ -84,6 +84,8 @@ const POUR_100: [RegExp, number][] = [
   [/^Eau/, 0],
   [/^Châtaignes/, 175],
   [/^Aquafaba/, 20],
+  [/^Noisettes/, 650],
+  [/^Pâte à tartiner chocolat-noisette/, 595],
   [/^Noix de coco râpée/, 660],
   [/^Graines de sésame/, 575],
   [/^Farine d'avoine/, 375],

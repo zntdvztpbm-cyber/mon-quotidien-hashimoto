@@ -77,6 +77,7 @@ export const RUBRIQUES: Rubrique[] = [
       { id: "compotes", label: "Compotes", accroche: "Des fruits, tout simplement" },
       { id: "confitures", label: "Confitures", accroche: "À ta façon" },
       { id: "pains", label: "Pains", accroche: "Pétris à la maison" },
+      { id: "pates-a-tartiner", label: "Pâtes à tartiner", accroche: "Chocolat, noisette et gourmandise" },
       { id: "oleagineux", label: "Purées et pâtes d’oléagineux", accroche: "Amande, noisette, cacahuète…" },
       { id: "sauces", label: "Sauces", accroche: "Pour relever tes plats" },
       { id: "apero", label: "Apéro", accroche: "À partager" },
