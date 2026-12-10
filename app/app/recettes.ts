@@ -414,7 +414,7 @@ export const recettes: Recette[] = [
     astuce: "Sans sucre ajouté, ce brownie est peu sucré : c'est le chocolat à 85 % qui lui donne sa douceur.",
   },
   {
-    titre: "Barres chocolat, caramel de dattes et cacahuètes",
+    titre: "Barres façon Snickers",
     equipements: ["mixeur|blender", "plaques|micro-ondes"],
     rubrique: "collations",
     sous: "sucrees",
@@ -446,7 +446,7 @@ export const recettes: Recette[] = [
     astuce: "Des dattes bien moelleuses donnent un caramel plus crémeux : si elles sont sèches, fais-les tremper 10 minutes dans de l'eau chaude avant de les mixer.",
   },
   {
-    titre: "Barres chocolat et cacahuètes",
+    titre: "Barres façon Snickers",
     equipements: ["plaques|micro-ondes"],
     rubrique: "collations",
     sous: "sucrees",
