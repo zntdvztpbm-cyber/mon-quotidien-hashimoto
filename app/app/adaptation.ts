@@ -60,6 +60,9 @@ const R: Regle[] = [
   // Laitages
   { re: /^Yaourt nature/, par: { vegan: "Yaourt de soja nature enrichi en calcium", paleo: "Yaourt de coco nature", "sans-lactose": "Yaourt sans lactose", "sans-fodmap": "Yaourt sans lactose" }, titre: [/yaourt/i, { vegan: "yaourt de soja", paleo: "yaourt de coco" }], mots: /yaourt/i },
   { re: /^Fromage blanc/, par: { vegan: "Yaourt de soja nature", paleo: "Yaourt de coco nature", "sans-lactose": "Yaourt sans lactose", "sans-fodmap": "Yaourt sans lactose", keto: "Fromage frais à la crème" }, mots: /fromage blanc/i },
+  { re: /^Fromage de brebis/, par: { vegan: "Fromage végétal", paleo: null, "sans-lactose": "Comté", "sans-fodmap": "Comté", "moins-de-sel": "Mozzarella" }, mots: /fromage|brebis/i, etape: [[/, puis le fromage émietté/g, { paleo: "" }], [/le fromage émietté/g, { vegan: "le fromage végétal émietté", "sans-lactose": "le comté en dés", "sans-fodmap": "le comté en dés", "moins-de-sel": "la mozzarella en morceaux" }]] },
+  { re: /^Courge butternut/, par: { keto: "Courgette", "sans-fodmap": "Carottes" }, titre: [/courge rôtie/i, { keto: "courgette rôtie", "sans-fodmap": "carottes rôties" }], mots: /courge/i, etape: [[/la courge en dés/g, { keto: "la courgette en dés", "sans-fodmap": "les carottes en rondelles" }], [/la courge rôtie tiède/g, { keto: "la courgette rôtie tiède", "sans-fodmap": "les carottes rôties tièdes" }]] },
+  { re: /^Grenade/, par: { keto: null, "sans-fodmap": "=Grenade 25 g" }, titre: [/ et grenade/i, { keto: " et framboises" }], mots: /grenade/i, etape: [[/ et récupère les graines de grenade/g, { keto: "" }]] },
   { re: /^Fromage de chèvre/, par: { vegan: "Fromage végétal", paleo: null, "sans-lactose": "Comté râpé", "sans-fodmap": "Comté râpé" }, titre: [/ et chèvre| au chèvre|chèvre/i, { vegan: " et fromage végétal", paleo: "", "sans-lactose": " et comté", "sans-fodmap": " et comté" }], mots: /fromage|chèvre/i },
   { re: /^(Parmesan|Comté|Emmental|Gruyère)/, par: { vegan: "Levure maltée", paleo: null, "moins-de-sel": "=Parmesan 5 g" }, mots: /parmesan|comté|emmental|gruyère|fromage/i },
   { re: /^Lait( entier| demi-écrémé)?(?! de coco| végétal| sans lactose| d'amande)/, par: { vegan: "Boisson végétale enrichie en calcium", paleo: "Lait d'amande", keto: "Lait d'amande", "sans-lactose": "Lait sans lactose", "sans-fodmap": "Lait sans lactose" }, mots: /\blait\b/i, etape: [[/\bdu lait\b/g, { vegan: "de la boisson végétale" }], [/\ble lait\b/g, { vegan: "la boisson végétale" }], [/\blait\b/g, { vegan: "boisson végétale", paleo: "lait d'amande", keto: "lait d'amande", "sans-lactose": "lait sans lactose", "sans-fodmap": "lait sans lactose" }]] },
@@ -80,7 +83,7 @@ const R: Regle[] = [
   { re: /^Sauce soja/, par: { "sans-gluten": "Tamari sans gluten", "moins-de-sel": "Sauce soja réduite en sel", paleo: "Aminos de coco" }, mots: /soja/i },
   { re: /^Chapelure/, par: { "sans-gluten": "Chapelure sans gluten", keto: "Poudre d'amande", paleo: "Poudre d'amande" } },
   // Légumineuses
-  { re: /^Lentilles/, par: { keto: "=Chou-fleur 200 g", paleo: "=Chou-fleur 200 g", "sans-fodmap": "=Tofu ferme 120 g" }, titre: [/lentilles( corail)?/i, { keto: "chou-fleur", paleo: "chou-fleur", "sans-fodmap": "tofu" }], mots: /lentilles/i },
+  { re: /^Lentilles/, par: { keto: "=Chou-fleur 200 g", paleo: "=Chou-fleur 200 g", "sans-fodmap": "=Tofu ferme 120 g" }, titre: [/lentilles( corail)?/i, { keto: "chou-fleur", paleo: "chou-fleur", "sans-fodmap": "tofu" }], mots: /lentilles/i, etape: [[/les lentilles/g, { keto: "le chou-fleur émincé", paleo: "le chou-fleur émincé", "sans-fodmap": "le tofu en dés" }]] },
   { re: /^Pois chiches/, par: { keto: "=Chou-fleur 200 g", paleo: "=Chou-fleur 200 g", "sans-fodmap": "=Pois chiches en conserve rincés 40 g" }, titre: [/pois chiches/i, { keto: "chou-fleur", paleo: "chou-fleur" }], mots: /pois chiches/i },
   { re: /^Haricots rouges/, par: { keto: "=Chou-fleur 200 g", paleo: "=Chou-fleur 200 g" }, mots: /haricots/i },
   // Légumes et fruits
@@ -90,7 +93,7 @@ const R: Regle[] = [
   { re: /^(Pomme|Poire)(?! de terre)/, par: { "sans-fodmap": "Kiwi", keto: "Framboises" }, mots: /pomme|poire/i },
   { re: /^Bananes?\b(?!.*ferme)/, par: { "sans-fodmap": "Bananes bien fermes" } },
   { re: /^Banane/, par: { keto: "impossible" }, mots: /banane/i },
-  { re: /^(Kiwi|Orange|Clémentine|Mangue|Ananas)/, par: { keto: "Framboises" }, mots: /kiwi|orange|clémentine|mangue|ananas/i },
+  { re: /^(Kiwi|Orange|Clémentine|Mangue|Ananas)/, par: { keto: "Framboises" }, mots: /kiwi|orange|clémentine|mangue|ananas/i, etape: [[/Coupe la clémentine en quartiers/g, { keto: "Coupe les framboises en deux" }]] },
   // Sucres
   { re: /^(Sucre|Sirop d'érable|Sirop d'agave|Dattes)/, par: { keto: null }, mots: /sucre|sirop|dattes/i },
   // Sel
