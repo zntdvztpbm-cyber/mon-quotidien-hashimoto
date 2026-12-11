@@ -84,6 +84,8 @@ const POUR_100: [RegExp, number][] = [
   [/^Eau/, 0],
   [/^Châtaignes/, 175],
   [/^Aquafaba/, 20],
+  [/^Farine de sorgho/, 360],
+  [/^Gomme xanthane/, 0],
   [/^Farine de riz gluant/, 365],
   [/^Farine de millet/, 365],
   [/^Fécule de maïs/, 350],

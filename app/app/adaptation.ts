@@ -97,7 +97,7 @@ const R: Regle[] = [
   { re: /^(Flocons|Porridge)/, par: { keto: "impossible", paleo: "impossible" }, mots: /flocons/i },
   { re: /^Flocons d'avoine(?! certifiés)/, par: { "sans-gluten": "Flocons d'avoine certifiés sans gluten" } },
   { re: /^Flocons de sarrasin(?! certifiés)/, par: { "sans-gluten": "Flocons de sarrasin certifiés sans gluten" } },
-  { re: /^(Farine de blé( T\d+)?|Farine)(?! de (riz|sarrasin|maïs|pois|coco|châtaigne|millet|tapioca)| d'avoine| mix| sans gluten)/, par: { keto: "Poudre d'amande", paleo: "Poudre d'amande", "sans-gluten": "Farine de riz", "sans-fodmap": "Farine de riz" }, mots: /farine/i , etape: [[/la farine/g, { keto: "la poudre d'amande", paleo: "la poudre d'amande" }], [/un peu de farine/g, { keto: "un peu de poudre d'amande", paleo: "un peu de poudre d'amande" }]] },
+  { re: /^(Farine de blé( T\d+)?|Farine(?= \d))/, par: { keto: "Poudre d'amande", paleo: "Poudre d'amande", "sans-gluten": "Farine de riz", "sans-fodmap": "Farine de riz" }, mots: /farine/i , etape: [[/la farine/g, { keto: "la poudre d'amande", paleo: "la poudre d'amande" }], [/un peu de farine/g, { keto: "un peu de poudre d'amande", paleo: "un peu de poudre d'amande" }]] },
   { re: /^Pain/, par: { keto: "impossible", paleo: "impossible", "sans-gluten": "Pain sans gluten", "sans-fodmap": "Pain au levain d'épeautre" }, mots: /\bpain\b/i },
   { re: /^(Semoule|Boulgour|Couscous)/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur", "sans-gluten": "Quinoa", "sans-fodmap": "Quinoa" }, mots: /semoule|boulgour|couscous/i },
   { re: /^Sauce soja/, par: { "sans-gluten": "Tamari sans gluten", "moins-de-sel": "Sauce soja réduite en sel", paleo: "Aminos de coco" }, mots: /soja/i },
