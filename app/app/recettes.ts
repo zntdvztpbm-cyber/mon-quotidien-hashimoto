@@ -34,6 +34,8 @@ export type Recette = {
   // pour : version réservée à ces contraintes (ex. keto, paléo), prioritaire sur l'autre version.
   version?: { groupe: string; classique: boolean; exclutSi?: string[]; avecRegime?: boolean; pour?: string[] };
   oeufsCrus?: boolean;
+  // astucesMaladie : phrase ajoutée à l'astuce selon la pathologie (uniquement si l'ingrédient « si » est encore là).
+  astucesMaladie?: { maladie: string; texte: string; si?: string; sources: { label: string; url: string }[] }[];
   // Appareils nécessaires (voir EQUIPEMENTS dans donnees.ts). « mixeur|blender » : l'un ou l'autre suffit.
   equipements?: string[];
   // sansAppareil : étapes réécrites quand la personne n'a pas cet appareil (ex. courge à la poêle sans four) ;
@@ -148,6 +150,10 @@ export const recettes: Recette[] = [
       "Sers avec la salade, parsemée de graines de courge.",
     ],
     astuce: "Les œufs apportent de la vitamine D, et les graines de courge du magnésium, qui l'active. Ensemble, ils aident ton corps à absorber le calcium du fromage, pour des os solides.",
+    astucesMaladie: [
+      { maladie: "hashimoto", si: "^Œufs", texte: "Les œufs apportent aussi du sélénium, un minéral dont ta thyroïde a besoin pour fabriquer et réguler ses hormones.", sources: [{ label: "Source", url: "https://doi.org/10.2903/j.efsa.2014.3846" }] },
+      { maladie: "cancer", si: "^Œufs", texte: "Les œufs apportent des protéines de très bonne qualité. Pendant un cancer, en manger suffisamment aide à préserver tes muscles et à éviter la dénutrition.", sources: [{ label: "Source", url: "https://doi.org/10.1016/j.clnu.2016.07.015" }] },
+    ],
   },
   {
     titre: "Poulet rôti, quinoa, brocoli",

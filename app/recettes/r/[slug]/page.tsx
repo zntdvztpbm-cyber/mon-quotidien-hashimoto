@@ -61,6 +61,18 @@ export default async function PageRecette({
             {x.astuce}
           </p>
         )}
+        {(x.astucesMaladie ?? [])
+          .filter((a) => pathologies.includes(a.maladie) && (!a.si || x.ingredients.some((i) => new RegExp(a.si!).test(i))))
+          .map((a) => (
+            <p key={a.maladie} className="mt-3 rounded-2xl bg-sauge/10 px-4 py-3 leading-relaxed">
+              {a.texte}{" "}
+              {a.sources.map((s) => (
+                <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-sm font-semibold text-sauge underline">
+                  {s.label}
+                </a>
+              ))}
+            </p>
+          ))}
         <BoutonCourses titre={x.titre} />
       </Verrou>
 
