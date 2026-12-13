@@ -92,6 +92,12 @@ export const recettes: Recette[] = [
     detail: "americaine",
     tags: ["anti-inflammatoire", "sans-gluten", "sans-lactose", "paleo"],
     ingredients: ["Saumon 120 g", "Patate douce 150 g", "Épinards 60 g", "Graines de courge 10 g", "Huile d'olive 10 g", "Curcuma 1 g", "Poivre noir 0,5 g", "Sel 1 g", "Citron ½"],
+    etapes: [
+      "Coupe la patate douce en petits cubes et fais-les cuire 10 à 12 minutes à la vapeur ou dans l'eau bouillante, jusqu'à ce qu'ils soient tendres.",
+      "Fais chauffer l'huile d'olive dans une poêle et fais cuire le saumon 3 à 4 minutes de chaque côté, avec le curcuma et le poivre.",
+      "Dans la même poêle, fais tomber les épinards 1 à 2 minutes.",
+      "Dresse le bol : les épinards, les cubes de patate douce, le saumon émietté, puis les graines de courge. Sale et arrose d'un filet de jus de citron.",
+    ],
     astuce: "Le saumon apporte des oméga-3, bons pour le cœur, et de la vitamine D, utile aux os et aux défenses ; l'huile d'olive aide à l'absorber. Le fer des épinards et le magnésium des graines de courge aident à réduire la fatigue, et le citron fait mieux absorber le fer. Le curcuma contient de la curcumine, étudiée pour ses effets anti-inflammatoires, et le poivre la rend bien mieux assimilée.",
   },
   {
@@ -102,6 +108,11 @@ export const recettes: Recette[] = [
     sous: "sucres",
     tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten", "sans-fodmap"],
     ingredients: ["Flocons de sarrasin 50 g", "Lait végétal au choix 200 ml (amande ou riz si tu évites les FODMAP)", "Kiwis en rondelles 160 g (environ 2)", "Noix 15 g", "Graines de chia 5 g", "Cannelle 1 g"],
+    etapes: [
+      "Dans une petite casserole, verse les flocons de sarrasin et le lait végétal. Fais cuire 5 minutes à feu doux en remuant, jusqu'à ce que le porridge épaississe.",
+      "Hors du feu, ajoute la cannelle et les graines de chia, puis laisse reposer 2 minutes.",
+      "Verse dans un bol et ajoute les rondelles de kiwi et les noix concassées.",
+    ],
     astuce: "Le sarrasin apporte du fer végétal, utile contre la fatigue, et la vitamine C du kiwi aide ton corps à bien l'absorber. Garde le thé ou le café à distance du repas : ils freinent l'absorption du fer.",
   },
   {
@@ -113,6 +124,13 @@ export const recettes: Recette[] = [
     detail: "asiatique",
     tags: ["vegan", "vegetarien", "sans-lactose", "sans-gluten", "anti-inflammatoire"],
     ingredients: ["Lentilles corail 70 g (sec)", "Lait de coco 100 ml", "Poivron rouge 80 g", "Carotte 60 g", "Oignon 50 g", "Gingembre 5 g", "Curcuma 2 g", "Poivre 0,5 g", "Sel 1,5 g", "Persil frais 5 g"],
+    etapes: [
+      "Rince les lentilles à l'eau froide. Émince l'oignon, coupe le poivron en dés et la carotte en rondelles, puis râpe le gingembre.",
+      "Dans une casserole, fais revenir l'oignon et le gingembre 2 minutes avec une cuillerée de lait de coco.",
+      "Ajoute le poivron, la carotte, les lentilles, le curcuma, le poivre et le sel, puis le reste du lait de coco et environ 250 ml d'eau.",
+      "Laisse mijoter 15 à 20 minutes à feu doux, en remuant de temps en temps, jusqu'à ce que tout soit fondant. Ajoute un peu d'eau si besoin.",
+      "Parsème de persil frais au moment de servir.",
+    ],
     astuce: "Les lentilles apportent du fer végétal, utile contre la fatigue, et la vitamine C du poivron et du persil aide à l'absorber. Le curcuma contient de la curcumine, étudiée pour ses effets anti-inflammatoires : le poivre et le lait de coco la rendent bien mieux assimilée.",
   },
   {
@@ -123,17 +141,39 @@ export const recettes: Recette[] = [
     sous: "sales",
     tags: ["vegetarien", "sans-gluten"],
     ingredients: ["Œufs 110 g", "Courgette 100 g", "Fromage de chèvre 30 g", "Ciboulette 3 g", "Huile d'olive 5 g", "Sel 1 g", "Poivre 0,5 g", "Salade 50 g", "Yaourt nature 125 g", "Graines de courge 10 g"],
+    etapes: [
+      "Coupe la courgette en fines rondelles et fais-les dorer 5 minutes dans l'huile d'olive, à feu moyen.",
+      "Bats les œufs avec le sel, le poivre et la ciboulette ciselée, puis verse-les sur la courgette.",
+      "Laisse cuire 3 à 4 minutes à feu doux, jusqu'à ce que l'omelette soit prise, puis émiette le fromage de chèvre par-dessus.",
+      "Sers avec la salade. En dessert, le yaourt nature parsemé de graines de courge.",
+    ],
     astuce: "Les œufs apportent de la vitamine D, et les graines de courge du magnésium, qui l'active. Ensemble, ils aident ton corps à absorber le calcium du yaourt et du fromage, pour des os solides.",
   },
   {
     titre: "Poulet rôti, quinoa, brocoli",
-    equipements: ["four", "plaques"],
+    equipements: ["four|plaques", "plaques"],
+    sansAppareil: [
+      {
+        appareil: "four",
+        etapes: [
+          ["Préchauffe le four à 200 °C. Mélange l'huile d'olive, l'ail écrasé, le paprika, le sel et le poivre, et badigeonne le poulet avec la moitié de ce mélange.", "Mélange l'huile d'olive, l'ail écrasé, le paprika, le sel et le poivre, et badigeonne le poulet avec la moitié de ce mélange."],
+          ["Fais rôtir le poulet 20 à 25 minutes, jusqu'à ce qu'il soit bien doré et cuit à cœur.", "Fais cuire le poulet 6 à 8 minutes de chaque côté dans une poêle, à feu moyen, jusqu'à ce qu'il soit bien doré et cuit à cœur."],
+        ],
+      },
+    ],
     phases: ["menstruelle"],
     rubrique: "repas",
     sous: "de-saison",
     detail: "hiver",
     tags: ["sans-gluten", "sans-lactose"],
     ingredients: ["Poulet 120 g", "Quinoa cuit 150 g", "Brocoli 100 g", "Huile d'olive 10 g", "Ail 3 g", "Persil 5 g", "Paprika 1 g", "Sel 1 g", "Poivre 0,5 g", "Citron ½", "Kiwi 80 g en dessert"],
+    etapes: [
+      "Préchauffe le four à 200 °C. Mélange l'huile d'olive, l'ail écrasé, le paprika, le sel et le poivre, et badigeonne le poulet avec la moitié de ce mélange.",
+      "Fais rôtir le poulet 20 à 25 minutes, jusqu'à ce qu'il soit bien doré et cuit à cœur.",
+      "Pendant ce temps, coupe le brocoli en petits bouquets et fais-les cuire 6 à 8 minutes à la vapeur ou dans l'eau bouillante.",
+      "Réchauffe le quinoa cuit, puis mélange-le avec le brocoli, le reste du mélange à l'huile, le persil et un filet de jus de citron.",
+      "Sers le poulet tranché avec le quinoa et le brocoli, et le kiwi en dessert.",
+    ],
     astuce: "Le fer de la viande s'absorbe facilement, et il aide aussi le corps à mieux absorber celui du quinoa, du brocoli et du persil. La vitamine C du brocoli, du citron et du kiwi renforce cet effet, utile contre la fatigue.",
   },
   {
