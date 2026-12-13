@@ -6,10 +6,9 @@ import Verrou, { Bandeau } from "../../../Verrou";
 import Retour from "../../Retour";
 import BoutonCourses from "../../BoutonCourses";
 import Quantites from "../../Quantites";
-import { messagesPour } from "../../messages-sante";
 import { slugRecette, versionsRecette } from "../../versions";
 
-// Page d'une recette : quantités pour la personne, étapes, astuce, message santé.
+// Page d'une recette : quantités pour la personne, étapes, astuce (les messages santé restent sur la liste).
 export default async function PageRecette({
   params,
   searchParams,
@@ -29,7 +28,6 @@ export default async function PageRecette({
     recettesPour(choisis.length ? choisis : ["aucun"], pathologies, options).find((r) => slugRecette(r.titre) === slug) ??
     recettesPour(enregistres.length ? enregistres : ["aucun"], pathologies, options).find((r) => slugRecette(r.titre) === slug);
   if (!x) notFound();
-  const messages = messagesPour(pathologies, choisis);
   // Retour vers la liste d'où l'on vient (même régimes actifs), sinon vers les recettes.
   const retour = depuis?.startsWith("/recettes") ? `${depuis}${regime ? `${depuis.includes("?") ? "&" : "?"}regime=${regime}` : ""}` : "/recettes";
 
@@ -38,21 +36,6 @@ export default async function PageRecette({
       {!abonne && <Bandeau />}
       <Retour href={retour} label={de || "Recettes"} />
       <h1 className="mt-2 font-titre text-3xl font-bold leading-tight">{x.titre}</h1>
-
-      {messages.length > 0 && (
-        <div className="mt-4 space-y-3">
-          {messages.map((m) => (
-            <p key={m.texte} className="rounded-2xl bg-sauge/10 px-4 py-3 text-base leading-relaxed">
-              {m.texte}{" "}
-              {m.sources.map((src, i) => (
-                <a key={src.url} href={src.url} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-sm font-semibold text-sauge underline">
-                  {m.sources.length > 1 ? `Source ${i + 1}` : src.label}
-                </a>
-              )).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, " ", el] : [el]), [])}
-            </p>
-          ))}
-        </div>
-      )}
 
       <Verrou actif={!abonne}>
         {total && (
