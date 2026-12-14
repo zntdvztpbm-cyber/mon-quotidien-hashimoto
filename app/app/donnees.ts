@@ -15,6 +15,8 @@ export const maladiesChoix: { id: string; label: string; phrase: string }[] = [
   { id: "diabete2", label: "Diabète de type 2", phrase: "tu as un diabète de type 2" },
   { id: "lupus", label: "Lupus", phrase: "tu vis avec un lupus" },
   { id: "polyarthrite", label: "Polyarthrite rhumatoïde", phrase: "tu vis avec une polyarthrite rhumatoïde" },
+  { id: "psoriasis", label: "Psoriasis", phrase: "tu vis avec un psoriasis" },
+  { id: "rhumatisme-psoriasique", label: "Rhumatisme psoriasique", phrase: "tu vis avec un rhumatisme psoriasique" },
 ];
 
 // Équipement de cuisine : une recette qui demande un appareil absent n'est pas proposée.
@@ -98,6 +100,10 @@ export const gGenes: Gene[] = [
       {
         pour: RHUMATISMES,
         texte: "Les douleurs et les raideurs du matin sont fréquentes dans les rhumatismes inflammatoires comme la polyarthrite ou le lupus. Aucun aliment ne les fait disparaître, mais une alimentation de type méditerranéen (poissons gras, huile d'olive, légumes, légumineuses) et une activité physique douce et régulière sont recommandées. Note tes douleurs dans ton journal : c'est une information utile pour ton rhumatologue.",
+      },
+      {
+        pour: ["rhumatisme-psoriasique"],
+        texte: "Avec le rhumatisme psoriasique, la douleur touche souvent les attaches des tendons, comme le talon, et la raideur est plus forte le matin. Une activité douce comme la natation ou le vélo aide à garder tes articulations souples. Note tes douleurs dans ton journal pour en parler à ton rhumatologue.",
       },
     ],
   },

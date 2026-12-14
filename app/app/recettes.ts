@@ -1205,7 +1205,7 @@ export const recettes: Recette[] = [
 // Recettes adaptées au régime et à la maladie de la personne (voir adaptation.ts) :
 // chaque recette est réécrite pour elle, et seules celles qui ne peuvent pas l'être sont retirées.
 // Maladies dont les traitements affaiblissent souvent les défenses : pas d'œufs crus.
-const DEFENSES_FRAGILES = ["lupus", "polyarthrite", "crohn", "rectocolite"];
+const DEFENSES_FRAGILES = ["lupus", "polyarthrite", "crohn", "rectocolite", "psoriasis", "rhumatisme-psoriasique"];
 
 // options.prendCollation = false : les collations passent au petit-déjeuner (sucrées → Sucrés, salées → Salés).
 // options.grossesse : pas d'œufs crus non plus.

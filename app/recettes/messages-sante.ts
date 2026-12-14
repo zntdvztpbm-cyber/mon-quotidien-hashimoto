@@ -52,9 +52,25 @@ export const MALADIE: Record<string, Message> = {
     texte: "Dans plusieurs essais, une alimentation anti-inflammatoire a un peu diminué les douleurs, même si ces études restent de faible qualité.",
     sources: [doi("10.3390/nu13124221")],
   },
+  psoriasis: {
+    texte: "Une grande étude française a associé une alimentation de type méditerranéen à des formes de psoriasis moins sévères : légumes, fruits, légumineuses, céréales complètes, poisson et huile d'olive.",
+    sources: [doi("10.1001/jamadermatol.2018.2127")],
+  },
+  "rhumatisme-psoriasique": {
+    texte: "Les recommandations européennes conseillent une alimentation saine et équilibrée. En cas de surpoids, une étude a montré que perdre du poids calmait les articulations, les tendons et la peau.",
+    sources: [doi("10.1136/annrheumdis-2021-222020"), doi("10.1186/s13075-019-1810-5")],
+  },
 };
 
 export const REGIME_MALADIE: Record<string, Message> = {
+  "psoriasis:sans-gluten": {
+    texte: "Le sans gluten n'est conseillé que si une prise de sang montre des anticorps liés au gluten. Si tu n'as pas fait ce test, parles-en à ton médecin : il n'est fiable que si tu manges encore du gluten.",
+    sources: [doi("10.1001/jamadermatol.2018.1412")],
+  },
+  "rhumatisme-psoriasique:sans-gluten": {
+    texte: "Le sans gluten n'est conseillé que si une prise de sang montre des anticorps liés au gluten. Si tu n'as pas fait ce test, parles-en à ton médecin : il n'est fiable que si tu manges encore du gluten.",
+    sources: [doi("10.1001/jamadermatol.2018.1412")],
+  },
   "hashimoto:sans-lactose": {
     texte: "Une étude a trouvé une intolérance au lactose chez environ 3 personnes sur 4 ayant Hashimoto. Chez elles, réduire le lactose a fait baisser la TSH. Sans intolérance, l'intérêt n'est pas démontré, mais pense au calcium (boissons végétales enrichies, eaux riches en calcium).",
     sources: [doi("10.1007/s12020-013-0065-1")],
@@ -95,7 +111,8 @@ export function messagesPour(maladies: string[], regimes: string[]): Message[] {
   const actifs = regimes.filter((r) => r && r !== "aucun");
   const sortie: Message[] = [];
   for (const m of maladies) {
-    const duRegime = actifs.map((r) => REGIME_MALADIE[`${m}:${r}`]).filter(Boolean);
+    // Avec une maladie cœliaque, le sans gluten n'est pas un choix : pas de message qui le discute.
+    const duRegime = actifs.filter((r) => !(r === "sans-gluten" && maladies.includes("coeliaque"))).map((r) => REGIME_MALADIE[`${m}:${r}`]).filter(Boolean);
     if (duRegime.length) sortie.push(...duRegime);
     else if (MALADIE[m]) sortie.push(MALADIE[m]);
   }

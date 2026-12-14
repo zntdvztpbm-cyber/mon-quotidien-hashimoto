@@ -27,6 +27,8 @@ export type SituationId =
   | "basedow"
   | "lupus"
   | "polyarthrite"
+  | "psoriasis"
+  | "rhumatisme-psoriasique"
   | "diabete1"
   | "diabete2"
   | "sopk"
@@ -58,6 +60,16 @@ export const situations: { id: SituationId; label: string; aide: string }[] = [
     id: "polyarthrite",
     label: "Polyarthrite rhumatoïde",
     aide: "Aucun aliment ne guérit la polyarthrite. Vert : bon choix. Orange : à garder en petite quantité. Rouge : à éviter.",
+  },
+  {
+    id: "psoriasis",
+    label: "Psoriasis",
+    aide: "Aucun aliment ne guérit le psoriasis. Vert : bon choix. Orange : à garder en petite quantité. Rouge : à éviter.",
+  },
+  {
+    id: "rhumatisme-psoriasique",
+    label: "Rhumatisme psoriasique",
+    aide: "Aucun aliment ne guérit le rhumatisme psoriasique. Vert : bon choix. Orange : à garder en petite quantité. Rouge : à éviter.",
   },
   {
     id: "diabete1",
@@ -120,6 +132,16 @@ function avis(code: string | undefined, pool: string[], suffixe: string): Avis {
   return [code[0] as Verdict, pool[Number(code.slice(1))] + suffixe];
 }
 
+// Psoriasis et rhumatisme psoriasique : mêmes repères que la polyarthrite (alimentation saine, sel, charcuterie),
+// avec leurs propres phrases pour le gluten, l'alcool et le nom de la maladie.
+const GLUTEN_PSO = "Supprimer le gluten n'est conseillé que si une prise de sang montre des anticorps liés au gluten : parles-en à ton médecin.";
+function pso([v, note]: Avis, peau: boolean): Avis {
+  const nom = peau ? "le psoriasis" : "le rhumatisme psoriasique";
+  if (/polyarthrite/.test(note) && /gluten/.test(note)) return [v, GLUTEN_PSO];
+  if (peau && /alcool/i.test(note)) return [v, "À limiter : l'alcool peut déclencher des poussées. Avec certains traitements (comme le méthotrexate), il est déconseillé : demande à ton médecin."];
+  return [v, note.replace(/la polyarthrite/g, nom)];
+}
+
 export const aliments: Aliment[] = [...base, ...nouveaux, ...compotesBase, ...famillesBase].map((a) => {
   const c = table.get(a.nom) ?? [];
   const d = table2.get(a.nom) ?? [];
@@ -138,5 +160,6 @@ export const aliments: Aliment[] = [...base, ...nouveaux, ...compotesBase, ...fa
     cancer: avis(d[5], pool2, ""),
     hypertension: avisHypertension(a.nom, a.categorie),
   };
-  return { ...r, ...(compotesAutres[a.nom] ?? famillesAutres[a.nom] ?? {}) };
+  const m = { ...r, ...(compotesAutres[a.nom] ?? famillesAutres[a.nom] ?? {}) };
+  return { ...m, psoriasis: pso(m.polyarthrite, true), "rhumatisme-psoriasique": pso(m.polyarthrite, false) };
 });

@@ -4,7 +4,7 @@ import type { SituationId } from "./avis";
 import { FAMILLES_A } from "./familles-a";
 import { FAMILLES_B } from "./familles-b";
 
-type Autre = Exclude<SituationId, "coeliaque" | "sii">;
+type Autre = Exclude<SituationId, "coeliaque" | "sii" | "psoriasis" | "rhumatisme-psoriasique">;
 const CAT: Record<string, string> = { P: "Produits transformés", B: "Boissons", U: "Sucres et douceurs", D: "Laitages et alternatives", S: "Sauces et condiments" };
 const TOUT = [...FAMILLES_A, ...FAMILLES_B];
 

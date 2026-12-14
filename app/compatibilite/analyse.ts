@@ -82,14 +82,17 @@ export function analyser(p: Produit, situation: string): Resultat {
       break;
     }
     case "lupus":
-    case "polyarthrite": {
+    case "polyarthrite":
+    case "psoriasis":
+    case "rhumatisme-psoriasique": {
       const lupus = situation === "lupus";
       if (charcut) {
         const bacon = / bacon /.test(t);
         if (lupus || bacon) r("Charcuterie très salée et riche en graisses saturées : à éviter autant que possible.");
         else o("Charcuterie : les recommandations conseillent de la limiter (sel, graisses saturées).");
       }
-      if (alcool) o("Contient de l'alcool : à limiter. Avec certains traitements (comme le méthotrexate), l'alcool est déconseillé : demande à ton médecin.");
+      if (alcool && situation === "psoriasis") o("Contient de l'alcool : à limiter, il peut déclencher des poussées. Avec certains traitements (comme le méthotrexate), il est déconseillé : demande à ton médecin.");
+      else if (alcool) o("Contient de l'alcool : à limiter. Avec certains traitements (comme le méthotrexate), l'alcool est déconseillé : demande à ton médecin.");
       if (connu && L.length === 0) v("Rien de particulier à signaler dans la liste pour ta situation.");
       break;
     }

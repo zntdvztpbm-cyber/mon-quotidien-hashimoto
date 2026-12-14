@@ -24,6 +24,8 @@ export const maladies: Maladie[] = [
   { id: "sopk", label: "SOPK (syndrome des ovaires polykystiques)", disponible: true },
   { id: "polyarthrite", label: "Polyarthrite rhumatoïde", disponible: true },
   { id: "lupus", label: "Lupus (lupus érythémateux systémique)", disponible: true },
+  { id: "psoriasis", label: "Psoriasis", disponible: true },
+  { id: "rhumatisme-psoriasique", label: "Rhumatisme psoriasique", disponible: true },
   { id: "diabete1", label: "Diabète de type 1", court: "type 1", groupe: "diabete", disponible: true },
   { id: "diabete2", label: "Diabète de type 2", court: "type 2", groupe: "diabete", disponible: true },
   { id: "sii", label: "Intestin irritable et régime pauvre en FODMAP", disponible: true },
@@ -58,5 +60,6 @@ import { cartes6 } from "./cartes6";
 import { cartes7 } from "./cartes7";
 import { cartes8 } from "./cartes8";
 import { cartes9 } from "./cartes9";
+import { cartes10 } from "./cartes10";
 
-export const cartes: Carte[] = [...cartes1, ...cartes2, ...cartes3, ...cartes4, ...cartes5, ...cartes6, ...cartes7, ...cartes8, ...cartes9];
+export const cartes: Carte[] = [...cartes1, ...cartes2, ...cartes3, ...cartes4, ...cartes5, ...cartes6, ...cartes7, ...cartes8, ...cartes9, ...cartes10];
