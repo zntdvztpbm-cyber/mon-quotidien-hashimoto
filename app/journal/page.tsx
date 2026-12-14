@@ -337,7 +337,7 @@ export default async function Journal({
             prefetch={true}
             href={`/journal/transit?jour=${jourChoisi}`}
             style={{ bottom: "calc(76px + env(safe-area-inset-bottom))" }}
-            className={`fixed left-1/2 z-40 flex h-12 -translate-x-1/2 items-center gap-2 whitespace-nowrap px-6 text-base ${
+            className={`suivre-transit fixed left-1/2 z-40 flex h-12 -translate-x-1/2 items-center gap-2 whitespace-nowrap px-6 text-base ${
               transitEnAvant
                 ? "rounded-full bg-sauge font-semibold text-white shadow-[0_3px_12px_rgba(0,0,0,0.2)]"
                 : "rounded-[10px] border border-black/15 bg-white/55 font-medium text-brun shadow-[0_2px_8px_rgba(0,0,0,0.08)]"

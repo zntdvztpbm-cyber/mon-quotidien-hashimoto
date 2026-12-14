@@ -44,3 +44,12 @@ html[data-voile] body > :not(#voile-chargement) {
     max-width: 44rem;
   }
 }
+@media (min-width: 768px) {
+  /* Journal : sur grand écran, le bouton du transit se range en bas à droite, hors du formulaire. */
+  .suivre-transit {
+    left: auto !important;
+    right: 2rem;
+    bottom: 2rem !important;
+    transform: none !important;
+  }
+}
