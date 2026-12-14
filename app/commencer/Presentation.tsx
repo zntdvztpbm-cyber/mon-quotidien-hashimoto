@@ -11,7 +11,6 @@ const maladies = [
   "Diabète de type 2",
   "Lupus",
   "Polyarthrite rhumatoïde",
-  "Cancer",
 ];
 
 const bienfaits = [

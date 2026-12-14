@@ -25,10 +25,9 @@ export async function chargerBesoins(email: string | null, pathologies: string[]
   const base = profilComplet(profil) ? metabolismeBase(profil) : null;
   let quotidien = base ? Math.round(base * Number(profil.nap)) : null;
   if (quotidien) {
-    // Grossesse et allaitement (EFSA) ; cancer : jamais moins de 25 kcal par kilo (ESPEN).
+    // Grossesse et allaitement (EFSA).
     if (profil.sexe === "femme" && profil.grossesse) quotidien += GROSSESSE_KCAL[profil.grossesse] ?? 0;
     if (profil.sexe === "femme" && profil.allaitement) quotidien += ALLAITEMENT_KCAL;
-    if ((profil.pathologies ?? pathologies).includes("cancer") && profil.poids_kg) quotidien = Math.max(quotidien, Math.round(CANCER_MIN_KCAL_KG * Number(profil.poids_kg)));
   }
   const total = quotidien ? quotidien + sport : null;
   return { profil, activites, quotidien, sport, minutesSport, total, facteur: total ? facteurPortion(total) : 1, repartition: repartition(profil.prend_collation !== false) };

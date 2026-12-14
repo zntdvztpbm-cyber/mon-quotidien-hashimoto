@@ -14,7 +14,7 @@ import Frigo from "./Frigo";
 
 export const metadata = { title: "Recettes – Alliée" };
 
-const TOUTES: SituationId[] = ["coeliaque", "sii", "hashimoto", "basedow", "lupus", "polyarthrite", "diabete1", "diabete2", "sopk", "crohn", "rectocolite", "cancer", "hypertension"];
+const TOUTES: SituationId[] = ["coeliaque", "sii", "hashimoto", "basedow", "lupus", "polyarthrite", "diabete1", "diabete2", "sopk", "crohn", "rectocolite"];
 
 export default async function Recettes() {
   const { membre, abonne, pathologies } = await lecteur();

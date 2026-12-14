@@ -313,8 +313,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
       </form>
       <p className="mt-10 text-sm leading-relaxed text-brun/70">
         Ce calcul est une estimation. Pendant une grossesse ou l’allaitement, j’ajoute les besoins estimés par l’autorité
-        européenne de sécurité des aliments (EFSA) ; avec un cancer, je ne descends jamais sous 25 kcal par kilo, comme le
-        conseillent les recommandations européennes (ESPEN). Pendant une poussée ou une perte de poids involontaire, tes
+        européenne de sécurité des aliments (EFSA). Pendant une poussée ou une perte de poids involontaire, tes
         besoins peuvent être plus élevés : suis les conseils de ton équipe soignante ou d’un diététicien.
       </p>
       </>

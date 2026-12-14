@@ -152,7 +152,6 @@ export const recettes: Recette[] = [
     astuce: "Les œufs apportent de la vitamine D, et les graines de courge du magnésium, qui l'active. Ensemble, ils aident ton corps à absorber le calcium du fromage, pour des os solides.",
     astucesMaladie: [
       { maladie: "hashimoto", si: "^Œufs", texte: "Les œufs apportent aussi du sélénium, un minéral dont ta thyroïde a besoin pour fabriquer et réguler ses hormones.", sources: [{ label: "Source", url: "https://doi.org/10.2903/j.efsa.2014.3846" }] },
-      { maladie: "cancer", si: "^Œufs", texte: "Les œufs apportent des protéines de très bonne qualité. Pendant un cancer, en manger suffisamment aide à préserver tes muscles et à éviter la dénutrition.", sources: [{ label: "Source", url: "https://doi.org/10.1016/j.clnu.2016.07.015" }] },
     ],
   },
   {
@@ -1206,7 +1205,7 @@ export const recettes: Recette[] = [
 // Recettes adaptées au régime et à la maladie de la personne (voir adaptation.ts) :
 // chaque recette est réécrite pour elle, et seules celles qui ne peuvent pas l'être sont retirées.
 // Maladies dont les traitements affaiblissent souvent les défenses : pas d'œufs crus.
-const DEFENSES_FRAGILES = ["cancer", "lupus", "polyarthrite", "crohn", "rectocolite"];
+const DEFENSES_FRAGILES = ["lupus", "polyarthrite", "crohn", "rectocolite"];
 
 // options.prendCollation = false : les collations passent au petit-déjeuner (sucrées → Sucrés, salées → Salés).
 // options.grossesse : pas d'œufs crus non plus.

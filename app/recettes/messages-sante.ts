@@ -52,14 +52,6 @@ export const MALADIE: Record<string, Message> = {
     texte: "Dans plusieurs essais, une alimentation anti-inflammatoire a un peu diminué les douleurs, même si ces études restent de faible qualité.",
     sources: [doi("10.3390/nu13124221")],
   },
-  cancer: {
-    texte: "Les recommandations internationales conseillent de limiter les boissons sucrées et les aliments transformés riches en sucre, en gras ou en féculents raffinés. Pendant un traitement, les besoins changent : suis les conseils de ton équipe soignante.",
-    sources: [{ label: "Source", url: "https://www.wcrf.org/research-policy/evidence-for-our-recommendations/limit-sugar-sweetened-drinks/" }],
-  },
-  hypertension: {
-    texte: "Moins de sel, plus de légumes, de fruits et de produits laitiers peu gras : ces deux changements font baisser la tension, et encore plus quand on les combine, d'après un grand essai de référence.",
-    sources: [doi("10.1056/NEJM200101043440101")],
-  },
 };
 
 export const REGIME_MALADIE: Record<string, Message> = {

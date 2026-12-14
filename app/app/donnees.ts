@@ -15,8 +15,6 @@ export const maladiesChoix: { id: string; label: string; phrase: string }[] = [
   { id: "diabete2", label: "Diabète de type 2", phrase: "tu as un diabète de type 2" },
   { id: "lupus", label: "Lupus", phrase: "tu vis avec un lupus" },
   { id: "polyarthrite", label: "Polyarthrite rhumatoïde", phrase: "tu vis avec une polyarthrite rhumatoïde" },
-  { id: "cancer", label: "Cancer", phrase: "tu es touchée par un cancer" },
-  { id: "hypertension", label: "Hypertension", phrase: "tu as de l'hypertension" },
 ];
 
 // Équipement de cuisine : une recette qui demande un appareil absent n'est pas proposée.

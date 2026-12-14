@@ -29,8 +29,6 @@ export const maladies: Maladie[] = [
   { id: "sii", label: "Intestin irritable et régime pauvre en FODMAP", disponible: true },
   { id: "crohn", label: "Maladie de Crohn (MICI)", disponible: true },
   { id: "rectocolite", label: "Rectocolite hémorragique (MICI)", disponible: true },
-  { id: "cancer", label: "Cancer (tous types)", disponible: true },
-  { id: "hypertension", label: "Hypertension artérielle", disponible: true },
 ];
 
 // Groupes : une seule ligne sur « Ma situation », qui ouvre une page pour choisir le détail

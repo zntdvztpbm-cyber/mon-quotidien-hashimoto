@@ -186,7 +186,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
 
       <p className="mt-6 text-sm leading-relaxed text-brun/70">
         Ce contenu ne remplace pas le suivi de ton médecin. Les besoins sont estimés avec la formule de Black et al. :
-        pendant une grossesse, une poussée ou un cancer, demande conseil à ton équipe soignante.
+        pendant une grossesse ou une poussée, demande conseil à ton équipe soignante.
       </p>
     </main>
   );

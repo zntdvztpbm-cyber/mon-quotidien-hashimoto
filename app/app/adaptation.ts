@@ -3,7 +3,7 @@
 //
 // Contraintes :
 // - les régimes choisis (sauf « aucun » et anti-inflammatoire, qui n'exclut rien) ;
-// - la maladie cœliaque impose toujours le sans gluten, l'hypertension toujours moins de sel ;
+// - la maladie cœliaque impose toujours le sans gluten ;
 // - sans régime, l'intestin irritable donne des recettes pauvres en FODMAP.
 import type { Recette } from "./recettes";
 
@@ -25,7 +25,6 @@ export function contraintesPour(regimes: string[], maladies: string[]): Set<Cont
   const r = regimes.filter((x) => x && x !== "aucun" && x !== "anti-inflammatoire");
   const c = new Set<Contrainte>(r.filter((x): x is Contrainte => (ORDRE as string[]).includes(x)));
   if (maladies.includes("coeliaque")) c.add("sans-gluten");
-  if (maladies.includes("hypertension")) c.add("moins-de-sel");
   if (r.length === 0 && maladies.includes("sii")) c.add("sans-fodmap");
   if (c.has("vegan")) c.add("vegetarien");
   if (c.has("sans-gluten") && c.has("sans-lactose")) c.add("sans-gluten-lactose");

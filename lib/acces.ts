@@ -36,6 +36,13 @@ export async function membreConnecte(): Promise<{ email: string; statut: "actif"
 // Lecture libre : abonnée connectée, ou visiteuse en aperçu (aucune redirection).
 // Pour une visiteuse, la maladie vient du parcours « Commencer » (cookie), sinon Hashimoto.
 // `membre` : e-mail d'une personne connectée en accès gratuit ou abonnée (pour sa photo, son plan) ; `email` reste réservé aux abonnées.
+// Maladies retirées d'Alliée : ignorées si elles restent dans un ancien profil.
+const RETIREES = ["cancer", "hypertension"];
+const propres = (l: string[]) => {
+  const r = l.filter((x) => !RETIREES.includes(x));
+  return r.length ? r : ["hashimoto"];
+};
+
 export async function lecteur(): Promise<{ email: string | null; abonne: boolean; consentement: string | null; pathologies: string[]; membre: string | null }> {
   const { cookies } = await import("next/headers");
   const stock = await cookies();
@@ -56,7 +63,7 @@ export async function lecteur(): Promise<{ email: string | null; abonne: boolean
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user?.email) return { email: null, abonne: false, consentement: null, pathologies: parDefaut, membre: null };
+  if (!user?.email) return { email: null, abonne: false, consentement: null, pathologies: propres(parDefaut), membre: null };
 
   const email = user.email.toLowerCase();
   const { data } = await clientAdmin()
@@ -66,9 +73,9 @@ export async function lecteur(): Promise<{ email: string | null; abonne: boolean
     .maybeSingle();
   if (data?.statut === "gratuit") {
     const siennes = (data.pathologies as string[] | null)?.length ? (data.pathologies as string[]) : parDefaut;
-    return { email: null, abonne: false, consentement: null, pathologies: siennes, membre: email };
+    return { email: null, abonne: false, consentement: null, pathologies: propres(siennes), membre: email };
   }
-  if (data?.statut !== "actif") return { email: null, abonne: false, consentement: null, pathologies: parDefaut, membre: null };
+  if (data?.statut !== "actif") return { email: null, abonne: false, consentement: null, pathologies: propres(parDefaut), membre: null };
   const pathologies = (data.pathologies as string[] | null)?.length ? (data.pathologies as string[]) : ["hashimoto"];
-  return { email, abonne: true, consentement: (data.consentement_journal_le as string | null) ?? null, pathologies, membre: email };
+  return { email, abonne: true, consentement: (data.consentement_journal_le as string | null) ?? null, pathologies: propres(pathologies), membre: email };
 }
