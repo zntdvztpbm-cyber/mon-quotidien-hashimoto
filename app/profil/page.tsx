@@ -46,7 +46,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
   const regimesActuels: string[] = (p?.regimes as string[] | null) ?? [];
 
   return (
-    <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
+    <main className="etroit mx-auto max-w-xl px-6 pb-16 pt-10">
       <Link prefetch={true} href="/compte" className="text-sm font-semibold text-sauge underline">
         ← Retour à mon compte
       </Link>

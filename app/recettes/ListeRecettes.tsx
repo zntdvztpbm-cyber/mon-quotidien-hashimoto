@@ -80,7 +80,7 @@ export default async function ListeRecettes({
       )}
 
       <Verrou actif={!abonne}>
-        <div className="mt-4 divide-y divide-sauge/30 border-y border-sauge/30">
+        <div className="mt-4 divide-y divide-sauge/30 border-y border-sauge/30 md:grid md:grid-cols-2 md:gap-4 md:divide-y-0 md:border-y-0 lg:grid-cols-3">
           {liste.length === 0 && (
             <p className="py-4 leading-relaxed">
               Pas encore de recette ici qui respecte ta situation et tes régimes. De nouvelles recettes arrivent bientôt.
@@ -90,7 +90,7 @@ export default async function ListeRecettes({
             const params = new URLSearchParams({ depuis: ici, de: titre });
             if (regime) params.set("regime", regime);
             return (
-              <Link key={x.titre} prefetch={true} href={`/recettes/r/${slugRecette(x.titre)}?${params}`} className="flex min-h-[56px] items-center justify-between gap-3 py-4">
+              <Link key={x.titre} prefetch={true} href={`/recettes/r/${slugRecette(x.titre)}?${params}`} className="flex min-h-[56px] items-center justify-between gap-3 py-4 md:rounded-2xl md:border md:border-sauge/30 md:bg-white md:px-5">
                 <span className="text-lg font-semibold leading-snug">{x.titre}</span>
                 <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-sauge" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M9 5l7 7-7 7" />

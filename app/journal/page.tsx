@@ -55,7 +55,7 @@ export default async function Journal({
 
   if (abonne && !consentement) {
     return (
-      <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
+      <main className="etroit mx-auto max-w-xl px-6 pb-16 pt-10">
         <h1 className="font-titre text-3xl font-bold leading-tight">Ton journal de bord</h1>
         <p className="mt-4 text-lg leading-relaxed">
           Pour tenir ton journal, tu vas noter des informations sur ta santé : sommeil, repas, énergie, ressenti. Ce sont

@@ -133,9 +133,11 @@ export default function Intro() {
     function dessiner(nom: string, dec: number) {
       const L = zone.clientWidth, H = zone.clientHeight;
       const marge = 46, LMAX = L - 2 * marge, n = 4;
+      // Sur iPad et ordinateur, la zone est plus grande : les noms grandissent avec elle.
+      const echelle = Math.min(2.2, Math.max(1, Math.min(L, H) / 420));
       const lignes = Array.from({ length: n }, (_, k) => {
         const st = STYLES[(k * 2 + dec) % STYLES.length];
-        let px = st.t;
+        let px = Math.round(st.t * echelle);
         let [w, h] = taille(nom, st.f, px);
         if (w > LMAX) { px = Math.floor((px * LMAX) / w); [w, h] = taille(nom, st.f, px); }
         return { st, px, w, h };
@@ -150,7 +152,7 @@ export default function Intro() {
       });
       [[6, 0], [L - 42, 1]].forEach(([x, k]) => {
         const v = VERTICAUX[(dec + k * 2) % VERTICAUX.length];
-        let px = 30;
+        let px = Math.round(30 * echelle);
         let [w] = taille(nom, v.f, px);
         const place = k === 0 ? H - 20 : H - 76;
         if (w > place) { px = Math.floor((px * place) / w); [w] = taille(nom, v.f, px); }
@@ -203,7 +205,7 @@ export default function Intro() {
   }
 
   return (
-    <section className={`intro relative mx-auto h-[100svh] max-w-xl overflow-hidden bg-white ${policesClasses}`} data-etape={etape}>
+    <section className={`intro relative mx-auto h-[100svh] max-w-xl overflow-hidden bg-white md:max-w-none ${policesClasses}`} data-etape={etape}>
       <style>{`
 .intro .haut{opacity:0;transition:opacity .6s ease;-webkit-mask-image:linear-gradient(to bottom,#000 83%,transparent 100%);mask-image:linear-gradient(to bottom,#000 83%,transparent 100%)}
 .intro[data-etape="2"] .haut{opacity:1}
@@ -221,12 +223,13 @@ export default function Intro() {
 @keyframes intro-ecrire{to{stroke-dashoffset:0}}
 @keyframes intro-encre{0%{opacity:.4;clip-path:inset(0 100% 0 0);filter:blur(6px)}60%{opacity:.9;filter:blur(2px)}100%{opacity:1;clip-path:inset(0 0 0 0);filter:blur(0)}}
 @keyframes intro-voir{to{opacity:1}}
+@media (min-width:768px){.intro [data-son]{color:#4f6b57}.intro .haut{-webkit-mask-image:none;mask-image:none;bottom:0;right:50%;height:auto}.intro .collage{height:100%}.intro .logo{left:75%;top:28%;width:40%;max-width:440px}.intro .boutons{bottom:auto!important;top:58%;left:calc(50% + 4rem);right:4rem;max-width:30rem;margin-left:auto;margin-right:auto}}
 @media (prefers-reduced-motion:reduce){.intro *{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 `}</style>
 
       <div className="haut absolute inset-x-0 top-0 h-[68%] overflow-hidden" aria-hidden="true">
         <div className="absolute inset-0 bg-[rgba(47,74,54,0.82)]" />
-        <div ref={collage} className="absolute inset-x-0 top-0 h-[81%] overflow-hidden transition-opacity duration-700" />
+        <div ref={collage} className="collage absolute inset-x-0 top-0 h-[81%] overflow-hidden transition-opacity duration-700" />
       </div>
 
       <button
@@ -245,7 +248,7 @@ export default function Intro() {
       </button>
       <audio ref={lecteur} loop playsInline preload="auto" />
 
-      <svg className="absolute left-1/2 top-[56%] w-full max-w-[340px] -translate-x-1/2" viewBox="0 0 300 110" role="img" aria-label="Alliée, ton alliée au quotidien">
+      <svg className="logo absolute left-1/2 top-[56%] w-full max-w-[340px] -translate-x-1/2" viewBox="0 0 300 110" role="img" aria-label="Alliée, ton alliée au quotidien">
         <defs>
           <clipPath id="intro-revele">
             <rect ref={rideau} x="0" y="0" width="0" height="110" />
@@ -259,7 +262,7 @@ export default function Intro() {
         <text className="c2" x="150" y="90" textAnchor="middle" fill="none" stroke="#4f6b57" strokeWidth="0.7" style={{ fontFamily: "var(--font-opensans)", fontSize: 18 }}>ton alliée au quotidien</text>
       </svg>
 
-      <div className="absolute inset-x-4 space-y-3" style={{ bottom: "max(1.75rem, env(safe-area-inset-bottom))" }}>
+      <div className="boutons absolute inset-x-4 space-y-3" style={{ bottom: "max(1.75rem, env(safe-area-inset-bottom))" }}>
         <a href="/connexion" className="relative block rounded-full py-4 text-center text-lg font-semibold">
           <span className="encre absolute inset-0 rounded-full bg-sauge" />
           <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">

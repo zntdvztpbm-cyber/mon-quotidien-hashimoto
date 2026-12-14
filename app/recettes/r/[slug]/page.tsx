@@ -43,8 +43,12 @@ export default async function PageRecette({
             Les quantités sont calculées pour ton besoin du jour, environ {Math.round(total / 10) * 10} kcal, séances comprises.
           </p>
         )}
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:items-start lg:gap-10">
+        <div className="lg:sticky lg:top-6 lg:rounded-2xl lg:bg-white lg:p-6 lg:pt-1">
         <h2 className="mt-6 font-titre text-xl font-bold">Ingrédients</h2>
         <Quantites versions={versionsRecette(x, total, repartition)} />
+        </div>
+        <div>
         {x.etapes && (
           <>
             <h2 className="mt-6 font-titre text-xl font-bold">Préparation</h2>
@@ -74,6 +78,8 @@ export default async function PageRecette({
             </p>
           ))}
         <BoutonCourses titre={x.titre} />
+        </div>
+        </div>
       </Verrou>
 
       <p className="mt-12 text-sm leading-relaxed text-brun/70">

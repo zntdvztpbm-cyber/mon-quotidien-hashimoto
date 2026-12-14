@@ -18,7 +18,7 @@ export default async function Situation({
   const actuelles = pathologies;
 
   return (
-    <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
+    <main className="etroit mx-auto max-w-xl px-6 pb-16 pt-10">
       {!abonne && <Bandeau />}
       <h1 className="font-titre text-3xl font-bold leading-tight">Ma situation</h1>
       <p className="mt-3 text-lg leading-relaxed">

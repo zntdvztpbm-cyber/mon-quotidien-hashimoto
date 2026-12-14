@@ -60,6 +60,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
         </p>
       )}
 
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6">
       <section className="mt-6 rounded-2xl border border-sauge/30 bg-white px-5 py-5">
         <h2 className="font-titre text-xl font-semibold text-sauge">Mes besoins du jour</h2>
         {total && quotidien ? (
@@ -180,6 +181,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<{
           Objectif estimé d&rsquo;après les repères européens (EFSA), en tenant compte de tes séances du jour. Si ton médecin
           t&rsquo;a demandé de limiter ce que tu bois, suis ses consignes.
         </p>
+      </div>
       </div>
 
       <p className="mt-6 text-sm leading-relaxed text-brun/70">

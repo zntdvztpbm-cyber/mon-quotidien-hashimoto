@@ -1,5 +1,6 @@
 "use client";
-// Menu de l'appli : 5 icônes fixées en bas de l'écran, visibles seulement dans l'espace membre.
+// Menu de l'appli : 5 icônes fixées en bas de l'écran sur téléphone, menu sur le côté gauche sur iPad et ordinateur.
+// Visible seulement dans l'espace membre.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -65,24 +66,25 @@ export default function BarreMenu() {
 
   return (
     <>
-      <div aria-hidden="true" className="h-24" />
+      <div aria-hidden="true" className="h-24 md:hidden" />
       <nav
         aria-label="Menu principal"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-sauge/20 bg-creme/95 backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-sauge/20 bg-creme/95 backdrop-blur md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:bg-white"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <ul className="mx-auto flex max-w-xl justify-around">
+        <p className="hidden px-7 pb-6 pt-8 font-titre text-3xl font-bold text-sauge md:block">Alliée</p>
+        <ul className="mx-auto flex max-w-xl justify-around md:mx-0 md:flex-col md:justify-start md:gap-1 md:px-3">
           {ONGLETS.map((o) => {
             const ici = o === actif;
             return (
-              <li key={o.href} className="flex-1">
+              <li key={o.href} className="flex-1 md:flex-none">
                 {/* Navigation sans rechargement, page préparée à l'avance : l'onglet s'ouvre tout de suite. */}
                 <Link
                   href={o.href}
                   prefetch={true}
                   aria-current={ici ? "page" : undefined}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs ${
-                    ici ? "font-bold text-sauge" : "text-brun/60"
+                  className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-4 md:text-base ${
+                    ici ? "font-bold text-sauge md:bg-sauge/10" : "text-brun/60 md:text-brun/80 md:hover:bg-creme"
                   }`}
                 >
                   {o.icone}
@@ -92,6 +94,13 @@ export default function BarreMenu() {
             );
           })}
         </ul>
+        <Link prefetch={true} href="/compte" className="absolute bottom-6 left-3 right-3 hidden min-h-12 items-center gap-3 rounded-xl px-4 text-brun/80 hover:bg-creme md:flex">
+          <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+            <circle {...trait} cx="12" cy="8" r="4" />
+            <path {...trait} d="M4 21a8 8 0 0 1 16 0" />
+          </svg>
+          Mon compte
+        </Link>
       </nav>
     </>
   );

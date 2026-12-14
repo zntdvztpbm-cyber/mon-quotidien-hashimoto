@@ -29,3 +29,18 @@ html[data-voile] body > :not(#voile-chargement) {
   opacity: 0;
   transition: opacity 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
 }
+
+/* iPad et ordinateur : menu sur le côté gauche, pages plus larges. Les formulaires (classe « etroit ») restent étroits. */
+@media (min-width: 768px) {
+  body:has(nav[aria-label="Menu principal"]) {
+    padding-left: 14rem;
+  }
+  body:has(nav[aria-label="Menu principal"]) main.max-w-xl:not(.etroit) {
+    max-width: 68rem;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+  body:has(nav[aria-label="Menu principal"]) main.etroit {
+    max-width: 44rem;
+  }
+}

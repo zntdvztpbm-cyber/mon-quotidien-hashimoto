@@ -4,9 +4,9 @@ import Link from "next/link";
 // fines lignes de séparation, nombre de recettes discret.
 export default function Tuiles({ items }: { items: { href: string; label: string; accroche?: string; nombre: number }[] }) {
   return (
-    <ul className="mt-4 border-t border-[#e3dccf]">
+    <ul className="mt-4 border-t border-[#e3dccf] md:grid md:grid-cols-2 md:gap-4 md:border-t-0 lg:grid-cols-3">
       {items.map((t) => (
-        <li key={t.href} className="border-b border-[#e3dccf]">
+        <li key={t.href} className="border-b border-[#e3dccf] md:rounded-2xl md:border md:bg-white md:px-4">
           <Link prefetch={true} href={t.href} className="flex items-center gap-3 py-5 pl-1 pr-1 active:opacity-60">
             <span className="min-w-0 flex-1">
               <span className="block font-titre text-[1.35rem] font-medium leading-snug">{t.label}</span>

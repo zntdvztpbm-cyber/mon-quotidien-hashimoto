@@ -31,7 +31,7 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
   const photo = (data?.photo as string | null) ?? null;
 
   return (
-    <main className="mx-auto max-w-xl px-6 pb-16 pt-10">
+    <main className="etroit mx-auto max-w-xl px-6 pb-16 pt-10">
       <Link prefetch={true} href="/espace" className="text-sm font-semibold text-sauge underline">
         ← Retour à l’accueil
       </Link>

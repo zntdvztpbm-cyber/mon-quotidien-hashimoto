@@ -29,7 +29,7 @@ export default async function PageTransit({ searchParams }: { searchParams: Prom
   const message = p.ok === "ajoute" ? "Passage enregistré" : p.ok === "modifie" ? "Modifications enregistrées" : p.ok === "supprime" ? "Passage supprimé" : "";
 
   return (
-    <main className="mx-auto max-w-xl px-6 pb-16 pt-8">
+    <main className="etroit mx-auto max-w-xl px-6 pb-16 pt-8">
       <Link href={`/journal?jour=${jour}`} className="inline-flex min-h-11 items-center font-semibold text-sauge">
         ← Mon journal
       </Link>

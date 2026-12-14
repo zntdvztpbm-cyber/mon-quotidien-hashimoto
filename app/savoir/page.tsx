@@ -41,6 +41,7 @@ export default async function Savoir() {
 
 
       <Verrou actif={!abonne}>
+      <div className="md:grid md:grid-cols-2 md:items-start md:gap-x-6">
       {themesVisibles.map((t) => {
         const cartesTheme = visibles.filter((c) => c.theme === t.id);
         return [
@@ -83,6 +84,7 @@ export default async function Savoir() {
         ];
       })}
 
+      </div>
       </Verrou>
 
       <p className="mt-14 text-sm leading-relaxed text-brun/70">
