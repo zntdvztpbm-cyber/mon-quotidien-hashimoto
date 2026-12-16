@@ -83,8 +83,7 @@ export function analyser(p: Produit, situation: string): Resultat {
     }
     case "lupus":
     case "polyarthrite":
-    case "psoriasis":
-    case "rhumatisme-psoriasique": {
+    case "psoriasis": {
       const lupus = situation === "lupus";
       if (charcut) {
         const bacon = / bacon /.test(t);

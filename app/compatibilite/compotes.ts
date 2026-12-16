@@ -2,7 +2,7 @@
 import type { Aliment, Avis } from "./aliments";
 import type { SituationId } from "./avis";
 
-type Autre = Exclude<SituationId, "coeliaque" | "sii" | "psoriasis" | "rhumatisme-psoriasique">;
+type Autre = Exclude<SituationId, "coeliaque" | "sii" | "psoriasis">;
 const P = "Produits transformés";
 
 export const compotesBase: Aliment[] = [

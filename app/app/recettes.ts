@@ -190,7 +190,7 @@ export const recettes: Recette[] = [
         etapes: [
           ["Préchauffe le four à 200 °C et recouvre une plaque de papier cuisson.", ""],
           ["Lave la patate douce sans l'éplucher et coupe-la en deux dans la longueur. Badigeonne la face coupée avec la moitié de l'huile d'olive, sale, poivre et parsème de thym.", "Lave la patate douce sans l'éplucher et coupe-la en rondelles d'environ 1 cm. Badigeonne-les avec un tiers de l'huile d'olive, sale, poivre et parsème de thym."],
-          ["Pose la patate douce sur la plaque, face coupée contre le papier. Ajoute les pilons de poulet en laissant égoutter l'excès de marinade.", "Dans une grande poêle, fais chauffer un tiers de l'huile d'olive à feu moyen. Ajoute les pilons de poulet en laissant égoutter l'excès de marinade et fais-les dorer 5 minutes en les retournant."],
+          ["Pose la patate douce sur la plaque, face coupée contre le papier, puis ajoute les pilons de poulet.", "Dans une grande poêle, fais chauffer un tiers de l'huile d'olive à feu moyen. Ajoute les pilons de poulet et fais-les dorer 5 minutes en les retournant."],
           ["Enfourne pour 35 à 40 minutes, en retournant les pilons de poulet à mi-cuisson.", "Couvre et laisse cuire 25 à 30 minutes à feu doux, en retournant les pilons de poulet de temps en temps, puis ajoute la patate douce et laisse dorer à découvert 8 à 10 minutes de chaque côté."],
         ],
       },
@@ -203,14 +203,14 @@ export const recettes: Recette[] = [
     etapes: [
       "Prépare la marinade : dans un saladier, mélange le yaourt nature, le paprika, la moitié de l'ail écrasé, le jus du citron et la moutarde. Sale et poivre légèrement.",
       "Fais deux ou trois entailles dans la chair de chaque pilon de poulet avec un couteau pointu : la marinade pénétrera mieux.",
-      "Mets les pilons de poulet dans la marinade et retourne-les pour bien les enrober. Couvre et laisse reposer au réfrigérateur au moins 30 minutes, ou toute une nuit.",
+      "Plonge les pilons de poulet dans la marinade. Laisse reposer au réfrigérateur au moins 30 minutes, ou toute une nuit.",
       "Préchauffe le four à 200 °C et recouvre une plaque de papier cuisson.",
       "Lave la patate douce sans l'éplucher et coupe-la en deux dans la longueur. Badigeonne la face coupée avec la moitié de l'huile d'olive, sale, poivre et parsème de thym.",
-      "Pose la patate douce sur la plaque, face coupée contre le papier. Ajoute les pilons de poulet en laissant égoutter l'excès de marinade.",
+      "Pose la patate douce sur la plaque, face coupée contre le papier, puis ajoute les pilons de poulet.",
       "Enfourne pour 35 à 40 minutes, en retournant les pilons de poulet à mi-cuisson.",
       "Vérifie la cuisson : en piquant un pilon de poulet près de l'os, le jus doit être clair, sans trace rosée. La patate douce est cuite quand la pointe d'un couteau s'y enfonce sans résistance.",
       "Pendant la cuisson, équeute les haricots verts en coupant leurs deux extrémités, puis rince-les. Plonge-les 5 minutes dans une casserole d'eau bouillante salée, égoutte-les et passe-les sous l'eau froide : ils resteront verts et croquants.",
-      "Dans une poêle, fais chauffer le reste de l'huile d'olive à feu moyen avec le reste de l'ail. Ajoute les haricots verts et fais-les sauter 4 à 5 minutes en remuant, jusqu'à ce qu'ils soient légèrement dorés. Sale, poivre et parsème de persil ciselé.",
+      "Dans une poêle, fais chauffer le reste de l'huile d'olive à feu moyen. Ajoute les haricots verts et le reste de l'ail, puis fais-les sauter 4 à 5 minutes en remuant, jusqu'à ce qu'ils soient légèrement dorés. Sale, poivre et parsème de persil ciselé.",
       "Sers les pilons de poulet avec la patate douce et les haricots verts.",
     ],
     astuce: "Prépare la marinade la veille au soir : le lendemain, tu n'as plus qu'à lancer la cuisson. Le yaourt attendrit la viande et la garde moelleuse.",
@@ -1239,7 +1239,7 @@ export const recettes: Recette[] = [
 // Recettes adaptées au régime et à la maladie de la personne (voir adaptation.ts) :
 // chaque recette est réécrite pour elle, et seules celles qui ne peuvent pas l'être sont retirées.
 // Maladies dont les traitements affaiblissent souvent les défenses : pas d'œufs crus.
-const DEFENSES_FRAGILES = ["lupus", "polyarthrite", "crohn", "rectocolite", "psoriasis", "rhumatisme-psoriasique"];
+const DEFENSES_FRAGILES = ["lupus", "polyarthrite", "crohn", "rectocolite", "psoriasis"];
 
 // options.prendCollation = false : les collations passent au petit-déjeuner (sucrées → Sucrés, salées → Salés).
 // options.grossesse : pas d'œufs crus non plus.

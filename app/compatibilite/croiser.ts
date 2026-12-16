@@ -7,7 +7,7 @@ import { avisRegimesProduit } from "./regimes";
 
 export const NOMS_COURTS: Record<string, string> = {
   coeliaque: "Maladie cœliaque", sii: "Intestin irritable", hashimoto: "Hashimoto", basedow: "Basedow", lupus: "Lupus",
-  polyarthrite: "Polyarthrite", psoriasis: "Psoriasis", "rhumatisme-psoriasique": "Rhumatisme psoriasique", diabete1: "Diabète de type 1", diabete2: "Diabète de type 2", sopk: "SOPK",
+  polyarthrite: "Polyarthrite", psoriasis: "Psoriasis", diabete1: "Diabète de type 1", diabete2: "Diabète de type 2", sopk: "SOPK",
   crohn: "Crohn", rectocolite: "Rectocolite", cancer: "Cancer", hypertension: "Hypertension",
 };
 

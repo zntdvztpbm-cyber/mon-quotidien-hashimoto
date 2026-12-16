@@ -26,7 +26,7 @@ function nettoyer(m: string) {
 
 const NOMS: Record<string, string> = {
   coeliaque: "maladie cœliaque", sii: "intestin irritable", hashimoto: "Hashimoto", basedow: "Basedow", lupus: "lupus",
-  polyarthrite: "polyarthrite", psoriasis: "psoriasis", "rhumatisme-psoriasique": "rhumatisme psoriasique", diabete1: "diabète de type 1", diabete2: "diabète de type 2", sopk: "SOPK",
+  polyarthrite: "polyarthrite", psoriasis: "psoriasis", diabete1: "diabète de type 1", diabete2: "diabète de type 2", sopk: "SOPK",
   crohn: "Crohn", rectocolite: "rectocolite", cancer: "cancer", hypertension: "hypertension",
 };
 

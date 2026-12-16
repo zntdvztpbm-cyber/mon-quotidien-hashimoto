@@ -56,18 +56,10 @@ export const MALADIE: Record<string, Message> = {
     texte: "Une grande étude française a associé une alimentation de type méditerranéen à des formes de psoriasis moins sévères : légumes, fruits, légumineuses, céréales complètes, poisson et huile d'olive.",
     sources: [doi("10.1001/jamadermatol.2018.2127")],
   },
-  "rhumatisme-psoriasique": {
-    texte: "Les recommandations européennes conseillent une alimentation saine et équilibrée. En cas de surpoids, une étude a montré que perdre du poids calmait les articulations, les tendons et la peau.",
-    sources: [doi("10.1136/annrheumdis-2021-222020"), doi("10.1186/s13075-019-1810-5")],
-  },
 };
 
 export const REGIME_MALADIE: Record<string, Message> = {
   "psoriasis:sans-gluten": {
-    texte: "Le sans gluten n'est conseillé que si une prise de sang montre des anticorps liés au gluten. Si tu n'as pas fait ce test, parles-en à ton médecin : il n'est fiable que si tu manges encore du gluten.",
-    sources: [doi("10.1001/jamadermatol.2018.1412")],
-  },
-  "rhumatisme-psoriasique:sans-gluten": {
     texte: "Le sans gluten n'est conseillé que si une prise de sang montre des anticorps liés au gluten. Si tu n'as pas fait ce test, parles-en à ton médecin : il n'est fiable que si tu manges encore du gluten.",
     sources: [doi("10.1001/jamadermatol.2018.1412")],
   },

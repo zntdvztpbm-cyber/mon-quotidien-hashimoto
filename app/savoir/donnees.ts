@@ -25,7 +25,6 @@ export const maladies: Maladie[] = [
   { id: "polyarthrite", label: "Polyarthrite rhumatoïde", disponible: true },
   { id: "lupus", label: "Lupus (lupus érythémateux systémique)", disponible: true },
   { id: "psoriasis", label: "Psoriasis", disponible: true },
-  { id: "rhumatisme-psoriasique", label: "Rhumatisme psoriasique", disponible: true },
   { id: "diabete1", label: "Diabète de type 1", court: "type 1", groupe: "diabete", disponible: true },
   { id: "diabete2", label: "Diabète de type 2", court: "type 2", groupe: "diabete", disponible: true },
   { id: "sii", label: "Intestin irritable et régime pauvre en FODMAP", disponible: true },

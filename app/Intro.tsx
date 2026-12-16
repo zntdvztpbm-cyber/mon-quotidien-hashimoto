@@ -14,7 +14,7 @@ const pacifico = Pacifico({ subsets: ["latin"], weight: "400", variable: "--i-pa
 const playfairItalique = Playfair_Display({ subsets: ["latin"], style: "italic", weight: "700", variable: "--i-playfair" });
 const policesClasses = [anton, caveat, abril, mono, montserrat, lora, pacifico, playfairItalique].map((p) => p.variable).join(" ");
 
-const MALADIES = ["Hashimoto", "Basedow", "Maladie cœliaque", "Intestin irritable", "Maladie de Crohn", "Rectocolite hémorragique", "SOPK", "Diabète de type 1", "Diabète de type 2", "Lupus", "Polyarthrite rhumatoïde", "Psoriasis", "Rhumatisme psoriasique"];
+const MALADIES = ["Hashimoto", "Basedow", "Maladie cœliaque", "Intestin irritable", "Maladie de Crohn", "Rectocolite hémorragique", "SOPK", "Diabète de type 1", "Diabète de type 2", "Lupus", "Polyarthrite rhumatoïde", "Psoriasis"];
 
 type Style = { f: string; c: string; o: string; t: number };
 const STYLES: Style[] = [
