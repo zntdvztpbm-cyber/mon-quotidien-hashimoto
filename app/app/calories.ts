@@ -8,6 +8,8 @@ const POUR_100: [RegExp, number][] = [
   [/^(Poisson blanc|Cabillaud|Colin|Merlu)/, 80],
   [/^Sardines?/, 200],
   [/^Blanc de poulet rôti/, 150],
+  [/^Pilons de poulet/, 115], // poids avec l'os
+  [/^Haricots verts/, 31],
   [/^(Poulet|Dinde)/, 120],
   [/^(Bœuf|Boeuf|Steak)/, 170],
   [/^Jambon/, 115],

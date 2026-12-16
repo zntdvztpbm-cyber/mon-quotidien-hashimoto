@@ -182,6 +182,40 @@ export const recettes: Recette[] = [
     astuce: "Le fer de la viande s'absorbe facilement, et il aide aussi le corps à mieux absorber celui du quinoa, du brocoli et du persil. La vitamine C du brocoli, du citron et du kiwi renforce cet effet, utile contre la fatigue.",
   },
   {
+    titre: "Poulet au paprika, patate douce et haricots verts",
+    equipements: ["four|plaques", "plaques"],
+    sansAppareil: [
+      {
+        appareil: "four",
+        etapes: [
+          ["Préchauffe le four à 200 °C et recouvre une plaque de papier cuisson.", ""],
+          ["Lave la patate douce sans l'éplucher et coupe-la en deux dans la longueur. Badigeonne la face coupée avec la moitié de l'huile d'olive, sale, poivre et parsème de thym.", "Lave la patate douce sans l'éplucher et coupe-la en rondelles d'environ 1 cm. Badigeonne-les avec un tiers de l'huile d'olive, sale, poivre et parsème de thym."],
+          ["Pose la patate douce sur la plaque, face coupée contre le papier. Ajoute les pilons de poulet en laissant égoutter l'excès de marinade.", "Dans une grande poêle, fais chauffer un tiers de l'huile d'olive à feu moyen. Ajoute les pilons de poulet en laissant égoutter l'excès de marinade et fais-les dorer 5 minutes en les retournant."],
+          ["Enfourne pour 35 à 40 minutes, en retournant les pilons de poulet à mi-cuisson.", "Couvre et laisse cuire 25 à 30 minutes à feu doux, en retournant les pilons de poulet de temps en temps, puis ajoute la patate douce et laisse dorer à découvert 8 à 10 minutes de chaque côté."],
+        ],
+      },
+    ],
+    rubrique: "repas",
+    sous: "cuisine-du-monde",
+    detail: "francaise",
+    tags: ["sans-gluten"],
+    ingredients: ["Pilons de poulet 220 g", "Yaourt nature 30 g", "Paprika 2 g", "Ail 4 g", "Citron ½", "Moutarde 5 g", "Patate douce 200 g", "Huile d'olive 12 g", "Thym 1 g", "Haricots verts 150 g", "Persil 5 g", "Sel 1,5 g", "Poivre 0,5 g"],
+    etapes: [
+      "Prépare la marinade : dans un saladier, mélange le yaourt nature, le paprika, la moitié de l'ail écrasé, le jus du citron et la moutarde. Sale et poivre légèrement.",
+      "Fais deux ou trois entailles dans la chair de chaque pilon de poulet avec un couteau pointu : la marinade pénétrera mieux.",
+      "Mets les pilons de poulet dans la marinade et retourne-les pour bien les enrober. Couvre et laisse reposer au réfrigérateur au moins 30 minutes, ou toute une nuit.",
+      "Préchauffe le four à 200 °C et recouvre une plaque de papier cuisson.",
+      "Lave la patate douce sans l'éplucher et coupe-la en deux dans la longueur. Badigeonne la face coupée avec la moitié de l'huile d'olive, sale, poivre et parsème de thym.",
+      "Pose la patate douce sur la plaque, face coupée contre le papier. Ajoute les pilons de poulet en laissant égoutter l'excès de marinade.",
+      "Enfourne pour 35 à 40 minutes, en retournant les pilons de poulet à mi-cuisson.",
+      "Vérifie la cuisson : en piquant un pilon de poulet près de l'os, le jus doit être clair, sans trace rosée. La patate douce est cuite quand la pointe d'un couteau s'y enfonce sans résistance.",
+      "Pendant la cuisson, équeute les haricots verts en coupant leurs deux extrémités, puis rince-les. Plonge-les 5 minutes dans une casserole d'eau bouillante salée, égoutte-les et passe-les sous l'eau froide : ils resteront verts et croquants.",
+      "Dans une poêle, fais chauffer le reste de l'huile d'olive à feu moyen avec le reste de l'ail. Ajoute les haricots verts et fais-les sauter 4 à 5 minutes en remuant, jusqu'à ce qu'ils soient légèrement dorés. Sale, poivre et parsème de persil ciselé.",
+      "Sers les pilons de poulet avec la patate douce et les haricots verts.",
+    ],
+    astuce: "Prépare la marinade la veille au soir : le lendemain, tu n'as plus qu'à lancer la cuisson. Le yaourt attendrit la viande et la garde moelleuse.",
+  },
+  {
     titre: "Pains burger moelleux à la pomme de terre",
     equipements: ["four", "plaques"],
     rubrique: "fait-maison",
@@ -1242,7 +1276,7 @@ export function recettesPour(
       const alt = (r.sansAppareil ?? []).filter((a) => a.appareil.split("|").every((x) => manque.includes(x)));
       if (!alt.length || !r.etapes) return r;
       let etapes = r.etapes;
-      for (const a of alt) for (const [de, vers] of a.etapes) etapes = etapes.map((e) => (e === de ? vers : e));
+      for (const a of alt) for (const [de, vers] of a.etapes) etapes = etapes.map((e) => (e === de ? vers : e)).filter((e) => e !== "");
       return { ...r, etapes };
     })
     .map((r) => adapterRecette(r, c)).filter((r): r is Recette => r !== null);

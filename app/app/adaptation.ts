@@ -49,6 +49,12 @@ const VIANDE: Remplacement = "Tofu ferme";
 const R: Regle[] = [
   // Viandes et poissons
   { re: /^Saumon/, par: { vegan: VIANDE, vegetarien: VIANDE }, titre: [/saumon/i, { vegan: "tofu", vegetarien: "tofu" }], mots: /saumon/i, etape: [[/le saumon émietté/g, { vegan: "le tofu en dés", vegetarien: "le tofu en dés" }], [/le saumon/g, { vegan: "le tofu en tranches", vegetarien: "le tofu en tranches" }]] },
+  { re: /^Pilons de poulet/, par: { vegan: "=Tofu ferme 150 g", vegetarien: "=Tofu ferme 150 g" }, titre: [/poulet/i, { vegan: "tofu", vegetarien: "tofu" }], mots: /poulet|pilons|viande/i, etape: [
+    [/Fais deux ou trois entailles dans la chair de chaque pilon de poulet avec un couteau pointu : la marinade pénétrera mieux\./g, { vegan: "Coupe le tofu en tranches d'environ 1 cm et éponge-les avec du papier absorbant : la marinade adhérera mieux.", vegetarien: "Coupe le tofu en tranches d'environ 1 cm et éponge-les avec du papier absorbant : la marinade adhérera mieux." }],
+    [/en piquant un pilon de poulet près de l'os, le jus doit être clair, sans trace rosée\./g, { vegan: "le tofu doit être bien doré.", vegetarien: "le tofu doit être bien doré." }],
+    [/les pilons de poulet/g, { vegan: "les tranches de tofu", vegetarien: "les tranches de tofu" }],
+  ] },
+  { re: /^Haricots verts/, par: { "sans-fodmap": "=Haricots verts 75 g" } },
   { re: /^(Poulet|Dinde|Bœuf|Boeuf|Porc|Veau|Agneau|Canard|Steak)/, par: { vegan: VIANDE, vegetarien: VIANDE }, titre: [/poulet|dinde|bœuf|boeuf|porc|veau|agneau|canard/i, { vegan: "tofu", vegetarien: "tofu" }], mots: /viande|poulet|dinde|bœuf|porc/i, etape: [[/le poulet/g, { vegan: "le tofu", vegetarien: "le tofu" }], [/Fais rôtir le tofu/g, { vegan: "Fais rôtir le tofu", vegetarien: "Fais rôtir le tofu" }]] },
   { re: /^(Poisson|Cabillaud|Colin|Merlu|Thon|Sardines?|Maquereau|Crevettes?)/, par: { vegan: VIANDE, vegetarien: VIANDE }, titre: [/poisson|cabillaud|colin|merlu|thon|sardines?|maquereau|crevettes?/i, { vegan: "tofu", vegetarien: "tofu" }], mots: /poisson|thon|sardine|maquereau|crevette/i },
   { re: /^(Jambon|Lardons|Bacon)/, par: { vegan: "=Tofu fumé 60 g", vegetarien: "=Tofu fumé 60 g", "moins-de-sel": "=Blanc de poulet rôti 60 g" }, mots: /jambon|lardon|bacon/i },
@@ -92,7 +98,7 @@ const R: Regle[] = [
   { re: /^Quinoa/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur" }, titre: [/quinoa/i, { keto: "riz de chou-fleur", paleo: "riz de chou-fleur" }], mots: /quinoa/i, etape: [[/le quinoa cuit/g, { keto: "le riz de chou-fleur", paleo: "le riz de chou-fleur" }], [/le quinoa/g, { keto: "le riz de chou-fleur", paleo: "le riz de chou-fleur" }]] },
   { re: /^Riz(?! de chou-fleur)/, par: { keto: "Riz de chou-fleur", paleo: "Riz de chou-fleur" }, titre: [/riz/i, { keto: "riz de chou-fleur", paleo: "riz de chou-fleur" }], mots: /\briz\b/i },
   { re: /^Pâtes/, par: { keto: "Courgettes en spaghettis", paleo: "Courgettes en spaghettis", "sans-gluten": "Pâtes de riz", "sans-fodmap": "Pâtes de riz" }, mots: /pâtes/i },
-  { re: /^(Patate douce|Pomme de terre|Pommes de terre)/, par: { keto: "Chou-fleur", "sans-fodmap": "Pomme de terre" }, titre: [/patate douce|pommes? de terre/i, { keto: "chou-fleur", "sans-fodmap": "pomme de terre" }], mots: /patate douce|pomme de terre/i, etape: [[/la patate douce en petits cubes/g, { keto: "le chou-fleur en petits bouquets" }], [/les cubes de patate douce/g, { keto: "le chou-fleur" }], [/patate douce/g, { "sans-fodmap": "pomme de terre" }]] },
+  { re: /^(Patate douce|Pomme de terre|Pommes de terre)/, par: { keto: "Chou-fleur", "sans-fodmap": "Pomme de terre" }, titre: [/patate douce|pommes? de terre/i, { keto: "chou-fleur", "sans-fodmap": "pomme de terre" }], mots: /patate douce|pomme de terre/i, etape: [[/Lave la patate douce sans l'éplucher et coupe-la en (deux dans la longueur\. Badigeonne la face coupée|rondelles d'environ 1 cm\. Badigeonne-les)/g, { keto: "Coupe le chou-fleur en tranches d'environ 2 cm. Badigeonne-les" }], [/Pose la patate douce sur la plaque, face coupée contre le papier\./g, { keto: "Pose les tranches de chou-fleur à plat sur la plaque." }], [/La patate douce est cuite/g, { keto: "Le chou-fleur est cuit" }], [/Coupe la patate douce en deux dans la longueur, badigeonne-la/g, { keto: "Coupe le chou-fleur en tranches épaisses, badigeonne-les" }], [/la patate douce côté chair contre le papier/g, { keto: "les tranches de chou-fleur à plat" }], [/Coupe la patate douce en rondelles épaisses, badigeonne-les/g, { keto: "Coupe le chou-fleur en tranches épaisses, badigeonne-les" }], [/(et|avec|ajoute) la patate douce/g, { keto: "$1 le chou-fleur" }], [/la patate douce en petits cubes/g, { keto: "le chou-fleur en petits bouquets" }], [/les cubes de patate douce/g, { keto: "le chou-fleur" }], [/patate douce/g, { "sans-fodmap": "pomme de terre" }]] },
   { re: /^(Flocons|Porridge)/, par: { keto: "impossible", paleo: "impossible" }, mots: /flocons/i },
   { re: /^Flocons d'avoine(?! certifiés)/, par: { "sans-gluten": "Flocons d'avoine certifiés sans gluten" } },
   { re: /^Flocons de sarrasin(?! certifiés)/, par: { "sans-gluten": "Flocons de sarrasin certifiés sans gluten" } },
@@ -107,7 +113,7 @@ const R: Regle[] = [
   { re: /^Haricots rouges/, par: { keto: "=Chou-fleur 200 g", paleo: "=Chou-fleur 200 g" }, mots: /haricots/i },
   // Légumes et fruits
   { re: /^Oignon/, par: { "sans-fodmap": "Vert de poireau" }, mots: /oignon/i, etape: [[/l'oignon/g, { "sans-fodmap": "le vert de poireau" }]] },
-  { re: /^Ail/, par: { "sans-fodmap": "Huile infusée à l'ail" }, mots: /\bail\b/i, etape: [[/l'ail écrasé/g, { "sans-fodmap": "l'huile infusée à l'ail" }]] },
+  { re: /^Ail/, par: { "sans-fodmap": "Huile infusée à l'ail" }, mots: /\bail\b/i, etape: [[/la moitié de l'ail écrasé/g, { "sans-fodmap": "la moitié de l'huile infusée à l'ail" }], [/le reste de l'ail/g, { "sans-fodmap": "le reste de l'huile infusée à l'ail" }], [/l'ail écrasé/g, { "sans-fodmap": "l'huile infusée à l'ail" }]] },
   { re: /^Champignons?/, par: { "sans-fodmap": "Courgette" }, mots: /champignon/i },
   { re: /^(Pomme|Poire)(?! de terre)/, par: { "sans-fodmap": "Kiwi", keto: "Framboises" }, mots: /pomme|poire/i },
   { re: /^Bananes?\b(?!.*ferme)/, par: { "sans-fodmap": "Bananes bien fermes" } },
@@ -173,5 +179,5 @@ export function adapterRecette(recette: Recette, c: Set<Contrainte>): Recette | 
     precedenteRetiree = retirer;
   }
   const astuce = gardees.join(" ");
-  return { ...recette, titre, ingredients, astuce, etapes };
+  return { ...recette, titre, ingredients, astuce, etapes: etapes?.filter((e) => e.trim() !== "") };
 }
